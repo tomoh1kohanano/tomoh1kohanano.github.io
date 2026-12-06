@@ -1,0 +1,2458 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="TOEIC Coach">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A1222" media="(prefers-color-scheme: dark)">
+<title>TOEIC Coach</title>
+<link rel="apple-touch-icon" id="touchIcon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%230B1F3A'/%3E%3Ccircle cx='90' cy='90' r='52' fill='none' stroke='%2314A391' stroke-width='12' stroke-linecap='round' stroke-dasharray='245 400' transform='rotate(-90 90 90)'/%3E%3Ctext x='90' y='104' font-family='-apple-system,Helvetica' font-size='40' font-weight='700' fill='%23fff' text-anchor='middle'%3ETC%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230B1F3A'/%3E%3Ccircle cx='90' cy='90' r='52' fill='none' stroke='%2314A391' stroke-width='12' stroke-linecap='round' stroke-dasharray='245 400' transform='rotate(-90 90 90)'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#FFFFFF;
+  --surface:#F4F6F9;
+  --surface-2:#EBEFF4;
+  --line:#E1E6ED;
+  --ink:#0B1F3A;          /* deep navy: primary */
+  --ink-2:#4A5A72;
+  --ink-3:#8492A6;
+  --accent:#0F8F80;       /* single accent: teal */
+  --accent-soft:#E2F3F0;
+  --accent-ink:#0A6E63;
+  --on-ink:#FFFFFF;
+  --shadow:0 1px 2px rgba(11,31,58,.06),0 8px 24px rgba(11,31,58,.06);
+  --r-lg:20px;--r-md:14px;--r-sm:10px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --tabh:58px;
+  --sb:env(safe-area-inset-bottom,0px);
+  --st:env(safe-area-inset-top,0px);
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0A1222;
+    --surface:#111C30;
+    --surface-2:#18253D;
+    --line:#22314C;
+    --ink:#E9EEF6;
+    --ink-2:#A9B6CB;
+    --ink-3:#6F7F99;
+    --accent:#2BC2AE;
+    --accent-soft:#11302E;
+    --accent-ink:#5ED8C6;
+    --on-ink:#0A1222;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;
+  font-size:16px;line-height:1.6;letter-spacing:.01em;
+  -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
+  overscroll-behavior-y:none;
+}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+input{font:inherit;color:inherit}
+.en{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;letter-spacing:0}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- layout ---------- */
+#app{min-height:100%}
+.view{
+  padding:calc(var(--st) + 20px) 20px calc(var(--tabh) + var(--sb) + 28px);
+  max-width:560px;margin:0 auto;
+  animation:viewIn .32s var(--ease) both;
+}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:13px;font-weight:600;color:var(--ink-3);letter-spacing:.04em;margin:0 0 4px}
+h1.title{font-size:30px;line-height:1.2;font-weight:700;letter-spacing:-.01em;margin:0 0 20px}
+h2.sec{font-size:13px;font-weight:600;color:var(--ink-3);letter-spacing:.06em;margin:32px 0 10px}
+p.lead{color:var(--ink-2);margin:-8px 0 20px;font-size:15px}
+
+/* ---------- tab bar ---------- */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  height:calc(var(--tabh) + var(--sb));padding-bottom:var(--sb);
+  display:flex;justify-content:space-around;
+  background:color-mix(in srgb,var(--bg) 86%,transparent);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  border-top:.5px solid var(--line);
+}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:44px;font-size:10.5px;font-weight:600;color:var(--ink-3);transition:color .2s}
+.tab svg{width:24px;height:24px;transition:transform .25s var(--ease)}
+.tab[aria-current="page"]{color:var(--ink)}
+.tab[aria-current="page"] svg{transform:translateY(-1px)}
+.tab[aria-current="page"] .dot{opacity:1}
+.tab .dot{width:4px;height:4px;border-radius:2px;background:var(--accent);opacity:0;transition:opacity .2s}
+
+/* ---------- generic components ---------- */
+.card{background:var(--surface);border-radius:var(--r-lg);padding:18px}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.muted{color:var(--ink-2)}
+.faint{color:var(--ink-3)}
+.small{font-size:13px}
+.tiny{font-size:12px}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:52px;padding:0 22px;border-radius:16px;font-weight:650;font-size:16px;
+  background:var(--ink);color:var(--on-ink);width:100%;
+  transition:transform .15s var(--ease),opacity .2s,background .2s;
+}
+.btn:active{transform:scale(.975)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.btn.accent{background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.btn.accent{color:#06201D}}
+.btn.ghost{background:var(--surface-2);color:var(--ink)}
+.btn.text{background:none;color:var(--ink-2);min-height:44px}
+.btn.sm{min-height:44px;font-size:15px;border-radius:12px;padding:0 16px;width:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;
+  font-size:12px;font-weight:600;background:var(--surface-2);color:var(--ink-2)}
+.chip.on{background:var(--accent-soft);color:var(--accent-ink)}
+.seg{display:flex;background:var(--surface-2);border-radius:12px;padding:3px;gap:2px}
+.seg button{flex:1;min-height:40px;border-radius:9px;font-size:14px;font-weight:600;color:var(--ink-2);transition:background .2s,color .2s}
+.seg button[aria-pressed="true"]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{
+  display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+  min-height:64px;padding:14px 16px;border-radius:var(--r-md);background:var(--surface);
+  transition:transform .15s var(--ease),background .2s;
+}
+.item:active{transform:scale(.985);background:var(--surface-2)}
+.item .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--bg);color:var(--ink);flex:none}
+.item .ic svg{width:22px;height:22px}
+.item .t{font-weight:650;font-size:16px;line-height:1.35}
+.item .s{font-size:13px;color:var(--ink-2);line-height:1.4;margin-top:2px}
+.item .chev{color:var(--ink-3);flex:none}
+.item.done .t{color:var(--ink-3)}
+.check{width:24px;height:24px;border-radius:12px;border:1.5px solid var(--line);display:grid;place-items:center;flex:none}
+.check.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.check svg{width:14px;height:14px}
+.divider{height:.5px;background:var(--line);margin:16px 0}
+.bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;position:relative}
+.bar > i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--accent);transition:width .5s var(--ease)}
+.toast{position:fixed;left:50%;bottom:calc(var(--tabh) + var(--sb) + 16px);transform:translate(-50%,20px);opacity:0;
+  background:var(--ink);color:var(--on-ink);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;
+  transition:opacity .25s,transform .25s var(--ease);z-index:60;pointer-events:none;max-width:86vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- home ---------- */
+.hero{display:flex;align-items:center;gap:18px;margin-bottom:8px}
+.ring{position:relative;width:104px;height:104px;flex:none}
+.ring svg{width:104px;height:104px;transform:rotate(-90deg)}
+.ring .trk{stroke:var(--surface-2)}
+.ring .val{stroke:var(--accent);transition:stroke-dashoffset .9s var(--ease)}
+.ring .lbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.ring .lbl b{font-size:26px;font-weight:700}
+.ring .lbl span{font-size:11px;color:var(--ink-3);margin-top:3px}
+.stats{display:flex;flex-direction:column;gap:10px}
+.stat b{font-size:22px;font-weight:700;line-height:1.1;display:block}
+.stat span{font-size:12px;color:var(--ink-3);font-weight:600}
+.modehead{display:flex;align-items:center;justify-content:space-between;margin:28px 0 10px}
+.modehead h2{margin:0}
+.mini{display:grid;grid-template-columns:52px 1fr 46px;align-items:center;gap:10px;padding:7px 0}
+.mini .p{font-size:13px;font-weight:650}
+.mini .v{font-size:13px;text-align:right;font-weight:650}
+.mini .track{position:relative;height:8px;border-radius:4px;background:var(--surface-2)}
+.mini .track i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--accent);transition:width .6s var(--ease)}
+.mini .track u{position:absolute;top:-4px;bottom:-4px;width:2px;border-radius:1px;background:var(--ink);opacity:.55}
+.mini .track s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink-3);opacity:.5;left:80%}
+.legend{display:flex;gap:14px;font-size:11.5px;color:var(--ink-3);margin-top:6px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:6px;border-radius:3px;background:var(--accent)}
+.legend i.base{width:2px;height:12px;background:var(--ink);opacity:.55}
+.legend i.goal{width:2px;height:12px;background:var(--ink-3);opacity:.5}
+
+/* ---------- session overlay ---------- */
+.sheet{
+  position:fixed;inset:0;z-index:40;background:var(--bg);
+  display:flex;flex-direction:column;
+  animation:sheetIn .34s var(--ease) both;
+}
+.sheet.out{animation:sheetOut .24s var(--ease) both}
+@keyframes sheetIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes sheetOut{to{opacity:0;transform:translateY(16px)}}
+.sh-top{display:flex;align-items:center;gap:8px;padding:calc(var(--st) + 6px) 8px 6px;min-height:56px}
+.sh-top .x{width:44px;height:44px;display:grid;place-items:center;border-radius:22px;color:var(--ink-2)}
+.sh-top .x:active{background:var(--surface)}
+.sh-top .ttl{flex:1;text-align:center;font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-top .meta{width:44px;text-align:center;font-size:13px;color:var(--ink-3);font-weight:600}
+.sh-prog{height:3px;background:var(--surface-2);margin:0 20px;border-radius:2px;overflow:hidden}
+.sh-prog i{display:block;height:100%;background:var(--accent);transition:width .4s var(--ease)}
+.sh-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 20px 24px;max-width:560px;width:100%;margin:0 auto}
+.sh-body > *{animation:viewIn .3s var(--ease) both}
+.sh-foot{padding:12px 20px calc(var(--sb) + 14px);max-width:560px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:8px;
+  background:linear-gradient(to top,var(--bg) 75%,transparent)}
+.sh-foot .row .btn{flex:1}
+
+/* ---------- questions ---------- */
+.qnum{font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:.06em}
+.qtext{font-size:17px;font-weight:600;line-height:1.5;margin:4px 0 12px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:48px;padding:12px 14px;border-radius:var(--r-sm);
+  background:var(--surface);font-size:15.5px;line-height:1.45;border:1.5px solid transparent;transition:background .2s,border-color .2s,transform .12s var(--ease)}
+.opt:active{transform:scale(.99)}
+.opt .k{flex:none;width:24px;height:24px;border-radius:12px;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--bg);color:var(--ink-2);margin-top:1px}
+.opt.sel{border-color:var(--ink)}
+.opt.sel .k{background:var(--ink);color:var(--on-ink)}
+.opt.ok{border-color:var(--accent);background:var(--accent-soft)}
+.opt.ok .k{background:var(--accent);color:#fff}
+.opt.ng{border-color:var(--ink-3);border-style:dashed}
+.opt.ng .k{background:var(--ink-3);color:var(--bg)}
+.opt[disabled]{pointer-events:none}
+.opts.compact .opt{min-height:44px;padding:9px 12px;font-size:14.5px}
+.qblock{margin-bottom:26px}
+.verdict{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;margin-bottom:6px}
+.verdict.ok{color:var(--accent-ink)}
+.verdict.ng{color:var(--ink-2)}
+.exp{font-size:14.5px;color:var(--ink-2);background:var(--surface);border-radius:var(--r-sm);padding:12px 14px;margin-top:10px;line-height:1.7}
+.exp b{color:var(--ink)}
+
+/* timer bar */
+.timer{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.timer .bar{flex:1;height:4px}
+.timer .bar i{transition:none}
+.timer .t{font-size:14px;font-weight:700;width:40px;text-align:right}
+
+/* ---------- listening ---------- */
+.phase{display:flex;gap:6px;margin-bottom:20px}
+.phase span{flex:1;font-size:11.5px;font-weight:700;color:var(--ink-3);padding-top:8px;border-top:2px solid var(--surface-2);transition:color .3s,border-color .3s}
+.phase span.on{color:var(--ink);border-color:var(--accent)}
+.phase span.done{color:var(--ink-2);border-color:var(--ink-3)}
+.bigcount{font-size:64px;font-weight:700;line-height:1;text-align:center;margin:8px 0 4px}
+.hint{font-size:14px;color:var(--ink-2);background:var(--accent-soft);border-radius:var(--r-sm);padding:12px 14px;line-height:1.6}
+.hint b{color:var(--accent-ink)}
+.wave{display:flex;align-items:center;justify-content:center;gap:5px;height:56px;margin:8px 0}
+.wave i{width:5px;border-radius:3px;background:var(--accent);height:12px;animation:wv 1s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.12s}.wave i:nth-child(3){animation-delay:.24s}.wave i:nth-child(4){animation-delay:.36s}.wave i:nth-child(5){animation-delay:.48s}
+.wave.paused i{animation:none;height:6px;background:var(--ink-3)}
+@keyframes wv{0%,100%{height:10px}50%{height:44px}}
+.script{display:flex;flex-direction:column;gap:6px}
+.line{display:flex;gap:10px;text-align:left;width:100%;padding:10px 12px;border-radius:var(--r-sm);font-size:15px;line-height:1.55;transition:background .2s,border-color .2s;border:1.5px solid transparent}
+.line .sp{flex:none;width:26px;height:22px;border-radius:6px;font-size:11px;font-weight:700;display:grid;place-items:center;background:var(--surface-2);color:var(--ink-2);margin-top:1px}
+.line .ja{display:block;font-size:12.5px;color:var(--ink-3);margin-top:2px}
+.line.ev{background:var(--accent-soft)}
+.line.pick{border-color:var(--ink);background:var(--surface)}
+.line.pickable{background:var(--surface)}
+.shadow-card{background:var(--surface);border-radius:var(--r-lg);padding:26px 22px;min-height:230px;display:flex;flex-direction:column;justify-content:center}
+.shadow-card .en{font-size:22px;line-height:1.5;font-weight:600}
+.shadow-card .ja{font-size:14px;color:var(--ink-2);margin-top:14px}
+.gap{height:4px;border-radius:2px;background:var(--surface-2);overflow:hidden;margin-top:16px}
+.gap i{display:block;height:100%;background:var(--accent);width:0}
+.dict{font-size:19px;line-height:2.1}
+.dict input{width:auto;min-width:4ch;border:0;border-bottom:2px solid var(--ink-3);background:transparent;padding:0 2px;font-size:19px;text-align:center;outline:none;border-radius:0}
+.dict input:focus{border-color:var(--accent)}
+.dict input.ok{border-color:var(--accent);color:var(--accent-ink)}
+.dict input.ng{border-bottom-style:dashed}
+.dict .ans{font-size:12px;color:var(--ink-2);font-weight:700;margin:0 2px}
+
+/* ---------- vocab ---------- */
+.flash{position:relative;background:var(--surface);border-radius:24px;min-height:340px;padding:28px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%}
+.flash .play{width:88px;height:88px;border-radius:44px;background:var(--bg);display:grid;place-items:center;color:var(--ink);box-shadow:var(--shadow);transition:transform .15s var(--ease)}
+.flash .play:active{transform:scale(.94)}
+.flash .play svg{width:34px;height:34px}
+.flash .word{font-size:34px;font-weight:700;letter-spacing:-.01em;margin-top:18px;line-height:1.2}
+.flash .word.blur{filter:blur(9px);opacity:.6}
+.flash .pos{font-size:12px;font-weight:700;color:var(--ink-3);margin-top:6px}
+.flash .mean{font-size:22px;font-weight:700;margin-top:18px;animation:viewIn .3s var(--ease) both}
+.flash .ex{font-size:15.5px;color:var(--ink-2);margin-top:14px;line-height:1.6;animation:viewIn .35s var(--ease) both}
+.flash .ex b{color:var(--ink);font-weight:700}
+.rate3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.rate3 .btn{flex-direction:column;gap:0;min-height:60px;line-height:1.2}
+.rate3 .btn small{font-size:11px;font-weight:600;opacity:.7;margin-top:3px}
+
+/* ---------- reading ---------- */
+.doc{background:var(--surface);border-radius:var(--r-md);padding:18px 18px;margin-bottom:12px;font-size:16px;line-height:1.75}
+.doc h4{margin:0 0 10px;font-size:12px;letter-spacing:.06em;color:var(--ink-3);font-weight:700}
+.doc p{margin:0 0 10px}
+.doc p:last-child{margin-bottom:0}
+.doc .hd{font-size:13.5px;color:var(--ink-2);border-bottom:.5px solid var(--line);padding-bottom:8px;margin-bottom:12px;line-height:1.6}
+.bigstat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.bigstat .card{padding:16px}
+.bigstat b{font-size:30px;font-weight:700;display:block;line-height:1.15}
+.bigstat span{font-size:12px;color:var(--ink-3);font-weight:600}
+
+/* ---------- progress charts ---------- */
+.chart{position:relative}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .axis{fill:var(--ink-3);font-size:10px}
+.chart .ln{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .ref{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 3}
+.chart .base{stroke:var(--ink);stroke-width:1;opacity:.4}
+.chart .pt{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.chart .tip{position:absolute;top:-6px;transform:translate(-50%,-100%);background:var(--ink);color:var(--on-ink);font-size:12px;font-weight:650;padding:4px 8px;border-radius:8px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+.chart .tip.show{opacity:1}
+.sm-mult{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sm-mult .card{padding:14px 14px 10px}
+.sm-mult .hd{display:flex;justify-content:space-between;align-items:baseline}
+.sm-mult .hd b{font-size:14px}
+.sm-mult .hd span{font-size:20px;font-weight:700}
+.empty{font-size:13px;color:var(--ink-3);padding:18px 0;text-align:center}
+.kv{display:flex;justify-content:space-between;align-items:center;min-height:48px;border-bottom:.5px solid var(--line);font-size:15px;gap:12px}
+.kv:last-child{border-bottom:0}
+.kv select{font:inherit;font-size:15px;color:var(--ink);background:var(--surface-2);border:0;border-radius:10px;min-height:36px;padding:0 10px}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+table.tbl th,table.tbl td{padding:8px 4px;text-align:right;border-bottom:.5px solid var(--line)}
+table.tbl th:first-child,table.tbl td:first-child{text-align:left}
+table.tbl th{color:var(--ink-3);font-weight:600;font-size:12px}
+details.more summary{cursor:pointer;font-size:13px;color:var(--ink-2);font-weight:600;min-height:44px;display:flex;align-items:center;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+
+
+/* ---------- extras ---------- */
+.view.has-cta{padding-bottom:calc(var(--tabh) + var(--sb) + 104px)}
+.cta{position:fixed;left:0;right:0;bottom:calc(var(--tabh) + var(--sb));z-index:15;padding:14px 20px 10px;
+  background:linear-gradient(to top,var(--bg) 62%,color-mix(in srgb,var(--bg) 0%,transparent))}
+.cta > div{max-width:520px;margin:0 auto}
+.cta .btn{box-shadow:var(--shadow)}
+.blank{display:inline-block;min-width:76px;border-bottom:2px solid var(--ink);margin:0 4px;height:1.1em;vertical-align:-2px}
+.playbig{width:76px;height:76px;border-radius:38px;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;transition:transform .15s var(--ease)}
+.playbig:active{transform:scale(.94)}
+.playbig svg{width:30px;height:30px}
+.lset{margin-bottom:10px}
+.lset .t{font-weight:650;font-size:16px;line-height:1.35}
+.lset .s{font-size:13px;color:var(--ink-2);margin-top:2px}
+.lset .acts{display:flex;gap:8px;margin-top:14px}
+.lset .acts .btn{flex:1}
+.score{font-size:44px;font-weight:700;line-height:1;margin:6px 0 4px}
+.score small{font-size:18px;color:var(--ink-3);font-weight:600;margin-left:4px}
+.iconbtn{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--ink-2);flex:none}
+.iconbtn:active{background:var(--surface-2)}
+.iconbtn svg{width:20px;height:20px}
+.ctrl3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.ctrl3 svg{width:22px;height:22px;flex:none}
+.sh-top .x svg{width:22px;height:22px}
+.item .chev svg{width:18px;height:18px;display:block}
+.sw{position:relative;width:51px;height:31px;border-radius:16px;background:var(--surface-2);transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s var(--ease)}
+.sw[aria-checked="true"]{background:var(--accent)}
+.sw[aria-checked="true"]::after{transform:translateX(20px)}
+.stages{display:flex;flex-direction:column;gap:6px}
+.stages .mini{grid-template-columns:64px 1fr 34px;padding:3px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 .card{padding:16px}
+.grid2 b{font-size:24px;font-weight:700;display:block;line-height:1.2}
+.grid2 span{font-size:12px;color:var(--ink-3);font-weight:600}
+
+/* ---------- v2: challenge & gamification ---------- */
+.tab{font-size:10px;letter-spacing:-.01em}
+.tab span{white-space:nowrap}
+.ico{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:0}
+.ico.s14 svg{width:14px;height:14px}
+.ico.s16 svg{width:16px;height:16px}
+.ico.s18 svg{width:18px;height:18px}
+.ico.s20 svg{width:20px;height:20px}
+.lvcard{padding:16px 16px 6px}
+.lv{display:flex;align-items:center;gap:14px;padding-bottom:12px}
+.lvb{width:52px;height:52px;border-radius:16px;background:var(--ink);color:var(--on-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;flex:none}
+.lvb small{font-size:10px;font-weight:700;opacity:.7;letter-spacing:.08em}
+.lvb b{font-size:22px;font-weight:700;margin-top:2px}
+.lv .t{font-size:15px;font-weight:650;line-height:1.3}
+.lv .bar{margin:7px 0 5px}
+.lv .s{font-size:12px;color:var(--ink-3);font-weight:600}
+.wkmini{text-align:right;flex:none}
+.wkmini b{display:block;font-size:17px;font-weight:700;line-height:1.2}
+.wkmini span{font-size:11px;color:var(--ink-3);font-weight:600}
+.mis{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 0;text-align:left;border-top:.5px solid var(--line);transition:opacity .2s}
+.mis:active{opacity:.6}
+.mis .t{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.35}
+.mis .t small{display:block;font-size:12px;font-weight:600;color:var(--ink-3);margin-top:1px}
+.mis .r{font-size:12px;color:var(--ink-3);font-weight:700;flex:none}
+.mis.done .t{color:var(--ink-3)}
+.mis.done .r{color:var(--accent-ink)}
+.pnum{width:40px;height:40px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:18px;font-weight:700;flex:none}
+.item.pick .pnum{background:var(--ink);color:var(--on-ink)}
+.prt{text-align:right;flex:none;min-width:52px}
+.prt b{display:block;font-size:17px;font-weight:700;line-height:1.2}
+.prt span{font-size:11px;color:var(--ink-3);font-weight:600;white-space:nowrap}
+.item .tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--accent-ink);margin-left:6px;vertical-align:1px}
+.item .tag svg{width:12px;height:12px}
+.focus{background:var(--ink);color:var(--on-ink);border-radius:var(--r-lg);padding:20px 20px 18px}
+.focus .eyebrow{color:inherit;opacity:.65}
+.focus h3{margin:2px 0 4px;font-size:22px;line-height:1.3;font-weight:700}
+.focus p{margin:0 0 16px;font-size:14px;opacity:.8;line-height:1.6}
+.focus .btn{background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.focus{background:var(--surface-2);color:var(--ink)}.focus .btn{color:#06201D}}
+.wk{display:flex;justify-content:space-between;gap:4px;margin:4px 0 14px}
+.wk i{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;font-size:12px;font-style:normal;font-weight:700;background:var(--surface-2);color:var(--ink-3)}
+.wk i.on{background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.wk i.on{color:#06201D}}
+.wk i.td{box-shadow:inset 0 0 0 2px var(--ink)}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bdg{text-align:center;padding:14px 6px 12px;border-radius:var(--r-md);background:var(--surface)}
+.bdg .bi{width:44px;height:44px;border-radius:22px;margin:0 auto 8px;display:grid;place-items:center;background:var(--surface-2);color:var(--ink-3)}
+.bdg .bi svg{width:22px;height:22px}
+.bdg.on .bi{background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.bdg.on .bi{color:#06201D}}
+.bdg b{display:block;font-size:12.5px;line-height:1.3;font-weight:700}
+.bdg:not(.on) b{color:var(--ink-3)}
+.bdg span{display:block;font-size:10.5px;color:var(--ink-3);line-height:1.4;margin-top:3px}
+.scene{background:var(--surface);border-radius:var(--r-md);padding:16px}
+.scene .h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:.02em}
+.scene .h svg{width:16px;height:16px;flex:none}
+.scene p{margin:8px 0 0;font-size:16.5px;line-height:1.7;font-weight:600}
+.astat{display:flex;align-items:center;gap:16px;margin:18px 0 16px}
+.astat .playbig{width:64px;height:64px;border-radius:32px;flex:none}
+.astat .playbig svg{width:26px;height:26px}
+.opt.cur{border-color:var(--accent)}
+.opt .en.faint{color:var(--ink-3)}
+.b6{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:24px;padding:0 8px;margin:0 2px;border-radius:6px;background:var(--surface-2);color:var(--ink-2);font-size:12px;font-weight:700;vertical-align:1px;border:1.5px solid transparent;font-family:-apple-system,sans-serif}
+.b6.on{border-color:var(--accent);color:var(--accent-ink)}
+.b6.fill{display:inline;height:auto;padding:1px 4px;background:var(--accent-soft);color:var(--accent-ink);font-size:inherit;font-weight:600;vertical-align:baseline}
+.note{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--ink-2);background:var(--surface);border-radius:var(--r-sm);padding:12px 14px;line-height:1.6;margin-bottom:12px}
+.note svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--ink-3)}
+.rlist .kv{font-size:14px}
+.rlist .kv .en{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.rlist .ico{color:var(--accent-ink)}
+.rlist .ng{color:var(--ink-3)}
+.welcome{font-size:14px;color:var(--ink-2);margin:-12px 0 18px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="tabbar" id="tabbar" aria-label="メイン"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* =====================================================================
+   CONTENT DATA — すべてオリジナル作成。追加は各配列に要素を足すだけ。
+   ===================================================================== */
+
+/* 語彙: [id, word, 品詞, 意味, 例文] */
+const VOCAB = [
+ ["v001","allocate","動","割り当てる","The director allocated extra funds to the customer support team."],
+ ["v002","itinerary","名","旅程表","Please check the itinerary before you book your hotel in Osaka."],
+ ["v003","reimburse","動","（経費を）払い戻す","The company will reimburse you for any taxi fares during the trip."],
+ ["v004","invoice","名","請求書","We sent the invoice on Monday, but the client has not paid yet."],
+ ["v005","tentative","形","仮の","The launch date is tentative and may change next week."],
+ ["v006","postpone","動","延期する","The outdoor reception was postponed because of heavy rain."],
+ ["v007","commence","動","開始する","Construction of the new wing will commence in early April."],
+ ["v008","expedite","動","迅速に処理する","Could you expedite the order? Our stock is running low."],
+ ["v009","comply","動","（規則に）従う","All visitors must comply with the safety rules in the factory."],
+ ["v010","mandatory","形","義務的な","Attendance at Friday's fire drill is mandatory for all staff."],
+ ["v011","subsidiary","名","子会社","Our Singapore subsidiary handles sales across Southeast Asia."],
+ ["v012","merger","名","合併","After the merger, the two banks combined their branch networks."],
+ ["v013","acquisition","名","買収","The acquisition of a small design firm expanded our services."],
+ ["v014","revenue","名","収益","Online revenue grew by twelve percent compared with last year."],
+ ["v015","quarterly","形","四半期の","The quarterly report will be shared with shareholders on Friday."],
+ ["v016","forecast","名","予測","Our sales forecast for the winter season looks optimistic."],
+ ["v017","inventory","名","在庫","We take inventory at the end of every month."],
+ ["v018","shipment","名","出荷（品）","The shipment of printer paper arrived two days late."],
+ ["v019","warehouse","名","倉庫","Extra chairs are stored in the warehouse behind the office."],
+ ["v020","procurement","名","調達","The procurement team compares prices from at least three suppliers."],
+ ["v021","vendor","名","販売業者","Several food vendors will set up stands at the festival."],
+ ["v022","estimate","名","見積もり","The contractor gave us an estimate for repairing the roof."],
+ ["v023","budget","名","予算","The event must stay within a budget of five thousand dollars."],
+ ["v024","expenditure","名","支出","Travel expenditure dropped after we started holding video meetings."],
+ ["v025","deduct","動","差し引く","Parking fees are deducted from your monthly salary."],
+ ["v026","applicant","名","応募者","Each applicant must submit two letters of reference."],
+ ["v027","candidate","名","候補者","The strongest candidate has ten years of experience in logistics."],
+ ["v028","qualification","名","資格","A teaching qualification is required for this position."],
+ ["v029","recruit","動","採用する","We plan to recruit five engineers for the new project."],
+ ["v030","orientation","名","新人研修","New employees will attend an orientation on their first day."],
+ ["v031","supervisor","名","上司・監督者","Please ask your supervisor to sign the vacation request."],
+ ["v032","colleague","名","同僚","My colleague will cover my shifts while I am away."],
+ ["v033","delegate","動","（仕事を）任せる","Good managers delegate routine tasks to their team members."],
+ ["v034","promote","動","昇進させる・販売促進する","Ms. Rivera was promoted to regional manager last spring."],
+ ["v035","resign","動","辞職する","Mr. Cole resigned to start his own consulting business."],
+ ["v036","retirement","名","退職","A party will be held to celebrate Dr. Lim's retirement."],
+ ["v037","personnel","名","人員・人事部","Questions about benefits should be sent to the personnel office."],
+ ["v038","workshop","名","研修会","The writing workshop is limited to twenty participants."],
+ ["v039","seminar","名","セミナー","The free seminar covers basic tax rules for small businesses."],
+ ["v040","conference","名","会議・協議会","More than four hundred people attended the medical conference."],
+ ["v041","venue","名","会場","The hotel ballroom was chosen as the venue for the awards dinner."],
+ ["v042","attendee","名","出席者","Each attendee will receive a name badge at the entrance."],
+ ["v043","registration","名","登録","Online registration closes at midnight on Thursday."],
+ ["v044","agenda","名","議題・予定表","The first item on the agenda is the new pricing plan."],
+ ["v045","minutes","名","議事録","Kenji will take the minutes at today's meeting."],
+ ["v046","brochure","名","パンフレット","The travel brochure lists all of the tour departure times."],
+ ["v047","complimentary","形","無料の","Guests can enjoy a complimentary breakfast in the lobby."],
+ ["v048","voucher","名","引換券・割引券","Customers who complete the survey receive a ten-dollar voucher."],
+ ["v049","refund","名","返金","You can get a full refund within thirty days of purchase."],
+ ["v050","warranty","名","保証","The blender comes with a two-year warranty."],
+ ["v051","defective","形","欠陥のある","The defective lamp was replaced at no extra cost."],
+ ["v052","replacement","名","交換品・後任","A replacement for the broken monitor will be delivered tomorrow."],
+ ["v053","inquiry","名","問い合わせ","Thank you for your inquiry about our catering services."],
+ ["v054","representative","名","担当者・代表者","A sales representative will call you within one business day."],
+ ["v055","subscription","名","定期購読・定額契約","Your magazine subscription includes access to the online archive."],
+ ["v056","renew","動","更新する","Remember to renew your parking permit before it runs out."],
+ ["v057","expire","動","期限が切れる","The special discount code expires at the end of the month."],
+ ["v058","contract","名","契約（書）","Both parties signed the contract after a short discussion."],
+ ["v059","negotiate","動","交渉する","We negotiated a lower price for the bulk order."],
+ ["v060","proposal","名","提案（書）","The board approved her proposal to open a branch in Kyoto."],
+ ["v061","approve","動","承認する","The budget must be approved by the finance department."],
+ ["v062","authorize","動","許可する・権限を与える","Only managers are authorized to issue refunds."],
+ ["v063","submit","動","提出する","Please submit your expense report by Friday afternoon."],
+ ["v064","deadline","名","締め切り","The deadline for the design contest has been extended."],
+ ["v065","extension","名","延長・内線","For technical support, call extension 214."],
+ ["v066","reschedule","動","予定を変更する","Can we reschedule the interview for Thursday morning?"],
+ ["v067","accommodate","動","収容する・対応する","The new meeting room can accommodate up to thirty people."],
+ ["v068","reservation","名","予約","I'd like to make a reservation for four at seven o'clock."],
+ ["v069","renovation","名","改装","The lobby is closed for renovation until the end of June."],
+ ["v070","facility","名","施設","The sports facility is open to all employees free of charge."],
+ ["v071","maintenance","名","保守・整備","The elevators will be shut down for maintenance on Sunday."],
+ ["v072","relocate","動","移転する","The head office will relocate to a larger building downtown."],
+ ["v073","premises","名","敷地・構内","Smoking is not permitted anywhere on the premises."],
+ ["v074","tenant","名","テナント・賃借人","Tenants are asked to keep the hallways clear."],
+ ["v075","lease","名","賃貸借契約","The lease on our current office ends in September."],
+ ["v076","commute","動","通勤する","Many of our staff commute to work by train."],
+ ["v077","fare","名","運賃","Bus fares will rise slightly from next month."],
+ ["v078","depart","動","出発する","The shuttle to the airport departs every twenty minutes."],
+ ["v079","boarding","名","搭乗","Boarding for Flight 72 will begin in ten minutes."],
+ ["v080","baggage","名","手荷物","Each passenger may bring one piece of carry-on baggage."],
+ ["v081","delay","名","遅れ","We apologize for the delay caused by the signal problem."],
+ ["v082","detour","名","迂回路","Drivers should take a detour while Main Street is repaved."],
+ ["v083","outstanding","形","未払いの・傑出した","Please pay the outstanding balance by the due date."],
+ ["v084","prior","形","前の（prior to 〜より前に）","Prior to the meeting, please read the attached summary."],
+ ["v085","eligible","形","資格のある","Full-time staff are eligible for the annual bonus."],
+ ["v086","approximately","副","およそ","The tour lasts approximately ninety minutes."],
+ ["v087","currently","副","現在","The product is currently out of stock."],
+ ["v088","promptly","副","迅速に・時間どおりに","The workshop will start promptly at nine o'clock."],
+ ["v089","temporarily","副","一時的に","The north entrance is temporarily closed."],
+ ["v090","thoroughly","副","徹底的に","The inspector thoroughly checked every machine on the line."],
+ ["v091","significantly","副","大幅に","Shipping costs have increased significantly this year."],
+ ["v092","adjacent","形","隣接した","The parking lot adjacent to the station is always full."],
+ ["v093","durable","形","耐久性のある","These durable backpacks are made for daily commuting."],
+ ["v094","feasible","形","実現可能な","The engineers believe the plan is technically feasible."],
+ ["v095","preliminary","形","予備の・暫定の","Preliminary results suggest that customers like the new design."],
+ ["v096","confidential","形","機密の","Salary information is strictly confidential."],
+ ["v097","enclose","動","同封する","I have enclosed a copy of my résumé with this letter."],
+ ["v098","assess","動","評価する","The consultant will assess the risks of the expansion."],
+ ["v099","implement","動","実行する・導入する","The store will implement a new return policy next month."],
+ ["v100","streamline","動","合理化する","The new software will streamline the ordering process."]
+].map(([id,word,pos,ja,ex])=>({id,word,pos,ja,ex}));
+
+/* リスニング（Part 3 会話 / Part 4 トーク）
+   lines: [話者キー, 英文, 和訳]   speakers: 話者キー → {label, lang, g(性別)}
+   questions: {q, c:[A,B,C,D], a:正解index, ev:根拠行index, x:解説} */
+const LISTENING = [
+ {
+  id:"L301", part:"P3", title:"納品の遅れ", scene:"電話：オフィス家具の配送",
+  speakers:{W:{label:"W",lang:"en-US",g:"f"},M:{label:"M",lang:"en-GB",g:"m"}},
+  lines:[
+   ["W","Hello, this is Grace Porter at Linwood Accounting. I'm calling about the twelve desk chairs we ordered from your company."],
+   ["M","Of course, Ms. Porter. Let me pull up your order. Yes, they were scheduled for delivery this Thursday."],
+   ["W","That's the problem. Our new employees start on Wednesday, so we really need them a day earlier."],
+   ["M","I see. Unfortunately, our trucks are fully booked on Wednesday. But one of our drivers could bring six of the chairs on Tuesday evening."],
+   ["W","Six would definitely help. The other new staff members can use the chairs in our conference room for a day."],
+   ["M","Great. Then I'll arrange that now and send you a confirmation e-mail with the delivery window."],
+   ["W","Thank you. Could you also include the assembly instructions? We'll be putting them together ourselves."],
+   ["M","Certainly. I'll attach a link to the instruction video as well."]
+  ],
+  ja:["もしもし、リンウッド会計のグレース・ポーターです。御社に注文したデスクチェア12脚の件でお電話しました。","承知しました、ポーター様。ご注文を確認します。はい、今週木曜日の配送予定になっています。","そこが問題なんです。新入社員が水曜日から勤務を始めるので、1日早く必要なんです。","なるほど。あいにく水曜日はトラックがすべて埋まっています。ですが、ドライバーの1人が火曜日の夕方に6脚お届けできます。","6脚でも大いに助かります。他の新人は1日だけ会議室の椅子を使えますから。","よかったです。では今すぐ手配して、配送時間帯を記載した確認メールをお送りします。","ありがとう。組み立て説明書も添えてもらえますか。自分たちで組み立てる予定なので。","かしこまりました。説明動画へのリンクもお付けします。"],
+  questions:[
+   {q:"Why is the woman calling?",c:["To cancel an order","To ask for an earlier delivery","To complain about damaged items","To order more chairs"],a:1,ev:2,x:"女性は「新入社員が水曜日から来るので1日早く必要」と言っています。<b>earlier delivery</b> が言い換え。冒頭の用件だけでなく、2回目の発言で本当の目的が出る典型パターンです。"},
+   {q:"What does the man offer to do?",c:["Give a discount","Deliver part of the order on Tuesday","Send a different model","Assemble the chairs on site"],a:1,ev:3,x:"「火曜の夕方に6脚を届けられる」＝ <b>part of the order</b>。six of the chairs → part of the order の言い換えに注意。"},
+   {q:"What will the man send the woman?",c:["A revised invoice","A product catalog","A link to a video","A sample chair"],a:2,ev:7,x:"最後に「説明動画へのリンクも添付する」と言っています。設問の主語が the man なので、男性の最後の発言に集中するのがコツ。"}
+  ]
+ },
+ {
+  id:"L302", part:"P3", title:"社内イベントのケータリング", scene:"同僚同士の会話：オフィス",
+  speakers:{M:{label:"M",lang:"en-US",g:"m"},W:{label:"W",lang:"en-GB",g:"f"}},
+  lines:[
+   ["M","Priya, have you decided which caterer to use for the product launch party next month?"],
+   ["W","I'm choosing between two. Bellview Kitchen is cheaper, but Harbor Table has more vegetarian options."],
+   ["M","Quite a few guests from our partner companies don't eat meat, so I'd lean toward Harbor Table."],
+   ["W","That's what I was thinking too. The only issue is that they need a final guest count three weeks in advance."],
+   ["M","Hmm, we're still waiting for replies to the invitations. Why don't we send a reminder to everyone today?"],
+   ["W","Good idea. I'll ask Tom in marketing to e-mail the guest list this afternoon."],
+   ["M","And I'll call Harbor Table to see if they can hold the date for us until then."]
+  ],
+  ja:["プリヤ、来月の製品発表パーティーのケータリング業者は決めた？","2社で迷っているの。ベルビュー・キッチンの方が安いけど、ハーバー・テーブルの方がベジタリアン向けの料理が多いのよ。","取引先のゲストに肉を食べない人がかなりいるから、僕はハーバー・テーブル寄りかな。","私もそう考えていたの。ただ一つ問題は、最終人数を3週間前までに伝える必要があることね。","うーん、招待状の返事をまだ待っているところだね。今日、全員にリマインダーを送ったらどうかな？","いい考えね。今日の午後、マーケティングのトムに招待客リストにメールしてもらうよう頼むわ。","僕はハーバー・テーブルに電話して、それまで日程を押さえてもらえるか聞いてみるよ。"],
+  questions:[
+   {q:"What are the speakers mainly discussing?",c:["Hiring a new chef","Choosing a food provider for an event","Planning a marketing campaign","Reducing office expenses"],a:1,ev:0,x:"冒頭の which caterer to use で話題が決まります。caterer → <b>food provider</b> の言い換え。Part 3 の1問目は冒頭2文で答えが出ることが多い。"},
+   {q:"What concern does the woman mention about Harbor Table?",c:["Its prices are high","It is far from the venue","It needs the number of guests early","It has few vegetarian dishes"],a:2,ev:3,x:"「最終人数を3週間前までに」＝ <b>needs the number of guests early</b>。The only issue is… は懸念を示す合図表現です。"},
+   {q:"What will the man do next?",c:["Call a caterer","Send invitations","Update a guest list","Meet with Tom"],a:0,ev:6,x:"最後の I'll call Harbor Table が根拠。next を問う設問は最後の I'll / Let me に答えがあります。"}
+  ]
+ },
+ {
+  id:"L303", part:"P3", title:"会議室のプロジェクター", scene:"受付と社員の会話：オフィスビル",
+  speakers:{W:{label:"W",lang:"en-GB",g:"f"},M:{label:"M",lang:"en-US",g:"m"}},
+  lines:[
+   ["W","Excuse me, I booked Conference Room B for a client presentation at two, but the projector won't turn on."],
+   ["M","Sorry about that. Room B's projector has been unreliable lately. A technician is coming to replace it tomorrow."],
+   ["W","Tomorrow won't help me, I'm afraid. My clients will be here in forty minutes."],
+   ["M","Room D on the fourth floor has a large display screen, and it's free this afternoon. Would that work?"],
+   ["W","That would be perfect, as long as I can connect my laptop to it."],
+   ["M","You can. There's a cable in the drawer under the screen. I'll update the booking system and put a sign on Room B's door so your clients know where to go."]
+  ],
+  ja:["すみません、2時の顧客向けプレゼンで会議室Bを予約したのですが、プロジェクターの電源が入らないんです。","申し訳ありません。会議室Bのプロジェクターは最近調子が悪くて。明日、技術者が交換に来る予定です。","明日では間に合わないんです。顧客が40分後に来るので。","4階の会議室Dに大型ディスプレイがあって、今日の午後は空いています。そちらでいかがですか？","それなら完璧です。ノートパソコンをつなげられさえすれば。","つなげますよ。画面の下の引き出しにケーブルがあります。予約システムを更新して、顧客の方が迷わないよう会議室Bのドアに案内を貼っておきます。"],
+  questions:[
+   {q:"What problem does the woman report?",c:["A room is double-booked","Some equipment is not working","Her laptop is missing","A client has canceled"],a:1,ev:0,x:"the projector won't turn on → <b>equipment is not working</b>。具体的な名詞（projector）が抽象語（equipment）に言い換えられるのは定番。"},
+   {q:"Why does the woman say, \"My clients will be here in forty minutes\"?",c:["To explain why she needs a quick solution","To ask for refreshments","To change the meeting time","To request a larger room"],a:0,ev:2,x:"直前の「技術者は明日来る」に対し「明日では間に合わない」の理由として述べています。意図問題は<b>直前の発言への反応</b>として解釈するのが鉄則。"},
+   {q:"What does the man say he will do?",c:["Repair the projector himself","Bring a cable to Room B","Post a notice on a door","Call the woman's clients"],a:2,ev:5,x:"put a sign on Room B's door → <b>post a notice on a door</b>。ケーブルは引き出しにあると言っただけで、持って行くとは言っていません。"}
+  ]
+ },
+ {
+  id:"L401", part:"P4", title:"駅のアナウンス：運転見合わせ", scene:"アナウンス：鉄道駅",
+  speakers:{N:{label:"N",lang:"en-GB",g:"m"}},
+  lines:[
+   ["N","Attention, passengers waiting for the eight fifteen express to Westfield."],
+   ["N","Due to a signal problem near Carlton Station, this train will depart approximately twenty-five minutes late."],
+   ["N","We apologize for the inconvenience."],
+   ["N","Passengers who need to reach Westfield urgently may take the local train on Platform Four, which leaves in five minutes."],
+   ["N","Please note that the local train stops at every station and will arrive about ten minutes after the delayed express."],
+   ["N","Tickets for the express are valid on the local service today."],
+   ["N","Updates will be shown on the display boards and on our mobile app."]
+  ],
+  ja:["ウェストフィールド行き8時15分発の急行をお待ちのお客様にお知らせします。","カールトン駅付近の信号トラブルのため、この列車は約25分遅れて発車します。","ご迷惑をおかけして申し訳ございません。","ウェストフィールドへお急ぎのお客様は、4番線の普通列車をご利用いただけます。5分後に発車します。","なお、普通列車は各駅に停車し、遅れている急行の約10分後に到着します。","本日は急行の乗車券で普通列車にもご乗車いただけます。","最新情報は表示板と当社のモバイルアプリでお知らせします。"],
+  questions:[
+   {q:"What is causing the delay?",c:["Bad weather","A technical problem with a signal","A crowded platform","Track construction"],a:1,ev:1,x:"Due to a signal problem が根拠。<b>Due to / because of</b> の直後に原因が来ます。Part 4 は冒頭で「誰が・どこで・何の話」をつかむのが最優先。"},
+   {q:"What does the speaker imply about the local train?",c:["It is faster than the express","It will not reach Westfield","It will arrive later than the express","It requires a separate ticket"],a:2,ev:4,x:"「急行の約10分後に到着する」＝ 急いでいても普通列車の方が遅く着く、という含意。imply 問題は数字の比較を聞き逃さないこと。"},
+   {q:"According to the speaker, where can passengers find updates?",c:["At the ticket office","On a mobile application","In a printed timetable","From train staff"],a:1,ev:6,x:"display boards と mobile app の2つが挙がり、選択肢にあるのは <b>mobile application</b>。最後の一文の情報源問題は頻出です。"}
+  ]
+ },
+ {
+  id:"L402", part:"P4", title:"家電店の広告", scene:"ラジオ広告",
+  speakers:{N:{label:"N",lang:"en-US",g:"f"}},
+  lines:[
+   ["N","Is your kitchen ready for the holidays? At Brightway Appliances, it's our biggest sale of the year."],
+   ["N","From now until December thirty-first, all refrigerators and ovens are thirty percent off."],
+   ["N","And this year, we're offering something new: free installation on every purchase over five hundred dollars."],
+   ["N","Not sure which model fits your space? Our product specialists can visit your home to take measurements at no charge."],
+   ["N","Just book a visit on our website."],
+   ["N","Brightway Appliances has three locations, and our new store on Harbor Road is now open until ten p.m. every night."]
+  ],
+  ja:["キッチンの年末準備はできていますか？ブライトウェイ家電では、年に一度の最大セールを開催中です。","今から12月31日まで、冷蔵庫とオーブンが全品30％オフ。","さらに今年は新しいサービスとして、500ドルを超えるお買い上げすべてに設置を無料で行います。","どの機種がスペースに合うか分からない？製品スペシャリストがご自宅に伺い、無料で採寸します。","ウェブサイトから訪問をご予約ください。","ブライトウェイ家電は3店舗あり、ハーバー通りの新店舗は毎晩午後10時まで営業しています。"],
+  questions:[
+   {q:"What is being advertised?",c:["A cooking class","A home appliance sale","A kitchen design contest","A moving company"],a:1,ev:0,x:"Brightway Appliances と biggest sale から <b>appliance sale</b>。広告の1問目は冒頭の社名・商品名で決まります。"},
+   {q:"What is new this year?",c:["Extended warranties","Free installation","Online ordering","Gift cards for customers"],a:1,ev:2,x:"we're offering something new: free installation。<b>something new / for the first time</b> の直後は設問になりやすい。"},
+   {q:"How can listeners arrange a home visit?",c:["By calling a store","By visiting Harbor Road","By using a website","By sending an e-mail"],a:2,ev:4,x:"Just book a visit on our website。方法を問う How can… は、命令文（Just book / Simply call）に答えがあります。"}
+  ]
+ },
+ {
+  id:"L403", part:"P4", title:"工場見学ツアー", scene:"ツアー案内：チョコレート工場",
+  speakers:{N:{label:"N",lang:"en-GB",g:"f"}},
+  lines:[
+   ["N","Good morning, everyone, and welcome to the Alder Valley Chocolate Factory. My name is Fiona, and I'll be your guide today."],
+   ["N","Our tour will take about an hour. We'll start in the roasting room, where cocoa beans are prepared, and finish at the packaging line."],
+   ["N","For safety reasons, please wear the hairnets that we handed out at the entrance, and don't touch any of the machines."],
+   ["N","Photography is allowed everywhere except the recipe development area."],
+   ["N","At the end of the tour, you'll receive a coupon for our gift shop, where you can try flavors that aren't sold in stores yet."],
+   ["N","All right. If you'll follow me through these double doors, we'll begin."]
+  ],
+  ja:["皆さん、おはようございます。アルダー・バレー・チョコレート工場へようこそ。ガイドのフィオナです。","ツアーは約1時間です。カカオ豆を準備する焙煎室から始まり、包装ラインで終わります。","安全のため、入口でお配りしたヘアネットを着用し、機械には触れないでください。","写真撮影はレシピ開発エリアを除き、どこでも可能です。","ツアーの最後に、ギフトショップのクーポンをお渡しします。店頭にまだ並んでいない味を試せますよ。","それでは、こちらの両開きの扉から私について来てください。始めましょう。"],
+  questions:[
+   {q:"Who most likely is the speaker?",c:["A factory tour guide","A chocolate shop owner","A safety inspector","A new employee"],a:0,ev:0,x:"I'll be your guide today が決定打。Who is the speaker? は冒頭の自己紹介を聞き逃さないこと。"},
+   {q:"What are the listeners asked to do?",c:["Turn off their phones","Wear hairnets","Stay in one group","Sign a form"],a:1,ev:2,x:"please wear the hairnets。please の直後は「依頼される内容」の定番位置。"},
+   {q:"What will listeners receive at the end of the tour?",c:["A free box of chocolate","A recipe book","A discount for a shop","A photo of the group"],a:2,ev:4,x:"coupon for our gift shop → <b>a discount for a shop</b>。coupon ≒ discount の言い換え。"}
+  ]
+ }
+];
+
+/* Part 5: {id, q（___が空所）, c, a, topic（文法項目）, x} */
+const PART5 = [
+ {id:"g01",topic:"品詞（副詞）",q:"The new software has ___ reduced the time needed to process customer orders.",c:["significant","significantly","significance","signify"],a:1,x:"has と過去分詞 reduced の間は動詞を修飾する<b>副詞</b>の位置。"},
+ {id:"g02",topic:"品詞（名詞）",q:"Ms. Tanaka's ___ to the project was recognized at the annual meeting.",c:["contribute","contributed","contribution","contributive"],a:2,x:"所有格 Ms. Tanaka's の後ろは<b>名詞</b>。contribution to 〜「〜への貢献」。"},
+ {id:"g03",topic:"品詞（形容詞）",q:"Our customer service team is ___ for handling all product returns.",c:["responsibly","responsibility","responsible","respond"],a:2,x:"be responsible for 〜「〜に責任がある」。be動詞の後の補語なので<b>形容詞</b>。"},
+ {id:"g04",topic:"動詞の時制",q:"By the time the guests arrive, the staff ___ the banquet hall.",c:["decorate","will have decorated","decorated","have been decorating"],a:1,x:"By the time + 現在形（未来の内容）→ 主節は<b>未来完了</b>。"},
+ {id:"g05",topic:"動詞の時制",q:"Mr. Okafor ___ at the Lagos branch since it opened in 2019.",c:["works","is working","has worked","will work"],a:2,x:"since 〜「〜以来」は<b>現在完了</b>のサイン。"},
+ {id:"g06",topic:"受動態",q:"All expense reports must ___ to the accounting office by Friday.",c:["submit","be submitted","submitting","have submitted"],a:1,x:"主語 reports は「提出される」側なので<b>受動態</b>。助動詞の後は be + 過去分詞。"},
+ {id:"g07",topic:"前置詞",q:"The museum will be closed ___ the renovation of its main gallery.",c:["during","while","although","unless"],a:0,x:"空所の後は名詞句 the renovation なので<b>前置詞</b> during。while / although / unless は接続詞で節が続く。"},
+ {id:"g08",topic:"前置詞",q:"Please return the signed contract ___ March 15.",c:["until","by","since","within"],a:1,x:"期限「〜までに」は <b>by</b>。until は「〜までずっと」で継続を表す。"},
+ {id:"g09",topic:"接続詞",q:"___ the weather was poor, the outdoor concert drew a large crowd.",c:["Despite","Because","Although","However"],a:2,x:"後ろが節（the weather was poor）で意味は逆接 → <b>Although</b>。Despite は前置詞、However は副詞。"},
+ {id:"g10",topic:"接続詞",q:"The order will be shipped ___ payment has been confirmed.",c:["as soon as","in order to","because of","so that"],a:0,x:"「支払いが確認され次第」＝ <b>as soon as</b>。because of は前置詞句で節を取れない。"},
+ {id:"g11",topic:"関係詞",q:"Employees ___ wish to attend the seminar should register online.",c:["which","whose","who","whom"],a:2,x:"先行詞が人（Employees）で、空所の後に動詞 wish → 主格の <b>who</b>。"},
+ {id:"g12",topic:"関係詞",q:"The client ___ order was delayed has been offered a full refund.",c:["who","whose","which","whom"],a:1,x:"空所の後に名詞 order が続き「その顧客の注文」→ 所有格の <b>whose</b>。"},
+ {id:"g13",topic:"代名詞",q:"The engineers completed the inspection by ___ in just two days.",c:["they","their","them","themselves"],a:3,x:"by oneself「自分たちだけで」→ <b>themselves</b>。"},
+ {id:"g14",topic:"比較",q:"This year's sales were ___ than any previous year in the company's history.",c:["high","higher","highest","highly"],a:1,x:"than があるので<b>比較級</b>。比較級 + than any other〜 で最上級の意味。"},
+ {id:"g15",topic:"語彙（動詞）",q:"The hotel can ___ groups of up to two hundred guests.",c:["accommodate","attract","announce","attach"],a:0,x:"accommodate「収容する」。groups of up to 200 guests と意味が合うのはこれだけ。"},
+ {id:"g16",topic:"語彙（名詞）",q:"Applicants must have at least three years of ___ in a similar role.",c:["experience","expense","expectation","exception"],a:0,x:"years of <b>experience</b>「〜年の経験」は求人文の定番コロケーション。"},
+ {id:"g17",topic:"語彙（形容詞）",q:"Please keep this information ___ and do not share it outside the team.",c:["confident","confidential","considerate","constant"],a:1,x:"confidential「機密の」。confident は「自信がある」で取り違え頻出ペア。"},
+ {id:"g18",topic:"動名詞・不定詞",q:"The manager suggested ___ the launch until the design is finalized.",c:["postpone","to postpone","postponing","postponed"],a:2,x:"suggest は<b>動名詞</b>を目的語に取る（suggest doing）。to不定詞は不可。"},
+ {id:"g19",topic:"主語と動詞の一致",q:"Each of the branch offices ___ a monthly report to headquarters.",c:["send","sends","sending","have sent"],a:1,x:"主語は Each（単数扱い）→ 三人称単数の <b>sends</b>。of the branch offices に惑わされない。"},
+ {id:"g20",topic:"語彙（副詞）",q:"The shuttle bus leaves ___ at 8:00 A.M., so please do not be late.",c:["promptly","previously","nearly","rarely"],a:0,x:"promptly at 8:00「8時きっかりに」。so please do not be late と論理がつながる。"}
+];
+
+/* Part 7: 単一文書（P7A）と複数文書（P7B）
+   docs: {label, head（差出人等・任意）, body: 段落配列} */
+const READING = [
+ {
+  id:"R01", part:"P7A", title:"オフィス移転のお知らせ", kind:"Eメール",
+  docs:[{label:"E-MAIL",head:"To: All staff<br>From: Maria Chen, Office Manager<br>Subject: Office move",body:[
+   "As many of you know, our lease at the Pine Street building ends on June 30. I am pleased to confirm that we will move to the fifth floor of the Halston Tower on Ferry Road during the weekend of June 21.",
+   "The new office is about twice the size of our current space. It includes three meeting rooms, a kitchen with seating for twenty people, and a quiet room for focused work. The building is also directly connected to Ferry Road Station, which should make commuting easier for most of you.",
+   "A moving company will transport all furniture and equipment. However, each employee is responsible for packing the items on his or her own desk. Boxes and labels will be delivered to the supply room on June 16. Please finish packing by 3 P.M. on Friday, June 20.",
+   "Our IT team will set up computers over the weekend so that everyone can start work as usual on Monday, June 23. If you have questions, please contact me at extension 120."
+  ]}],
+  questions:[
+   {q:"What is the main purpose of the e-mail?",c:["To announce a change of office location","To introduce a new office manager","To ask for ideas about a kitchen design","To explain a new commuting policy"],a:0,x:"第1段落で移転の確定を伝えています。目的問題は<b>冒頭段落</b>で判断。"},
+   {q:"What is mentioned about the Halston Tower?",c:["It has a parking garage","It is linked to a train station","It was recently built","It is on Pine Street"],a:1,x:"directly connected to Ferry Road Station → <b>linked to a train station</b>。"},
+   {q:"What are employees asked to do?",c:["Move furniture on June 21","Set up their own computers","Pack the contents of their desks","Order boxes from a supplier"],a:2,x:"each employee is responsible for packing the items on his or her own desk。家具は業者、PCはIT担当なので他は誤り。"}
+  ]
+ },
+ {
+  id:"R02", part:"P7A", title:"料理教室の広告", kind:"広告",
+  docs:[{label:"ADVERTISEMENT",head:"",body:[
+   "Riverside Community Kitchen — Spring Cooking Courses",
+   "Want to cook healthy meals but short on time? Our popular \"Thirty-Minute Dinners\" course is back. Over four Tuesday evenings, professional chef Daniel Ortiz will show you how to prepare simple, balanced dishes using seasonal vegetables from local farms.",
+   "Classes are held from 7:00 to 9:00 P.M. and are limited to twelve participants, so every student gets plenty of hands-on practice. All ingredients and equipment are provided. You will take home everything you cook, so please bring a container.",
+   "The fee for the full course is $160. Members of the Riverside Community Center pay $130. Register before March 10 and receive a free copy of Chef Ortiz's new recipe book. Sign up at the front desk or on our Web site."
+  ]}],
+  questions:[
+   {q:"What is suggested about the \"Thirty-Minute Dinners\" course?",c:["It is being offered for the first time","It has been held before","It takes place on weekends","It is taught by several chefs"],a:1,x:"Our popular course is <b>back</b> ＝ 以前にも開講された。suggested 問題は言い換えと推測が要る。"},
+   {q:"What are participants asked to bring?",c:["An apron","Fresh vegetables","A container","A recipe book"],a:2,x:"please bring a container。材料と道具は提供されます。"},
+   {q:"How can people get a free book?",c:["By joining the community center","By registering early","By attending all four classes","By paying $160"],a:1,x:"Register before March 10 → <b>registering early</b>。会員割引（$130）と混同しないこと。"}
+  ]
+ },
+ {
+  id:"R03", part:"P7B", title:"求人広告とメール", kind:"複数文書（求人＋Eメール）",
+  docs:[
+   {label:"JOB POSTING",head:"",body:[
+    "Greenline Logistics — Customer Support Coordinator (Full-time)",
+    "Greenline Logistics, a fast-growing delivery company, is looking for a customer support coordinator to join our Denver office. The coordinator will respond to customer inquiries, track delayed shipments, and train new support staff.",
+    "Requirements: at least two years of customer service experience; excellent written communication skills; experience with order-tracking software. Knowledge of Spanish is preferred but not required.",
+    "To apply, send a résumé and a short cover letter to hiring@greenline-logistics.com by May 2. Interviews will be held the week of May 12."
+   ]},
+   {label:"E-MAIL",head:"To: hiring@greenline-logistics.com<br>From: Sofia Martins<br>Date: April 28<br>Subject: Customer Support Coordinator position",body:[
+    "Dear Hiring Manager,",
+    "I am writing to apply for the customer support coordinator position advertised on your Web site. For the past three years, I have worked at the help desk of an online furniture retailer, where I handle about sixty customer inquiries a day by phone and e-mail.",
+    "Last year, I was asked to train four new team members, and I created a short guide to our tracking system that is still used today. I also speak Spanish fluently, as I grew up in Lisbon and Madrid.",
+    "Please note that I will be traveling from May 13 to May 15. I would be happy to interview on any other day that week, either in person or by video call. My résumé is attached."
+   ]}
+  ],
+  questions:[
+   {q:"What is NOT listed as a duty of the coordinator?",c:["Answering customer questions","Following up on late deliveries","Training new employees","Writing advertising copy"],a:3,x:"respond to inquiries / track delayed shipments / train new staff の3つ。広告文作成はない。NOT問題は<b>消去法</b>で。"},
+   {q:"What qualification does Ms. Martins have that is preferred but not required?",c:["Experience with tracking software","Knowledge of Spanish","Three years of experience","A degree in logistics"],a:1,x:"求人の preferred but not required は Spanish。メールで I also speak Spanish fluently と述べています。<b>2文書の照合</b>問題。"},
+   {q:"When will Ms. Martins most likely be available for an interview?",c:["May 2","May 12","May 14","May 15"],a:1,x:"面接は5月12日の週、彼女は13〜15日不在 → 選択肢で可能なのは <b>May 12</b>。日付の照合は複数文書の定番。"}
+  ]
+ }
+];
+
+/* ---------- v2 追加コンテンツ（すべてオリジナル） ---------- */
+
+/* Part 1（写真描写）: 写真の代わりに場面説明文（scene）を表示。
+   {id, scene, c:[4つの英文（音声で読む）], a:正解index, x:解説}  ※出題時に選択肢の順序はシャッフル */
+const PART1 = [
+ {id:"p1-01",scene:"男性が脚立の上に立ち、天井の照明器具を取り替えている。",c:["A man is climbing down a ladder.","A man is replacing a light fixture.","A man is painting the ceiling.","A ladder is being folded up."],a:1,x:"「取り替えている」＝ <b>replacing</b>。climbing down（降りている最中）は動作が違います。ladder・ceiling など写っている物の名前だけで選ばないこと。"},
+ {id:"p1-02",scene:"無人の会議室。長いテーブルの周りに、椅子がきれいに並べてある。",c:["Some chairs are being stacked.","A meeting is in progress.","Chairs have been arranged around a table.","A table is being cleaned."],a:2,x:"人がいない場面で <b>is being ＋過去分詞</b>（〜されている最中）は基本的に誤り。<b>have been arranged</b>＝「並べられた状態」が正解の型です。"},
+ {id:"p1-03",scene:"店のカウンター越しに、女性が店員に紙幣を手渡している。",c:["A woman is handing some money to a clerk.","A woman is counting some coins.","A clerk is wrapping a package.","A woman is opening her purse."],a:0,x:"handing ... to ＝「〜に手渡している」。coins（硬貨）と bills（紙幣）の違い、店員の動作（wrapping）のすり替えに注意。"},
+ {id:"p1-04",scene:"穏やかな港に、小型のボートが何隻か係留されている。人の姿はない。",c:["Some people are swimming near the boats.","Boats are docked in a harbor.","A boat is being pulled onto the shore.","Waves are crashing against a pier."],a:1,x:"<b>docked</b>＝「停泊している」。人がいないのに people を主語にした文、穏やかなのに crashing（打ち寄せる）は不正解。"},
+ {id:"p1-05",scene:"ヘルメットをかぶった2人の作業員が、木箱を一緒にトラックの荷台へ持ち上げている。地面には何も置かれていない。",c:["Workers are lifting a crate together.","Workers are taking off their helmets.","A truck is being repaired.","Some boxes are lying on the ground."],a:0,x:"<b>lifting a crate</b>＝「木箱を持ち上げている」。crate は Part 1 頻出語。taking off（脱いでいる）は「かぶっている状態」と区別。"},
+ {id:"p1-06",scene:"図書館の書架に本がぎっしり並んでいる。男性が棚から本を1冊引き出している。",c:["A man is putting a book into his bag.","A man is pulling a book from a shelf.","Some shelves are being installed.","Books are scattered on the floor."],a:1,x:"pulling ... from ＝「〜から引き出している」。putting into（入れている）と方向が逆の選択肢は定番のひっかけ。"},
+ {id:"p1-07",scene:"女性がパソコンに向かってキーボードで入力している。机の端には観葉植物の鉢がある。",c:["A woman is watering a plant.","A woman is typing on a keyboard.","A woman is plugging in a monitor.","A plant is being moved."],a:1,x:"<b>typing</b> が正解。写っている植物（plant）を使った文が2つ。目立つ物ほどひっかけに使われます。"},
+ {id:"p1-08",scene:"屋外カフェ。テーブルの上でパラソルが開いていて、テーブルに影ができている。客はいない。",c:["Umbrellas are being opened.","Some customers are ordering drinks.","An umbrella is shading a table.","Tables are being wiped."],a:2,x:"<b>shading</b>＝「日陰を作っている」（状態）。人がいない場面の are being opened / are being wiped は誤り。"},
+ {id:"p1-09",scene:"男性が歩道に立ち、手に持った地図をじっと見ている。後ろでは自転車が1台、柵に立てかけてある。",c:["A man is riding a bicycle.","A man is studying a map.","A bicycle is being repaired.","A man is leaning against a fence."],a:1,x:"<b>study</b> には「じっくり見る」の意味があります。柵に寄りかかっているのは自転車で、男性ではありません（主語のすり替え）。"},
+ {id:"p1-10",scene:"厨房で、シェフがまな板の上の野菜を包丁で刻んでいる。",c:["A chef is chopping some vegetables.","A chef is washing a cutting board.","Some vegetables are being served on plates.","A chef is tasting some soup."],a:0,x:"<b>chopping</b>＝「刻んでいる」。cutting board（まな板）が出てくる B は動作が違います。"},
+ {id:"p1-11",scene:"駅のホーム。列車がドアを開けて停車しており、乗客が列車に乗り込んでいる。",c:["Passengers are boarding a train.","A train is departing from a station.","A platform is being swept.","Passengers are waiting in a ticket line."],a:0,x:"<b>boarding</b>＝「乗り込んでいる」。停車中なので departing（出発している）は不正解。"},
+ {id:"p1-12",scene:"倉庫の中。段ボール箱が床から天井近くまで積み重ねられている。人はいない。",c:["Boxes are being loaded onto a truck.","Some boxes have been stacked in a warehouse.","A worker is opening a box.","The warehouse is being painted."],a:1,x:"<b>have been stacked</b>＝「積み重ねられた状態」。無人の写真で正解になるのは、現在形・現在完了の受け身（状態）が多い。"}
+];
+
+/* Part 2（応答問題）: {id, q:質問文, c:[3つの応答], a, j:和訳, x:解説}  ※音声のみで出題・選択肢はシャッフル */
+const PART2 = [
+ {id:"p2-01",q:"When is the budget meeting?",c:["In the main conference room.","It's been moved to Thursday.","About forty thousand dollars."],a:1,j:"予算会議はいつですか。― 木曜日に変更になりました。",x:"When には「時」で答えます。場所（Where 向け）と、budget からの連想（金額）がひっかけ。"},
+ {id:"p2-02",q:"Who's going to pick up the clients from the airport?",c:["By eleven o'clock.","I think Daniel volunteered.","The flight was comfortable."],a:1,j:"誰が空港で顧客を出迎えますか。― ダニエルが名乗り出たと思います。",x:"Who に人名で答える基本形。airport からの連想（flight）に引っ張られないこと。"},
+ {id:"p2-03",q:"Why hasn't the printer been fixed yet?",c:["Yes, I printed it yesterday.","Two copies, please.","The technician is coming this afternoon."],a:2,j:"なぜプリンターはまだ直っていないのですか。― 技術者が今日の午後に来ます。",x:"理由を直接言わず「午後に来る（＝まだ来ていないから）」と答える<b>間接応答</b>。疑問詞疑問文に Yes/No は不可。"},
+ {id:"p2-04",q:"Would you like me to send you the slides?",c:["That would be really helpful.","She slid on the ice.","I sent it last week."],a:0,j:"スライドをお送りしましょうか。― それはとても助かります。",x:"Would you like me to 〜?＝申し出。slides → slid の<b>似た音</b>のひっかけに注意。"},
+ {id:"p2-05",q:"Where can I find the user manual?",c:["He's a new user.","It's on the shared drive.","In about an hour."],a:1,j:"ユーザーマニュアルはどこにありますか。― 共有ドライブにあります。",x:"Where に「共有ドライブ」＝場所。user の繰り返しは典型的な<b>同じ語</b>のひっかけ。"},
+ {id:"p2-06",q:"Haven't you submitted your travel expenses?",c:["The trip was to Seoul.","I'm doing that right now.","It wasn't very expensive."],a:1,j:"出張経費をまだ提出していないのですか。― ちょうど今やっています。",x:"否定疑問文は普通の疑問文と同じに考えてOK。expenses → expensive の派生語ひっかけ。"},
+ {id:"p2-07",q:"The new café on the first floor opens tomorrow, doesn't it?",c:["Coffee and sandwiches.","No, the second floor.","I heard it was delayed a week."],a:2,j:"1階の新しいカフェは明日開店ですよね。― 1週間延期になったと聞きました。",x:"付加疑問に、Yes/No を言わずに事実で返す<b>間接応答</b>。800点帯で差がつく型です。"},
+ {id:"p2-08",q:"Should we hire a caterer or prepare the food ourselves?",c:["Yes, we should.","Our budget is pretty tight this year.","The menu was delicious."],a:1,j:"ケータリングを頼みますか、それとも自分たちで料理を用意しますか。― 今年は予算がかなり厳しいんです。",x:"選択疑問文に Yes/No は不可。「予算が厳しい」＝自分たちで用意しよう、と示す間接応答。"},
+ {id:"p2-09",q:"How long will the renovation take?",c:["Probably until the end of May.","It's about three meters long.","The lobby looks great."],a:0,j:"改装はどのくらいかかりますか。― たぶん5月末までです。",x:"How long は「期間」。long につられて長さ（three meters long）を選ばないこと。"},
+ {id:"p2-10",q:"Why don't we take a short break?",c:["Because it's broken.","Good idea. I need some coffee.","For fifteen minutes yesterday."],a:1,j:"少し休憩しませんか。― いいですね。コーヒーが飲みたいです。",x:"Why don't we 〜?＝「〜しませんか」という<b>提案</b>。Because で答えるのはひっかけ（break → broken も音のひっかけ）。"},
+ {id:"p2-11",q:"Could you review this contract before noon?",c:["A two-year contract.","The view from the window is nice.","I have a call until eleven, but after that, sure."],a:2,j:"正午までにこの契約書を確認してもらえますか。― 11時まで電話がありますが、そのあとなら大丈夫です。",x:"依頼に条件つきで応じる応答。review → view の音のひっかけ。"},
+ {id:"p2-12",q:"Which supplier did you choose?",c:["The one with the faster delivery.","Yes, I chose it.","We supply office furniture."],a:0,j:"どの業者を選びましたか。― 配送が速いほうです。",x:"Which に <b>the one</b>（〜のほう）で答える定番。supplier → supply の派生語ひっかけ。"},
+ {id:"p2-13",q:"I can't find the key to the storage room.",c:["The room is very spacious.","Ms. Lee borrowed it this morning.","Keep it in storage."],a:1,j:"倉庫の鍵が見つかりません。― リーさんが今朝借りていきましたよ。",x:"平叙文への応答は「状況を説明する」ものが正解になりやすい。storage の繰り返しはひっかけ。"},
+ {id:"p2-14",q:"Is the sales report ready, or do you need more time?",c:["Could I have until tomorrow?","The sale ends on Friday.","Please report it to your manager."],a:0,j:"売上報告書はできていますか、それとももう少し時間が必要ですか。― 明日までいただけますか。",x:"「明日まで」＝時間が必要、という選択疑問への間接応答。sales → sale、report の繰り返しに注意。"},
+ {id:"p2-15",q:"How did the product demonstration go?",c:["Go straight and turn left.","A new product line.","The clients asked a lot of questions."],a:2,j:"製品の実演はどうでしたか。― 顧客がたくさん質問してくれました。",x:"「質問が多かった」＝関心が高かった、という間接応答。go → Go straight は同じ語のひっかけ。"}
+];
+
+/* Part 6（長文穴埋め）: 本文の {1}〜{4} が空所。qs: {c, a, x, ins:文挿入問題か} */
+const PART6 = [
+ {
+  id:"S601", title:"配送スケジュール変更のお知らせ", kind:"Eメール", label:"E-MAIL",
+  head:"To: Valued customers<br>From: Northgate Office Supply<br>Subject: New delivery schedule",
+  body:[
+   "Thank you for choosing Northgate Office Supply. Starting on October 1, our delivery trucks will follow a new schedule. Orders placed before 2 P.M. will be {1} on the following business day. Orders placed after 2 P.M. will arrive within two business days. {2}",
+   "We made this decision {3} the number of orders we receive has nearly doubled this year. The new schedule will allow our drivers to complete their routes more {4}.",
+   "If you have any questions, please contact our customer service team at 555-0148."
+  ],
+  qs:[
+   {c:["deliver","delivered","delivering","deliveries"],a:1,x:"will be の後で「配達される」→ 受動態の<b>過去分詞</b> delivered。"},
+   {ins:true,c:["Our new catalog will be mailed to you next month.","Unfortunately, we no longer sell printer ink.","Please plan your orders with this timing in mind.","The driver called to say she was running late."],a:2,x:"直前は「何時までの注文がいつ届くか」の説明。それを受けて「このタイミングを考えて注文を」が自然な流れ。カタログやインクは話題が飛びます。"},
+   {c:["because","due to","despite","so that"],a:0,x:"空所の後は節（the number ... has nearly doubled）→ <b>接続詞</b>が必要。due to / despite は前置詞で節を取れない。意味は「理由」なので because。"},
+   {c:["reliable","reliably","reliability","rely"],a:1,x:"complete their routes を修飾 → <b>副詞</b> reliably。more ＋副詞の比較級です。"}
+  ]
+ },
+ {
+  id:"S602", title:"エレベーター点検のお知らせ", kind:"社内メモ", label:"MEMO",
+  head:"To: All employees<br>From: Facilities Department<br>Subject: Elevator maintenance",
+  body:[
+   "Please be aware that the east elevator will be out of service from Monday, March 9, {1} Wednesday, March 11. During this period, a technician will replace the cables and {2} the control panel.",
+   "The west elevator will remain available. {3} We encourage employees who work on lower floors to use the stairs {4} possible.",
+   "We apologize for any inconvenience and thank you for your patience."
+  ],
+  qs:[
+   {c:["among","through","beside","along"],a:1,x:"from A <b>through</b> B ＝「AからBまで（Bを含む）」。期間を表す定番の組み合わせです。"},
+   {c:["upgrading","upgraded","upgrade","upgrades"],a:2,x:"will replace ... and ___ → and で will の後ろの動詞が並ぶので<b>原形</b> upgrade。"},
+   {ins:true,c:["The technician was hired last year.","Therefore, the cafeteria will close early on Friday.","All visitors must sign in at the front desk.","However, it may be crowded during the morning rush."],a:3,x:"「西側は使える」→「<b>However</b>、朝は混むかもしれない」→「低層階の人は階段を」と、次の文への橋渡しになっています。文挿入は前後両方とつながるかで判断。"},
+   {c:["wherever","whenever","whatever","however"],a:1,x:"whenever possible ＝「可能なときはいつでも」。ビジネス文書の決まり文句です。"}
+  ]
+ },
+ {
+  id:"S603", title:"図書館のビジネス講座", kind:"お知らせ", label:"NOTICE",
+  head:"Greenfield Public Library — Spring Business Workshops",
+  body:[
+   "This spring, Greenfield Public Library will host a series of free workshops for local business owners. The sessions are designed to help {1} improve their online presence.",
+   "Topics include building a simple Web site, using social media, and writing {2} product descriptions. Each workshop lasts 90 minutes and is limited to twenty people. {3}",
+   "To reserve a seat, visit the front desk or sign up on the library's Web site. Registration {4} on April 1."
+  ],
+  qs:[
+   {c:["participate","participation","participant","participants"],a:3,x:"help ＋ 人 ＋ 動詞の原形（help A improve）。空所は「人」で、複数の参加者なので <b>participants</b>。"},
+   {c:["effectively","effect","effective","effectiveness"],a:2,x:"名詞 product descriptions を修飾 → <b>形容詞</b> effective。"},
+   {ins:true,c:["Early registration is therefore strongly recommended.","The library was built more than a century ago.","Most of the presenters prefer to work from home.","Last year's workshops were canceled because of rain."],a:0,x:"直前の「定員20名」を受けて「<b>therefore</b>（したがって）早めの登録を」。therefore が前文との因果を示す手がかりです。"},
+   {c:["to open","opening","opens","be opened"],a:2,x:"主語 Registration に対する述語動詞が必要 → <b>opens</b>。確定した予定は現在形で表せます。"}
+  ]
+ }
+];
+
+/* 学習者のベースライン（公式スコア時点のパート別正答率） */
+const BASELINE = {P2:72,P3:59,P4:37,P5:67,P6:44,P7A:86,P7B:48};
+const PART_LABEL = {P1:"Part 1",P2:"Part 2",P3:"Part 3",P4:"Part 4",P5:"Part 5",P6:"Part 6",P7A:"Part 7 単",P7B:"Part 7 複"};
+/* =====================================================================
+   APP
+   ===================================================================== */
+(() => {
+'use strict';
+
+/* ---------- utils ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const dstr = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => dstr(new Date());
+const addDays = (s, n) => { const [y,m,d] = s.split('-').map(Number); return dstr(new Date(y, m-1, d+n)); };
+const dayOf = t => dstr(new Date(t));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const shuffle = a => { a = a.slice(); for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+const fmtMin = sec => { const m = Math.round(sec/60); return m < 60 ? `${m}分` : `${Math.floor(m/60)}時間${m%60 ? (m%60)+'分' : ''}`; };
+const fmtClock = sec => `${Math.floor(sec/60)}:${pad(Math.floor(sec%60))}`;
+const wordCount = t => t.split(/\s+/).filter(Boolean).length;
+const jpDate = (d = new Date()) => `${d.getMonth()+1}月${d.getDate()}日（${'日月火水木金土'[d.getDay()]}）`;
+const relDay = s => { const t = today(); if (s <= t) return '今日'; if (s === addDays(t,1)) return '明日'; const [y,m,d] = s.split('-').map(Number); return `${m}/${d}`; };
+const ivLabel = d => d === 1 ? '1日' : d === 3 ? '3日' : d === 7 ? '1週間' : d === 14 ? '2週間' : d === 30 ? '1か月' : d + '日';
+
+/* ---------- icons ---------- */
+const sv = (p, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I = {
+  home: sv('<path d="M3.5 10.2 12 3.5l8.5 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-4.2v-6h-5.6v6H5A1.5 1.5 0 0 1 3.5 19z"/>'),
+  listen: sv('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16" y="14" width="4.5" height="6.5" rx="1.8"/>'),
+  vocab: sv('<rect x="3.5" y="6.5" width="13" height="14" rx="2.2"/><path d="M8 3.5h10.3A2.2 2.2 0 0 1 20.5 5.7V17"/>'),
+  read: sv('<path d="M12 6.5C10 5 7.3 4.5 3.5 4.5v14c3.8 0 6.5.5 8.5 2 2-1.5 4.7-2 8.5-2v-14c-3.8 0-6.5.5-8.5 2z"/><path d="M12 6.5v14"/>'),
+  stats: sv('<path d="M4 20.5h16"/><path d="M6.5 16.5v-5"/><path d="M12 16.5V6"/><path d="M17.5 16.5v-8"/>'),
+  x: sv('<path d="M6 6l12 12M18 6 6 18"/>', 2),
+  chev: sv('<path d="m9 6 6 6-6 6"/>', 2),
+  play: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.3-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg>`,
+  stop: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="currentColor" x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>`,
+  check: sv('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 2.4),
+  speaker: sv('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6"/><path d="M18 6.5a8 8 0 0 1 0 11"/>'),
+  prev: sv('<path d="m15 6-6 6 6 6"/>', 2),
+  next: sv('<path d="m9 6 6 6-6 6"/>', 2),
+  train: sv('<rect x="5" y="3.5" width="14" height="13" rx="3"/><path d="M5 11h14M8.5 20.5 10 16.5M15.5 20.5 14 16.5"/><circle cx="9" cy="13.8" r=".6" fill="currentColor"/><circle cx="15" cy="13.8" r=".6" fill="currentColor"/>'),
+  desk: sv('<path d="M3.5 9.5h17M5.5 9.5v11M18.5 9.5v11"/><rect x="7" y="3.5" width="10" height="6" rx="1"/>'),
+  repeat: sv('<path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11.5V10a4 4 0 0 1 4-4h13"/><path d="M7 21.5 3.5 18 7 14.5"/><path d="M20.5 12.5V14a4 4 0 0 1-4 4h-13"/>'),
+  pen: sv('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/>'),
+  timer: sv('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>'),
+  shadow: sv('<path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 10.5v3"/>'),
+  flag: sv('<path d="M5.5 21V4"/><path d="M5.5 4.5h11.5l-2.2 4 2.2 4H5.5"/>'),
+  star: sv('<path d="m12 3.8 2.5 5.1 5.6.8-4.05 3.95.95 5.6L12 16.6l-5 2.65.95-5.6L3.9 9.7l5.6-.8z"/>'),
+  cal: sv('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  image: sv('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5.5-5 4 3.5 2.5-2 4 3.5"/>'),
+  chat: sv('<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/>'),
+  fill: sv('<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h2.5"/><rect x="12.5" y="10.5" width="4" height="3" rx=".8"/><path d="M8 16h8"/>'),
+  spark: sv('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>'),
+  info: sv('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/>')
+};
+const ico = (name, size = 18) => `<span class="ico s${size}">${I[name]}</span>`;
+
+/* ---------- storage ---------- */
+const KEY = 'toeic-coach-v1';
+const DEFAULTS = () => ({
+  v: 1,
+  answers: [],   // {id, p, ok, t, src:'drill'|'review'}
+  srs: {},       // wordId -> {s:段階0-5, due, n:回数, l:忘れた回数}
+  srsLog: [],    // {id, r:'good'|'hard'|'again', t, nw:新規か}
+  queue: {},     // key -> {k:'listen'|'p5'|'read'|'dict', ref, set, qi, line, s, due, added}
+  wpm: [],       // {id, p, wpm, acc, t, words, sec}
+  sessions: [],  // {d, k, sec}
+  days: [],      // 学習した日
+  settings: { newPerDay: 10, goalMin: 45, preread: 12, hideSpelling: true, srate: 1, drate: 1, weekDays: 4 },
+  modeOverride: null,
+  // v2（既存記録に無ければ既定値で補完。キーは toeic-coach-v1 のまま）
+  ch: [],        // パート別チャレンジ {p:'P1'..'P7', d, n, ok, t}
+  g: { bonus: {}, carry: 0, mis: { d: '', ids: [] }, badges: {}, lv: 1 }  // XPボーナス・ミッション・バッジ
+});
+let S, firstG = false;
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    const d = raw ? JSON.parse(raw) : {};
+    S = Object.assign(DEFAULTS(), d);
+    S.settings = Object.assign(DEFAULTS().settings, d.settings || {});
+    S.g = Object.assign(DEFAULTS().g, d.g || {});
+    if (!Array.isArray(S.ch)) S.ch = [];
+    firstG = !d.g;   // v2 初回：これまでの記録から XP・バッジを静かに引き継ぐ
+  } catch (e) { S = DEFAULTS(); firstG = true; }
+}
+function save() {
+  // 古い記録を間引くときも、その分の XP は carry に残してレベルが下がらないようにする
+  if (S.answers.length > 6000) { S.g.carry += S.answers.slice(0, -6000).reduce((a, x) => a + (x.ok ? 10 : 5), 0); S.answers = S.answers.slice(-6000); }
+  if (S.srsLog.length > 6000) { S.g.carry += (S.srsLog.length - 6000) * 2; S.srsLog = S.srsLog.slice(-6000); }
+  if (S.sessions.length > 3000) { S.g.carry += S.sessions.slice(0, -3000).reduce((a, s) => a + Math.floor(s.sec / 60), 0); S.sessions = S.sessions.slice(-3000); }
+  if (S.ch.length > 3000) S.ch = S.ch.slice(-3000);
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { toast('記録を保存できませんでした'); }
+}
+function markDay() { const t = today(); if (!S.days.includes(t)) S.days.push(t); }
+function recordAnswer(id, p, ok, src = 'drill') { S.answers.push({ id, p, ok, t: Date.now(), src }); markDay(); save(); }
+function addTime(k, sec) {
+  if (!(sec >= 15)) return;
+  S.sessions.push({ d: today(), k, sec: Math.round(Math.min(sec, 3600)) });
+  markDay(); save();
+}
+
+/* ---------- derived stats ---------- */
+const PARTS = ['P2','P3','P4','P5','P6','P7A','P7B'];   // ホームのミニサマリー（公式時点の値があるパート）
+const STAT_PARTS = ['P1', ...PARTS];
+const drillAns = p => S.answers.filter(a => a.p === p && a.src !== 'review');
+function partAcc(p, n = 30) {
+  const a = drillAns(p).slice(-n);
+  return a.length ? Math.round(a.filter(x => x.ok).length / a.length * 100) : null;
+}
+function partSeries(p, days = 14) {
+  const m = new Map();
+  drillAns(p).forEach(a => { const d = dayOf(a.t); const o = m.get(d) || { d, ok: 0, n: 0 }; o.n++; if (a.ok) o.ok++; m.set(d, o); });
+  return [...m.values()].sort((a,b) => a.d < b.d ? -1 : 1).slice(-days).map(o => ({ x: o.d, y: Math.round(o.ok/o.n*100), n: o.n }));
+}
+function streak() {
+  const set = new Set(S.days); let d = today(); if (!set.has(d)) d = addDays(d, -1);
+  let n = 0; while (set.has(d)) { n++; d = addDays(d, -1); } return n;
+}
+const todaySec = () => S.sessions.filter(s => s.d === today()).reduce((a, s) => a + s.sec, 0);
+const totalSec = () => S.sessions.reduce((a, s) => a + s.sec, 0);
+const weekSec = () => { const from = addDays(today(), -6); return S.sessions.filter(s => s.d >= from).reduce((a, s) => a + s.sec, 0); };
+const answeredToday = (pred) => S.answers.filter(a => dayOf(a.t) === today() && pred(a)).length;
+
+/* ---------- SRS (vocab) ---------- */
+const IV = [1, 3, 7, 14, 30];
+function srsNext(c, r) {
+  const s = c ? c.s : 0;
+  if (r === 'good') { const ns = Math.min(s + 1, 5); return { s: ns, days: IV[ns - 1] }; }
+  if (r === 'hard') { const ns = Math.max(1, s); return { s: ns, days: IV[Math.max(0, ns - 2)] }; }
+  return { s: 0, days: 1 };
+}
+function srsRate(id, r, first) {
+  const c = S.srs[id], isNew = !c, n = srsNext(c, r);
+  S.srs[id] = { s: n.s, due: addDays(today(), n.days), n: (c ? c.n : 0) + 1, l: (c ? c.l : 0) + (r === 'again' ? 1 : 0) };
+  if (first) S.srsLog.push({ id, r, t: Date.now(), nw: isNew });
+  markDay(); save();
+}
+const vocabDue = () => VOCAB.filter(w => S.srs[w.id] && S.srs[w.id].due <= today()).sort((a,b) => S.srs[a.id].due < S.srs[b.id].due ? -1 : 1);
+const newToday = () => S.srsLog.filter(x => x.nw && dayOf(x.t) === today()).length;
+const unseen = () => VOCAB.filter(w => !S.srs[w.id]);
+const newRemaining = () => Math.max(0, Math.min(S.settings.newPerDay - newToday(), unseen().length));
+function retention(days = 30) {
+  const from = Date.now() - days * 864e5;
+  const r = S.srsLog.filter(x => !x.nw && x.t >= from);
+  return r.length ? { pct: Math.round(r.filter(x => x.r !== 'again').length / r.length * 100), n: r.length } : null;
+}
+
+/* ---------- unified review queue ---------- */
+const QIV = [1, 3, 7];  // 誤答→翌日→3日後→1週間後→卒業
+function qAdd(key, item, dueToday = false) {
+  const ex = S.queue[key];
+  S.queue[key] = Object.assign({}, item, { s: 0, due: dueToday ? today() : addDays(today(), 1), added: ex ? ex.added : Date.now() });
+}
+function qResult(key, ok) {
+  const it = S.queue[key]; if (!it) return;
+  if (ok) { it.s++; if (it.s >= QIV.length) { delete S.queue[key]; return 'grad'; } it.due = addDays(today(), QIV[it.s]); }
+  else { it.s = 0; it.due = addDays(today(), 1); }
+  save();
+}
+const qAll = kind => Object.entries(S.queue).filter(([, v]) => !kind || v.k === kind);
+const qDue = kind => qAll(kind).filter(([, v]) => v.due <= today()).sort((a, b) => (a[1].due + a[1].added) < (b[1].due + b[1].added) ? -1 : 1);
+const KIND_LABEL = { p5: '文法キュー', listen: 'リスニング', read: '読解', dict: 'ディクテーション', p1: 'Part 1', p2: 'Part 2', p6: 'Part 6' };
+
+/* ---------- content lookup ---------- */
+const LSET = id => LISTENING.find(s => s.id === id);
+const RSET = id => READING.find(s => s.id === id);
+const P5Q = id => PART5.find(q => q.id === id);
+const P1Q = id => PART1.find(q => q.id === id);
+const P2Q = id => PART2.find(q => q.id === id);
+const P6SET = id => PART6.find(s => s.id === id);
+const qValid = it => it.k === 'p5' ? P5Q(it.ref) : it.k === 'p1' ? P1Q(it.ref) : it.k === 'p2' ? P2Q(it.ref)
+  : it.k === 'p6' ? P6SET(it.set) && P6SET(it.set).qs[it.qi] : it.k === 'read' ? RSET(it.set) : LSET(it.set);
+const setAttempts = id => S.answers.filter(a => a.src !== 'review' && a.id.startsWith(id + ':')).length / 3;
+function lastSetResult(id) {
+  const a = S.answers.filter(x => x.src !== 'review' && x.id.startsWith(id + ':'));
+  if (a.length < 3) return null; const last = a.slice(-3); return last.filter(x => x.ok).length;
+}
+function pickListenSet() {
+  const acc = p => { const v = partAcc(p); return v == null ? BASELINE[p] : v; };
+  const part = acc('P4') <= acc('P3') + 10 ? 'P4' : 'P3'; // 最大の弱点 Part 4 を優先
+  return LISTENING.filter(s => s.part === part).sort((a, b) => setAttempts(a.id) - setAttempts(b.id) || lastTime(a.id) - lastTime(b.id))[0];
+}
+function lastTime(id) { for (let i = S.answers.length - 1; i >= 0; i--) if (S.answers[i].id.startsWith(id + ':')) return S.answers[i].t; return 0; }
+const readCount = id => S.wpm.filter(w => w.id === id).length;
+function pickReadSet() {
+  return READING.slice().sort((a, b) => readCount(a.id) - readCount(b.id) || (a.part === 'P7B' ? -1 : 1) - (b.part === 'P7B' ? -1 : 1))[0];
+}
+function docWords(set) { return set.docs.reduce((n, d) => n + d.body.reduce((m, p) => m + wordCount(p), 0), 0); }
+
+/* ---------- speech ---------- */
+const TTS = {
+  ok: 'speechSynthesis' in window, voices: [], seq: 0, warned: false,
+  init() {
+    if (!this.ok) return;
+    const L = () => { this.voices = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang)); };
+    L(); speechSynthesis.onvoiceschanged = L;
+    const unlock = () => { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} };
+    document.addEventListener('touchend', unlock, { once: true });
+  },
+  gender(name) {
+    if (/female|woman/i.test(name)) return 'f';
+    if (/\bmale\b|\bman\b/i.test(name)) return 'm';
+    if (/samantha|karen|moira|tessa|victoria|allison|ava|susan|zoe|serena|kate|fiona|martha|nicky|jenny|aria|libby|sonia|emma|olivia|stephanie|catherine|joelle|shelley|sandy/i.test(name)) return 'f';
+    if (/daniel|alex|fred|tom\b|aaron|arthur|oliver|rishi|gordon|evan|nathan|guy|ryan|thomas|lee\b|reed|rocko|eddy|ralph|albert|junior|grandpa/i.test(name)) return 'm';
+    return null;
+  },
+  pick(lang, g) {
+    const norm = v => v.lang.replace('_', '-').toLowerCase();
+    let c = this.voices.filter(v => norm(v) === lang.toLowerCase());
+    if (!c.length) c = this.voices.filter(v => norm(v).startsWith('en-'));
+    if (!c.length) return { voice: null, match: false };
+    const novelty = /bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|grandma|grandpa|rocko|junior|ralph|fred/i;
+    const clean = c.filter(v => !novelty.test(v.name)); if (clean.length) c = clean;
+    const g1 = c.filter(v => this.gender(v.name) === g);
+    const pool = g1.length ? g1 : c;
+    const best = pool.find(v => /premium|enhanced|natural/i.test(v.name)) || pool.find(v => v.localService) || pool[0];
+    return { voice: best, match: !!g1.length };
+  },
+  speak(text, o = {}) {
+    const rate = o.rate || 1;
+    const est = (wordCount(text) * 0.42 / rate + 1.2) * 1000;
+    return new Promise(res => {
+      if (!this.ok) {
+        if (!this.warned) { toast('この端末では音声合成が使えません'); this.warned = true; }
+        setTimeout(res, est); return;
+      }
+      let done = false; const fin = () => { if (!done) { done = true; clearTimeout(tm); res(); } };
+      const u = new SpeechSynthesisUtterance(text);
+      const { voice, match } = this.pick(o.lang || 'en-US', o.g || 'f');
+      if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = o.lang || 'en-US';
+      u.rate = rate;
+      u.pitch = match || !voice ? 1 : (o.g === 'm' ? 0.82 : 1.12);
+      u.onend = fin; u.onerror = fin;
+      const tm = setTimeout(fin, est * 2 + 3000);
+      speechSynthesis.speak(u);
+    });
+  },
+  cancel() { this.seq++; if (this.ok) speechSynthesis.cancel(); },
+  async restart() { this.cancel(); await sleep(90); return this.seq; }
+};
+async function playLines(set, idxs, rate, onLine) {
+  const my = await TTS.restart();
+  for (const li of idxs) {
+    if (TTS.seq !== my) return false;
+    onLine && onLine(li);
+    const [k, text] = set.lines[li], sp = set.speakers[k];
+    await TTS.speak(text, { lang: sp.lang, g: sp.g, rate });
+    if (TTS.seq !== my) return false;
+    await sleep(380);
+  }
+  return TTS.seq === my;
+}
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2200); }
+
+/* ---------- session sheet ---------- */
+let SH = null;
+function openSheet(title, kind) {
+  if (SH) closeSheet(true, true);
+  const el = document.createElement('div');
+  el.className = 'sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  el.innerHTML = `<div class="sh-top"><button class="x" aria-label="閉じる">${I.x}</button><div class="ttl"></div><div class="meta num"></div></div>
+    <div class="sh-prog"><i style="width:0"></i></div><div class="sh-body"></div><div class="sh-foot"></div>`;
+  document.body.appendChild(el);
+  document.body.style.overflow = 'hidden';
+  const sh = {
+    el, kind, t0: Date.now(), xp0: xpTotal(), cleanups: [], body: $('.sh-body', el), foot: $('.sh-foot', el), alive: true,
+    title(t) { $('.ttl', el).textContent = t; },
+    meta(t) { $('.meta', el).textContent = t || ''; },
+    prog(f) { $('.sh-prog i', el).style.width = Math.max(0, Math.min(1, f)) * 100 + '%'; },
+    render(body, foot = '') { this.body.innerHTML = body; this.foot.innerHTML = foot; this.body.scrollTop = 0; },
+    on(fn) { this.cleanups.push(fn); }
+  };
+  $('.x', el).onclick = () => closeSheet();
+  sh.title(title);
+  SH = sh;
+  return sh;
+}
+function closeSheet(immediate, noRender) {
+  if (!SH) return;
+  const sh = SH; SH = null; sh.alive = false;
+  TTS.cancel();
+  sh.cleanups.forEach(f => { try { f(); } catch (e) {} });
+  addTime(sh.kind, (Date.now() - sh.t0) / 1000);
+  const gained = xpTotal() - sh.xp0;
+  if (gained > 0) note(`+${gained} XP`);
+  document.body.style.overflow = '';
+  if (immediate) sh.el.remove();
+  else { sh.el.classList.add('out'); setTimeout(() => sh.el.remove(), 240); }
+  if (!noRender) render();
+}
+function every(sh, ms, fn) { const id = setInterval(fn, ms); sh.on(() => clearInterval(id)); return () => clearInterval(id); }
+
+/* ---------- shared question UI ---------- */
+function optsHTML(q, qi, { sel = null, reveal = false, compact = false, locked = false } = {}) {
+  return `<div class="opts${compact ? ' compact' : ''}" data-qi="${qi}"${locked ? ' style="pointer-events:none;opacity:.72"' : ''}>` + q.c.map((c, i) => {
+    let cls = 'opt';
+    if (reveal) { if (i === q.a) cls += ' ok'; else if (i === sel) cls += ' ng'; }
+    else if (i === sel) cls += ' sel';
+    return `<button class="${cls}" data-q="${qi}" data-o="${i}"${reveal ? ' disabled' : ''}><span class="k">${'ABCD'[i]}</span><span class="en">${esc(c)}</span></button>`;
+  }).join('') + '</div>';
+}
+function bindOpts(root, onPick) {
+  $$('.opt', root).forEach(b => b.onclick = () => {
+    const box = b.parentElement;
+    $$('.opt', box).forEach(x => x.classList.toggle('sel', x === b));
+    onPick(+b.dataset.q, +b.dataset.o, b);
+  });
+}
+const verdictHTML = (ok, timeout) => `<div class="verdict ${ok ? 'ok' : 'ng'}">${ok ? I.check.replace('<svg', '<svg width="16" height="16"') + ' 正解' : timeout ? '時間切れ' : '✕ 不正解'}</div>`;
+const segHTML = (id, vals, cur, fmt = v => v) => `<div class="seg" id="${id}" role="group">${vals.map(v => `<button data-v="${v}" aria-pressed="${v === cur}">${fmt(v)}</button>`).join('')}</div>`;
+function bindSeg(root, id, cb) {
+  $$(`#${id} button`, root).forEach(b => b.onclick = () => {
+    $$(`#${id} button`, root).forEach(x => x.setAttribute('aria-pressed', x === b));
+    cb(b.dataset.v);
+  });
+}
+
+/* =====================================================================
+   LISTENING (Part 3/4): 先読み → 聞く → 解答 → 解説
+   ===================================================================== */
+const PREREAD_HINT = {
+  P3: '<b>先読みの型</b>　設問の主語（man / woman）と疑問詞だけ拾う。「誰の・何が」問われるかを予測してから聞く。',
+  P4: '<b>先読みの型</b>　トークの種類（アナウンス／広告／案内）を予測。答えは設問の順に出てくると構えて、1問ずつ待ち受ける。'
+};
+function startListening(set, opts = {}) {
+  const sh = openSheet(opts.ch ? `チャレンジ・${set.title}` : set.title, 'listen');
+  const st = { phase: 0, ans: [null, null, null], ended: false };
+  const phases = ['先読み', '聞く', '解答', '解説'];
+  const phaseBar = () => `<div class="phase">${phases.map((p, i) => `<span class="${i === st.phase ? 'on' : i < st.phase ? 'done' : ''}">${p}</span>`).join('')}</div>`;
+  const qsHTML = (locked) => set.questions.map((q, i) => `<div class="qblock"><div class="qnum">Q${i + 1}</div><div class="qtext en">${esc(q.q)}</div>${optsHTML(q, i, { sel: st.ans[i], compact: true, locked })}</div>`).join('');
+  sh.meta(PART_LABEL[set.part].replace('Part ', 'P'));
+
+  // Phase 0: 先読み（スキップ不可）
+  const secs = S.settings.preread;
+  sh.prog(0.05);
+  sh.render(`${phaseBar()}
+    <div class="bigcount num" id="cd">${secs}</div>
+    <p class="small faint" style="text-align:center;margin:0 0 16px">秒　設問と選択肢を先に読む</p>
+    <div class="hint" style="margin-bottom:22px">${PREREAD_HINT[set.part]}</div>
+    ${qsHTML(true)}`,
+    `<button class="btn" id="go" disabled>先読み中…</button>`);
+  const t0 = Date.now();
+  const stopCd = every(sh, 200, () => {
+    const left = Math.max(0, secs - Math.floor((Date.now() - t0) / 1000));
+    const cd = $('#cd', sh.body); if (cd) cd.textContent = left;
+    if (left <= 0) { stopCd(); const g = $('#go', sh.foot); g.disabled = false; g.className = 'btn accent'; g.innerHTML = I.play.replace('<svg', '<svg width="18" height="18"') + ' 音声を再生'; }
+  });
+  $('#go', sh.foot).onclick = () => play();
+
+  // Phase 1-2: 聞く・解答
+  async function play() {
+    st.phase = 1; sh.prog(0.35);
+    sh.render(`${phaseBar()}
+      <div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="small muted num" style="text-align:center;margin:0 0 22px" id="lc">再生中</p>
+      ${qsHTML(false)}`,
+      `<button class="btn" id="sub" disabled>再生中…（聞きながら解答できます）</button>`);
+    bindOpts(sh.body, (qi, o) => { st.ans[qi] = o; upd(); });
+    $('#sub', sh.foot).onclick = result;
+    const n = set.lines.length;
+    const ok = await playLines(set, set.lines.map((_, i) => i), 1, li => { const lc = $('#lc', sh.body); if (lc) lc.textContent = `${li + 1} / ${n} 文`; });
+    if (!sh.alive || st.phase > 2) return;
+    st.ended = true; st.phase = 2; sh.prog(0.65);
+    $('.phase', sh.body).outerHTML = phaseBar();
+    $('#wave', sh.body).classList.add('paused');
+    $('#lc', sh.body).textContent = ok ? '再生終了　解答してください' : '停止しました';
+    upd();
+  }
+  function upd() {
+    const b = $('#sub', sh.foot); if (!b) return;
+    const all = st.ans.every(a => a !== null);
+    if (!st.ended) return;
+    b.disabled = !all; b.textContent = all ? '答え合わせ' : `あと${st.ans.filter(a => a === null).length}問`;
+  }
+
+  // Phase 3: 解説
+  function result() {
+    st.phase = 3; sh.prog(1); TTS.cancel();
+    const oks = set.questions.map((q, i) => st.ans[i] === q.a);
+    set.questions.forEach((q, i) => {
+      S.answers.push({ id: `${set.id}:${i}`, p: set.part, ok: oks[i], t: Date.now(), src: 'drill' });
+      if (!oks[i]) qAdd(`L:${set.id}:${i}`, { k: 'listen', set: set.id, qi: i });
+    });
+    markDay(); save();
+    const nOk = oks.filter(Boolean).length, wrong = 3 - nOk;
+    if (opts.onDone) opts.onDone(nOk, 3);
+    const evs = new Set(set.questions.map(q => q.ev));
+    const picked = new Set();
+    sh.render(`${phaseBar()}
+      ${opts.ch ? `<span class="chip on">${ico('flag', 14)} ${PART_LABEL[set.part]} チャレンジ完了</span>` : ''}
+      <div class="score num">${nOk}<small>/ 3 正解</small></div>
+      <p class="small muted" style="margin:0 0 22px">${wrong ? '誤答は復習キューに入りました（翌日から再出題）' : '全問正解。シャドーイングで処理を自動化しましょう'}</p>
+      ${set.questions.map((q, i) => `<div class="qblock">${verdictHTML(oks[i])}<div class="qtext en">${esc(q.q)}</div>${optsHTML(q, i, { sel: st.ans[i], reveal: true, compact: true })}
+        <div class="exp">${q.x}<div class="row" style="margin-top:8px"><span class="grow en small" style="color:var(--ink)">“${esc(set.lines[q.ev][1])}”</span><button class="iconbtn" data-pl="${q.ev}" aria-label="根拠の文を再生">${I.speaker}</button></div></div></div>`).join('')}
+      <h2 class="sec">${wrong ? '聞き取れなかった文を選ぶ' : 'スクリプト'}</h2>
+      ${wrong ? '<p class="small muted" style="margin:-4px 0 12px">選んだ文から部分ディクテーション課題を自動で作ります（複数可）</p>' : ''}
+      <div class="script">${set.lines.map(([k, t], i) => `<div class="row" style="gap:4px"><button class="line${wrong ? ' pickable' : ''}${evs.has(i) && !wrong ? ' ev' : ''}" data-li="${i}" ${wrong ? `aria-pressed="false"` : ''}><span class="sp">${k}</span><span class="en grow">${esc(t)}${wrong ? '' : `<span class="ja">${esc(set.ja[i])}</span>`}</span></button><button class="iconbtn" data-pl="${i}" aria-label="この文を再生">${I.speaker}</button></div>`).join('')}</div>`,
+      wrong
+        ? `<button class="btn accent" id="dk" disabled>文を選んでください</button><div class="row"><button class="btn ghost sm" id="sw">シャドーイング</button><button class="btn text sm" id="fin" style="flex:1">あとで</button></div>`
+        : `<button class="btn accent" id="sw">シャドーイングで仕上げる</button><button class="btn text" id="fin">完了</button>`);
+    $$('[data-pl]', sh.body).forEach(b => b.onclick = () => playLines(set, [+b.dataset.pl], 1));
+    if (wrong) {
+      $$('.line', sh.body).forEach(b => b.onclick = () => {
+        const i = +b.dataset.li; picked.has(i) ? picked.delete(i) : picked.add(i);
+        b.classList.toggle('pick', picked.has(i)); b.setAttribute('aria-pressed', picked.has(i));
+        const dk = $('#dk', sh.foot); dk.disabled = !picked.size; dk.textContent = picked.size ? `ディクテーション課題を作る（${picked.size}文）` : '文を選んでください';
+      });
+      $('#dk', sh.foot).onclick = () => {
+        const keys = [...picked].sort((a, b) => a - b).map(li => { const k = `D:${set.id}:${li}`; qAdd(k, { k: 'dict', set: set.id, line: li }, true); return k; });
+        save(); toast(`${keys.length}件を復習キューに追加`);
+        runDictList(sh, keys);
+      };
+    }
+    $('#sw', sh.foot).onclick = () => startShadow(set);
+    $('#fin', sh.foot).onclick = () => closeSheet();
+  }
+}
+
+/* ---------- partial dictation ---------- */
+const STOP = new Set('the a an and or but of to in on at for with from by as is are was were be been being this that these those there their they them it its we our you your he she his her him i me my will would can could should shall may might must have has had do does did not no so if than then about into over after before just also very what which who when where why how all any some each every more most other such only own same too up out one two three'.split(' '));
+function dictTokens(text) {
+  const words = text.split(' ');
+  const toks = words.map((w, i) => {
+    const m = w.match(/^([^A-Za-z0-9']*)([A-Za-z0-9'\-.]*?[A-Za-z0-9'])?([^A-Za-z0-9']*)$/) || [w, '', w, ''];
+    const core = m[2] || '';
+    return { w, pre: m[1] || '', core, post: m[3] || '', i, blank: false };
+  });
+  const cand = toks.filter(t => t.core.length >= 4 && !STOP.has(t.core.toLowerCase()) && !/^[A-Z]/.test(t.core) && !/\d/.test(t.core));
+  const n = Math.max(1, Math.min(3, Math.round(words.length / 6)));
+  let pick = cand.slice().sort((a, b) => b.core.length - a.core.length).slice(0, n);
+  if (!pick.length) pick = toks.filter(t => t.core).sort((a, b) => b.core.length - a.core.length).slice(0, 1);
+  pick.forEach(t => t.blank = true);
+  return toks;
+}
+const normW = s => s.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9'\-]/g, '');
+function dictStep(sh, set, li, { idx, total }, onAnswer, onNext) {
+  const [k, text] = set.lines[li], sp = set.speakers[k];
+  const toks = dictTokens(text);
+  let rate = S.settings.drate;
+  sh.meta(`${idx + 1}/${total}`); sh.prog(idx / total);
+  sh.render(`<div class="qnum">部分ディクテーション</div>
+    <p class="small muted" style="margin:2px 0 16px">${esc(set.title)}　聞こえた語を空所に入力</p>
+    ${segHTML('spd', [0.8, 1, 1.2], rate, v => (+v).toFixed(1) + '×')}
+    <div style="display:flex;justify-content:center;margin:24px 0 20px"><button class="playbig" id="pl" aria-label="再生">${I.play}</button></div>
+    <div class="dict en">${toks.map(t => t.blank ? `${esc(t.pre)}<input data-i="${t.i}" size="${Math.max(4, t.core.length)}" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="空所">${esc(t.post)}` : esc(t.w)).join(' ')}</div>
+    <div id="res"></div>`,
+    `<button class="btn" id="ck">答え合わせ</button>`);
+  const play = async () => { await TTS.restart(); TTS.speak(text, { lang: sp.lang, g: sp.g, rate }); };
+  bindSeg(sh.body, 'spd', v => { rate = +v; S.settings.drate = rate; save(); play(); });
+  $('#pl', sh.body).onclick = play;
+  play();
+  const inputs = $$('input', sh.body);
+  inputs.forEach((inp, j) => inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (inputs[j + 1]) inputs[j + 1].focus(); else check(); } });
+  let checked = false;
+  function check() {
+    if (checked) return; checked = true;
+    let all = true;
+    inputs.forEach(inp => {
+      const t = toks[+inp.dataset.i], ok = normW(inp.value) === normW(t.core);
+      if (!ok) all = false;
+      inp.classList.add(ok ? 'ok' : 'ng'); inp.readOnly = true;
+      if (!ok) inp.insertAdjacentHTML('afterend', `<span class="ans">[${esc(t.core)}]</span>`);
+    });
+    document.activeElement && document.activeElement.blur();
+    $('#res', sh.body).innerHTML = `<div style="margin-top:18px">${verdictHTML(all)}</div><div class="exp"><span class="en" style="color:var(--ink)">${esc(text)}</span><br>${esc(set.ja[li])}</div>`;
+    onAnswer(all);
+    const b = $('#ck', sh.foot); b.textContent = idx + 1 < total ? '次へ' : '結果を見る'; b.onclick = onNext;
+  }
+  $('#ck', sh.foot).onclick = check;
+}
+function runDictList(sh, keys) {
+  sh.title('部分ディクテーション');
+  let i = 0, nOk = 0;
+  const next = () => {
+    if (!sh.alive) return;
+    if (i >= keys.length) {
+      sh.prog(1); sh.meta('');
+      sh.render(`<div class="score num">${nOk}<small>/ ${keys.length} 文 完答</small></div>
+        <p class="muted small">課題は復習キューに残り、間隔をあけて再出題されます。</p>`,
+        `<button class="btn" id="fin">完了</button>`);
+      $('#fin', sh.foot).onclick = () => closeSheet();
+      return;
+    }
+    const key = keys[i], it = S.queue[key], set = LSET(it.set);
+    dictStep(sh, set, it.line, { idx: i, total: keys.length }, ok => { if (ok) nOk++; qResult(key, ok); markDay(); save(); }, () => { i++; next(); });
+  };
+  next();
+}
+
+/* ---------- shadowing ---------- */
+function startShadow(set) {
+  const sh = openSheet('シャドーイング', 'shadow');
+  let i = 0, rate = S.settings.srate, showJa = true, auto = false, playing = false;
+  const n = set.lines.length;
+  const card = () => {
+    const [k, t] = set.lines[i];
+    return `<div class="shadow-card"><div class="row" style="margin-bottom:14px"><span class="chip">${k === 'N' ? 'Narrator' : k === 'W' ? 'Woman' : 'Man'}</span><span class="grow"></span><span class="small faint num">${i + 1} / ${n}</span></div>
+      <div class="en">${esc(t)}</div>${showJa ? `<div class="ja">${esc(set.ja[i])}</div>` : ''}
+      <div class="gap"><i id="gp"></i></div><div class="tiny faint" id="gl" style="margin-top:6px;height:18px"></div></div>`;
+  };
+  function draw() {
+    sh.meta(`${i + 1}/${n}`); sh.prog((i + 1) / n);
+    sh.render(`<p class="small muted" style="margin:0 0 4px">${esc(set.title)}</p>
+      <p class="small faint" style="margin:0 0 16px">音声の少し後ろを、口の中でなぞる（マンブリング）。声は出さなくてOK。</p>
+      ${segHTML('spd', [0.8, 1, 1.2], rate, v => (+v).toFixed(1) + '×')}
+      <div style="height:14px"></div><div id="cardbox">${card()}</div>
+      <div class="kv" style="margin-top:10px"><span class="small">和訳を表示</span><button class="sw" id="ja" role="switch" aria-checked="${showJa}" aria-label="和訳を表示"></button></div>`,
+      `<div class="ctrl3"><button class="btn ghost" id="pv" aria-label="前の文">${I.prev}</button><button class="btn ghost" id="one" aria-label="この文を再生">${I.play.replace('<svg', '<svg width="20" height="20"')}</button><button class="btn ghost" id="nx" aria-label="次の文">${I.next}</button></div>
+       <button class="btn ${auto ? '' : 'accent'}" id="auto">${auto ? I.stop.replace('<svg', '<svg width="18" height="18"') + ' 停止' : '連続再生（ハンズフリー）'}</button>`);
+    bindSeg(sh.body, 'spd', v => { rate = +v; S.settings.srate = rate; save(); });
+    $('#ja', sh.body).onclick = () => { showJa = !showJa; draw(); };
+    $('#pv', sh.foot).onclick = () => { stop(); i = Math.max(0, i - 1); draw(); };
+    $('#nx', sh.foot).onclick = () => { stop(); i = Math.min(n - 1, i + 1); draw(); };
+    $('#one', sh.foot).onclick = () => { stop(); draw(); playOne(); };
+    $('#auto', sh.foot).onclick = () => { if (auto) { stop(); draw(); } else runAuto(); };
+  }
+  const refreshCard = () => { const b = $('#cardbox', sh.body); if (b) b.innerHTML = card(); sh.meta(`${i + 1}/${n}`); sh.prog((i + 1) / n); };
+  function stop() { auto = false; playing = false; TTS.cancel(); }
+  async function gapWait(ms, my) {
+    const gp = $('#gp', sh.body), gl = $('#gl', sh.body);
+    if (gl) gl.textContent = 'いま、口の中でリピート';
+    if (gp) { gp.style.transition = 'none'; gp.style.width = '0'; void gp.offsetWidth; gp.style.transition = `width ${ms}ms linear`; gp.style.width = '100%'; }
+    await sleep(ms);
+    return TTS.seq === my;
+  }
+  async function playOne() {
+    const my = await TTS.restart(); playing = true;
+    const [k, t] = set.lines[i], sp = set.speakers[k];
+    const gl = $('#gl', sh.body); if (gl) gl.textContent = '音声に重ねてなぞる';
+    const t0 = Date.now();
+    await TTS.speak(t, { lang: sp.lang, g: sp.g, rate });
+    if (TTS.seq !== my) return null;
+    const d = Date.now() - t0;
+    const ok = await gapWait(Math.min(9000, Math.max(1500, d * 1.0 + 600)), my);
+    playing = false;
+    return ok;
+  }
+  async function runAuto() {
+    auto = true; draw();
+    while (auto && sh.alive) {
+      const ok = await playOne();
+      if (!ok || !auto) break;
+      if (i >= n - 1) { auto = false; toast('1周しました'); draw(); break; }
+      i++; refreshCard();
+    }
+  }
+  draw();
+}
+
+/* =====================================================================
+   VOCAB SRS
+   ===================================================================== */
+function hiWord(ex, word) {
+  const stem = word.slice(0, Math.max(4, word.length - 2)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return esc(ex).replace(new RegExp(`\\b(${stem}[\\w-]*)`, 'i'), '<b>$1</b>');
+}
+function startVocab() {
+  const due = vocabDue(), fresh = unseen().slice(0, newRemaining());
+  const list = [];
+  let r = 0, f = 0;
+  while (r < due.length || f < fresh.length) {
+    for (let k = 0; k < 3 && r < due.length; k++) list.push({ w: due[r++], first: true });
+    if (f < fresh.length) list.push({ w: fresh[f++], first: true, nw: true });
+  }
+  if (!list.length) { toast('今日の単語はすべて完了しています'); return; }
+  const sh = openSheet('単語', 'vocab');
+  let i = 0; const tally = { good: 0, hard: 0, again: 0 }; const requeued = new Set();
+  const say = (t, rate = 0.95) => TTS.restart().then(() => TTS.speak(t, { lang: 'en-US', g: 'f', rate }));
+  function front() {
+    const it = list[i], w = it.w;
+    sh.meta(`${i + 1}/${list.length}`); sh.prog(i / list.length);
+    const blur = S.settings.hideSpelling;
+    sh.render(`<div class="flash">
+        <span class="chip ${it.nw ? 'on' : ''}" style="position:absolute;top:16px;left:16px">${it.nw ? '新規' : it.first ? '復習' : 'もう一度'}</span>
+        <button class="play" id="pw" aria-label="発音を再生">${I.speaker}</button>
+        <button class="word en ${blur ? 'blur' : ''}" id="wd" aria-label="綴りを表示">${esc(w.word)}</button>
+        <p class="small faint" style="margin:18px 0 0">${blur ? '音声を聞いて、意味を心の中で思い出す<br>（綴りはタップで表示）' : '意味を心の中で思い出す'}</p>
+      </div>`,
+      `<button class="btn" id="rv">答えを見る</button>`);
+    $('#pw', sh.body).onclick = () => say(w.word);
+    $('#wd', sh.body).onclick = e => e.currentTarget.classList.remove('blur');
+    $('#rv', sh.foot).onclick = back;
+    say(w.word);
+  }
+  function back() {
+    const it = list[i], w = it.w, c = S.srs[w.id];
+    const pv = r => srsNext(c, r).days;
+    sh.render(`<div class="flash">
+        <div class="word en" style="margin-top:0">${esc(w.word)}</div>
+        <div class="pos">${esc(w.pos)}詞</div>
+        <div class="mean">${esc(w.ja)}</div>
+        <div class="ex en">${hiWord(w.ex, w.word)}</div>
+        <button class="iconbtn" id="px" aria-label="例文を再生" style="margin-top:10px">${I.speaker}</button>
+      </div>`,
+      `<div class="rate3">
+        <button class="btn ghost" data-r="again">忘れた<small>${ivLabel(pv('again'))}後</small></button>
+        <button class="btn ghost" data-r="hard">あいまい<small>${ivLabel(pv('hard'))}後</small></button>
+        <button class="btn accent" data-r="good">覚えた<small>${ivLabel(pv('good'))}後</small></button>
+      </div>`);
+    $('#px', sh.body).onclick = () => say(w.ex, 1);
+    $$('[data-r]', sh.foot).forEach(b => b.onclick = () => rate(b.dataset.r));
+    say(w.ex, 1);
+  }
+  function rate(r) {
+    const it = list[i];
+    srsRate(it.w.id, r, it.first);
+    if (it.first) tally[r]++;
+    if (r === 'again' && !requeued.has(it.w.id)) { requeued.add(it.w.id); list.splice(Math.min(list.length, i + 4), 0, { w: it.w, first: false }); }
+    i++;
+    if (i < list.length) front(); else finish();
+  }
+  function finish() {
+    TTS.cancel(); sh.prog(1); sh.meta('');
+    const tm = VOCAB.filter(w => S.srs[w.id] && S.srs[w.id].due === addDays(today(), 1)).length;
+    sh.render(`<p class="eyebrow">おつかれさまでした</p><h1 class="title" style="margin-bottom:24px">単語 完了</h1>
+      <div class="grid2" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="card"><b class="num">${tally.good}</b><span>覚えた</span></div>
+        <div class="card"><b class="num">${tally.hard}</b><span>あいまい</span></div>
+        <div class="card"><b class="num">${tally.again}</b><span>忘れた</span></div>
+      </div>
+      <p class="muted small" style="margin-top:20px">明日の復習予定：<b class="num">${tm}</b>枚。間隔は 1日 → 3日 → 1週間 → 2週間 → 1か月 と伸びていきます。</p>`,
+      `<button class="btn" id="fin">完了</button>`);
+    $('#fin', sh.foot).onclick = () => closeSheet();
+  }
+  front();
+}
+
+/* =====================================================================
+   PART 5 DRILL（1問20秒）
+   ===================================================================== */
+const P5_SEC = 20;
+const fmtBlank = s => esc(s).replace('___', '<span class="blank"></span>');
+function p5Step(sh, q, { idx, total, label }, onAnswer, onNext, nextLabel) {
+  let finished = false; const t0 = Date.now();
+  sh.meta(`${idx + 1}/${total}`); sh.prog(idx / total);
+  sh.render(`<div class="timer"><div class="bar"><i style="width:100%"></i></div><div class="t num">${P5_SEC}</div></div>
+    <div class="qnum">${esc(label)}</div>
+    <div class="qtext en" style="font-size:18px;line-height:1.65;margin-bottom:18px">${fmtBlank(q.q)}</div>
+    <div id="ob">${optsHTML(q, 0)}</div><div id="xb"></div>`,
+    `<button class="btn" id="nx" disabled>20秒以内に選ぶ</button>`);
+  const barI = $('.timer .bar i', sh.body), tt = $('.timer .t', sh.body);
+  const stop = every(sh, 100, () => {
+    const r = Math.max(0, P5_SEC - (Date.now() - t0) / 1000);
+    barI.style.width = (r / P5_SEC * 100) + '%'; tt.textContent = Math.ceil(r);
+    if (r <= 0) finish(null);
+  });
+  function finish(sel) {
+    if (finished) return; finished = true; stop();
+    const ok = sel === q.a, sec = Math.min(P5_SEC, (Date.now() - t0) / 1000);
+    $('#ob', sh.body).innerHTML = optsHTML(q, 0, { sel, reveal: true });
+    $('#xb', sh.body).innerHTML = `<div style="margin-top:18px">${verdictHTML(ok, sel === null)}<span class="chip" style="margin-left:8px">${esc(q.topic)}</span></div><div class="exp">${q.x}</div>`;
+    onAnswer(ok, sec);
+    const nx = $('#nx', sh.foot); nx.disabled = false; nx.textContent = nextLabel || '次へ'; nx.onclick = onNext;
+  }
+  $$('.opt', sh.body).forEach(b => b.onclick = () => finish(+b.dataset.o));
+}
+function pickP5(n) {
+  const last = {};
+  S.answers.forEach(a => { if (a.p === 'P5') last[a.id] = a; });
+  const bucket = q => !last[q.id] ? 0 : !last[q.id].ok ? 1 : 2;
+  return shuffle(PART5).sort((a, b) => bucket(a) - bucket(b) || ((last[a.id] || {}).t || 0) - ((last[b.id] || {}).t || 0)).slice(0, n);
+}
+function startPart5() {
+  const sh = openSheet('Part 5 ドリル', 'p5');
+  const qs = pickP5(10); let i = 0; const res = [];
+  const next = () => {
+    if (!sh.alive) return;
+    if (i >= qs.length) return finish();
+    const q = qs[i];
+    p5Step(sh, q, { idx: i, total: qs.length, label: `Q${i + 1}` }, (ok, sec) => {
+      recordAnswer(q.id, 'P5', ok);
+      if (!ok) { qAdd('G:' + q.id, { k: 'p5', ref: q.id }); save(); }
+      res.push({ q, ok, sec });
+    }, () => { i++; next(); }, i + 1 < qs.length ? '次へ' : '結果を見る');
+  };
+  function finish() {
+    sh.prog(1); sh.meta('');
+    const nOk = res.filter(r => r.ok).length, avg = res.reduce((a, r) => a + r.sec, 0) / res.length;
+    const topics = [...new Set(res.filter(r => !r.ok).map(r => r.q.topic))];
+    sh.render(`<p class="eyebrow">Part 5 ドリル</p>
+      <div class="score num">${nOk}<small>/ ${res.length} 正解</small></div>
+      <p class="muted small" style="margin:0 0 22px">平均 <b class="num">${avg.toFixed(1)}</b> 秒／問　（本番の目安は1問20秒以内）</p>
+      ${topics.length ? `<h2 class="sec">文法キューに追加した項目</h2><div style="display:flex;flex-wrap:wrap;gap:6px">${topics.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>
+      <p class="small faint" style="margin-top:10px">翌日から間隔をあけて再出題されます（語彙SRSとは別管理）。</p>` : '<p class="muted">全問正解。速さを意識してもう1セットも効果的です。</p>'}`,
+      `<button class="btn" id="fin">完了</button><button class="btn text" id="again">別の10問をやる</button>`);
+    $('#fin', sh.foot).onclick = () => closeSheet();
+    $('#again', sh.foot).onclick = () => startPart5();
+  }
+  next();
+}
+
+/* =====================================================================
+   PART 7 TIMED READING
+   ===================================================================== */
+const docsHTML = set => set.docs.map(d => `<div class="doc en"><h4>${esc(d.label)}</h4>${d.head ? `<div class="hd">${d.head}</div>` : ''}${d.body.map(p => `<p>${esc(p)}</p>`).join('')}</div>`).join('');
+function startReading(set, opts = {}) {
+  const sh = openSheet(opts.ch ? `チャレンジ・${set.title}` : set.title, 'read');
+  const words = docWords(set);
+  const limit = Math.round(words / 100 * 60), target = Math.round(words / 150 * 60);
+  const prev = S.wpm.filter(w => w.p === set.part).slice(-1)[0];
+  sh.meta(set.part === 'P7B' ? '複数' : '単一');
+  sh.render(`<p class="eyebrow">${set.part === 'P7B' ? 'Part 7　複数文書' : 'Part 7　単一文書'}・${esc(set.kind)}</p>
+    <h1 class="title">${esc(set.title)}</h1>
+    <div class="grid2" style="margin-bottom:18px">
+      <div class="card"><b class="num">${words}</b><span>語</span></div>
+      <div class="card"><b class="num">${fmtClock(limit)}</b><span>制限時間（100wpm）</span></div>
+      <div class="card"><b class="num">${fmtClock(target)}</b><span>目標（150wpm）</span></div>
+      <div class="card"><b class="num">${prev ? prev.wpm : '—'}</b><span>前回 wpm</span></div>
+    </div>
+    <div class="hint"><b>計測ルール</b>　本文を1回読み切った時点で「読み終えた」をタップ。返り読みせず、意味の塊ごとに前へ進む。設問は読み終えてから表示されます。</div>`,
+    `<button class="btn accent" id="go">読み始める</button>`);
+  $('#go', sh.foot).onclick = readPhase;
+  let readSec = 0;
+  function readPhase() {
+    sh.prog(0.1);
+    const t0 = Date.now();
+    sh.render(`<div class="timer" style="position:sticky;top:-20px;background:var(--bg);padding:10px 0;margin-top:-10px;z-index:2">
+        <div class="bar"><i style="width:0"></i><span style="position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink-3);left:${target / limit * 100}%"></span></div>
+        <div class="t num" style="width:48px">0:00</div></div>
+      ${docsHTML(set)}
+      <p class="tiny faint" style="text-align:center">バーの縦線＝150wpmの目標ライン</p>`,
+      `<button class="btn" id="done">読み終えた</button>`);
+    const barI = $('.timer .bar i', sh.body), tt = $('.timer .t', sh.body);
+    const stop = every(sh, 250, () => {
+      const el = (Date.now() - t0) / 1000;
+      barI.style.width = Math.min(100, el / limit * 100) + '%'; tt.textContent = fmtClock(el);
+      if (el >= limit) { toast('制限時間です。設問へ進みます'); end(); }
+    });
+    let ended = false;
+    function end() { if (ended) return; ended = true; stop(); readSec = Math.min(limit, (Date.now() - t0) / 1000); qPhase(); }
+    $('#done', sh.foot).onclick = end;
+  }
+  function qPhase() {
+    sh.prog(0.6);
+    const wpm = Math.round(words / (readSec / 60));
+    const ans = [null, null, null];
+    sh.render(`<div class="row" style="margin-bottom:16px"><span class="chip on num">${wpm} wpm</span><span class="small faint num">読了 ${fmtClock(readSec)}</span></div>
+      <details class="more"><summary>${I.chev.replace('<svg', '<svg width="16" height="16" style="margin-right:6px"')} 本文を見る</summary>${docsHTML(set)}</details>
+      ${set.questions.map((q, i) => `<div class="qblock"><div class="qnum">Q${i + 1}</div><div class="qtext en">${esc(q.q)}</div>${optsHTML(q, i, { compact: true })}</div>`).join('')}`,
+      `<button class="btn" id="sub" disabled>あと3問</button>`);
+    bindOpts(sh.body, (qi, o) => {
+      ans[qi] = o; const left = ans.filter(a => a === null).length; const b = $('#sub', sh.foot);
+      b.disabled = !!left; b.textContent = left ? `あと${left}問` : '答え合わせ';
+    });
+    $('#sub', sh.foot).onclick = () => result(wpm, ans);
+  }
+  function result(wpm, ans) {
+    sh.prog(1);
+    const oks = set.questions.map((q, i) => ans[i] === q.a), nOk = oks.filter(Boolean).length;
+    set.questions.forEach((q, i) => {
+      S.answers.push({ id: `${set.id}:${i}`, p: set.part, ok: oks[i], t: Date.now(), src: 'drill' });
+      if (!oks[i]) qAdd(`R:${set.id}:${i}`, { k: 'read', set: set.id, qi: i });
+    });
+    S.wpm.push({ id: set.id, p: set.part, wpm, acc: Math.round(nOk / 3 * 100), t: Date.now(), words, sec: Math.round(readSec) });
+    markDay(); save();
+    if (opts.onDone) opts.onDone(nOk, 3);
+    const diff = prev ? wpm - prev.wpm : null;
+    sh.render(`${opts.ch ? `<span class="chip on" style="margin-bottom:14px">${ico('flag', 14)} Part 7 チャレンジ完了</span>` : ''}<div class="bigstat">
+        <div class="card"><b class="num">${wpm}</b><span>wpm${diff !== null ? `（前回比 ${diff >= 0 ? '+' : ''}${diff}）` : ''}</span></div>
+        <div class="card"><b class="num">${nOk}/3</b><span>正答</span></div></div>
+      <div style="margin-bottom:22px"><div class="bar" style="height:8px"><i style="width:${Math.min(100, wpm / 150 * 100)}%"></i></div>
+      <p class="tiny faint" style="margin-top:6px">目標 150wpm まで ${Math.max(0, 150 - wpm)} wpm${wpm >= 150 ? '　達成！' : ''}</p></div>
+      ${set.questions.map((q, i) => `<div class="qblock">${verdictHTML(oks[i])}<div class="qtext en">${esc(q.q)}</div>${optsHTML(q, i, { sel: ans[i], reveal: true, compact: true })}<div class="exp">${q.x}</div></div>`).join('')}
+      <details class="more"><summary>本文をもう一度見る</summary>${docsHTML(set)}</details>`,
+      `<button class="btn" id="fin">完了</button>`);
+    $('#fin', sh.foot).onclick = () => closeSheet();
+  }
+}
+
+/* =====================================================================
+   REVIEW QUEUE（全パート統合・間隔反復）
+   ===================================================================== */
+function listenReviewStep(sh, set, qi, meta, onAnswer, onNext, nextLabel) {
+  const q = set.questions[qi];
+  const from = Math.max(0, q.ev - 1), to = Math.min(set.lines.length - 1, q.ev + 1);
+  const idxs = []; for (let k = from; k <= to; k++) idxs.push(k);
+  let done = false, played = false;
+  sh.render(`<div class="qnum">${esc(meta)}</div><p class="small faint" style="margin:2px 0 14px">${esc(set.title)}・該当部分のみ再生</p>
+    <div class="qtext en">${esc(q.q)}</div><div id="ob">${optsHTML(q, 0, { compact: true, locked: true })}</div><div id="xb"></div>`,
+    `<button class="btn" id="pl" disabled>先読み 3</button>`);
+  const t0 = Date.now();
+  const pl = $('#pl', sh.foot);
+  const stopCd = every(sh, 200, () => {
+    const left = 3 - Math.floor((Date.now() - t0) / 1000);
+    if (left > 0) { pl.textContent = `先読み ${left}`; return; }
+    stopCd(); pl.disabled = false; pl.className = 'btn accent'; pl.textContent = '音声を再生';
+  });
+  pl.onclick = async () => {
+    if (done) return onNext();
+    played = true;
+    const box = $('#ob .opts', sh.body); box.style.pointerEvents = ''; box.style.opacity = '';
+    pl.className = 'btn ghost'; pl.textContent = '再生中…';
+    await playLines(set, idxs, 1);
+    if (!done && sh.alive) pl.textContent = 'もう一度聞く';
+  };
+  bindOpts($('#ob', sh.body), (_, o) => {
+    if (done || !played) return; done = true; TTS.cancel();
+    const ok = o === q.a;
+    $('#ob', sh.body).innerHTML = optsHTML(q, 0, { sel: o, reveal: true, compact: true });
+    $('#xb', sh.body).innerHTML = `<div style="margin-top:16px">${verdictHTML(ok)}</div><div class="exp">${q.x}<div class="en small" style="margin-top:8px;color:var(--ink)">“${esc(set.lines[q.ev][1])}”</div></div>`;
+    onAnswer(ok);
+    pl.className = 'btn'; pl.disabled = false; pl.textContent = nextLabel;
+  });
+}
+function readReviewStep(sh, set, qi, meta, onAnswer, onNext, nextLabel) {
+  const q = set.questions[qi];
+  sh.render(`<div class="qnum">${esc(meta)}</div><p class="small faint" style="margin:2px 0 14px">${esc(set.title)}</p>
+    <details class="more" open><summary>本文</summary>${docsHTML(set)}</details>
+    <div class="qtext en">${esc(q.q)}</div><div id="ob">${optsHTML(q, 0, { compact: true })}</div><div id="xb"></div>`,
+    `<button class="btn" id="nx" disabled>選択肢を選ぶ</button>`);
+  let done = false;
+  bindOpts($('#ob', sh.body), (_, o) => {
+    if (done) return; done = true;
+    const ok = o === q.a;
+    $('#ob', sh.body).innerHTML = optsHTML(q, 0, { sel: o, reveal: true, compact: true });
+    $('#xb', sh.body).innerHTML = `<div style="margin-top:16px">${verdictHTML(ok)}</div><div class="exp">${q.x}</div>`;
+    $('#xb', sh.body).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    onAnswer(ok);
+    const nx = $('#nx', sh.foot); nx.disabled = false; nx.textContent = nextLabel; nx.onclick = onNext;
+  });
+}
+function startReview(kind, kinds) {
+  const sh = openSheet(kind ? KIND_LABEL[kind] : kinds ? 'リスニング復習' : '復習キュー', 'review');
+  const items = qDue(kind).filter(([, it]) => (!kinds || kinds.includes(it.k)) && qValid(it));
+  if (!items.length) {
+    const upcoming = qAll(kind).map(([, v]) => v.due).sort()[0];
+    sh.render(`<p class="eyebrow">復習キュー</p><h1 class="title">今日の復習はありません</h1>
+      <p class="muted">${upcoming ? `次の復習は <b>${relDay(upcoming)}</b> です。` : '誤答がまだありません。各ドリルで間違えた問題が、ここに間隔をあけて戻ってきます。'}</p>`,
+      `<button class="btn" id="fin">閉じる</button>`);
+    $('#fin', sh.foot).onclick = () => closeSheet();
+    return;
+  }
+  const counts = {}; items.forEach(([, it]) => counts[it.k] = (counts[it.k] || 0) + 1);
+  sh.render(`<p class="eyebrow">${jpDate()}</p><h1 class="title">今日の復習 ${items.length}件</h1>
+    <div class="list">${Object.entries(counts).map(([k, n]) => `<div class="kv"><span>${KIND_LABEL[k]}</span><b class="num">${n}</b></div>`).join('')}</div>
+    <p class="small faint" style="margin-top:16px">正解すると間隔が 1日 → 3日 → 1週間 と伸び、3回連続で正解すると卒業します。間違えると翌日に戻ります。</p>`,
+    `<button class="btn accent" id="go">はじめる</button>`);
+  let i = 0, nOk = 0;
+  $('#go', sh.foot).onclick = () => next();
+  function next() {
+    if (!sh.alive) return;
+    if (i >= items.length) return finish();
+    const [key, it] = items[i], total = items.length;
+    sh.meta(`${i + 1}/${total}`); sh.prog(i / total);
+    const nl = i + 1 < total ? '次へ' : '結果を見る';
+    const done = (ok, p, id) => { if (ok) nOk++; if (p) S.answers.push({ id, p, ok, t: Date.now(), src: 'review' }); qResult(key, ok); markDay(); save(); };
+    const go = () => { i++; next(); };
+    if (it.k === 'p5') {
+      const q = P5Q(it.ref);
+      p5Step(sh, q, { idx: i, total, label: `文法キュー・${q.topic}` }, ok => done(ok, 'P5', q.id), go, nl);
+    } else if (it.k === 'listen') {
+      const set = LSET(it.set);
+      listenReviewStep(sh, set, it.qi, `リスニング・${PART_LABEL[set.part]}`, ok => done(ok, set.part, `${set.id}:${it.qi}`), go, nl);
+    } else if (it.k === 'read') {
+      const set = RSET(it.set);
+      readReviewStep(sh, set, it.qi, `読解・${PART_LABEL[set.part]}`, ok => done(ok, set.part, `${set.id}:${it.qi}`), go, nl);
+    } else if (it.k === 'dict') {
+      dictStep(sh, LSET(it.set), it.line, { idx: i, total }, ok => done(ok), go);
+    } else if (it.k === 'p1' || it.k === 'p2') {
+      const P = it.k.toUpperCase(), q = (P === 'P1' ? P1Q : P2Q)(it.ref);
+      audioStep(sh, q, P, { idx: i, total, label: `${KIND_LABEL[it.k]}・復習` }, ok => done(ok, P, q.id), go, nl);
+    } else if (it.k === 'p6') {
+      const ps = P6SET(it.set);
+      p6ReviewStep(sh, ps, it.qi, `Part 6・${ps.title}`, ok => done(ok, 'P6', `${ps.id}:${it.qi}`), go, nl);
+    }
+  }
+  function finish() {
+    sh.prog(1); sh.meta('');
+    sh.render(`<p class="eyebrow">復習キュー</p><div class="score num">${nOk}<small>/ ${items.length} 正解</small></div>
+      <p class="muted small">間違えた項目は明日もう一度出題されます。</p>`,
+      `<button class="btn" id="fin">完了</button>`);
+    $('#fin', sh.foot).onclick = () => closeSheet();
+  }
+}
+
+/* =====================================================================
+   v2: GAMIFICATION（XP・レベル・デイリーミッション・週の目標・バッジ）
+   XP は記録から都度算出（既存ユーザーは過去の記録がそのまま XP になる）
+   ===================================================================== */
+const XP_RULE = { ok: 10, ng: 5, card: 2, min: 1, ch: 30, mis: 20, misAll: 30, week: 100 };
+function xpTotal() {
+  if (!S) return 0;
+  let x = S.g.carry || 0;
+  for (const a of S.answers) x += a.ok ? XP_RULE.ok : XP_RULE.ng;
+  x += S.srsLog.length * XP_RULE.card;
+  for (const s of S.sessions) x += Math.floor(s.sec / 60) * XP_RULE.min;
+  for (const k in S.g.bonus) x += S.g.bonus[k];
+  return x;
+}
+const lvNeed = lv => 200 + 100 * lv;   // Lv1→2: 300XP、Lv2→3: 400XP …
+function lvInfo(xp = xpTotal()) {
+  let lv = 1, rest = xp;
+  while (rest >= lvNeed(lv)) { rest -= lvNeed(lv); lv++; }
+  return { lv, cur: rest, need: lvNeed(lv), xp };
+}
+
+/* ----- 通知（トーストを順番に表示） ----- */
+const NOTES = [];
+let noteBusy = false;
+function note(msg) { NOTES.push(msg); }
+function flushNotes() {
+  if (noteBusy || !NOTES.length) return;
+  noteBusy = true; toast(NOTES.shift());
+  setTimeout(() => { noteBusy = false; flushNotes(); }, 2500);
+}
+
+/* ----- 週の目標（学習した日数・月曜はじまり） ----- */
+const weekStart = () => addDays(today(), -((new Date().getDay() + 6) % 7));
+function weekInfo() {
+  const mon = weekStart(), days = [...Array(7)].map((_, i) => addDays(mon, i));
+  const set = new Set(S.days), done = days.filter(d => set.has(d)).length;
+  return { mon, days, set, done, goal: S.settings.weekDays, reached: done >= S.settings.weekDays };
+}
+
+/* ----- パート別チャレンジの定義 ----- */
+const CHP = {
+  P1: { n: 1, name: '写真描写', q: 5, min: 3, goal: 90, icon: 'image', fmt: '場面説明＋音声の4択',
+        tip: '人のいない場面で「is being ＋過去分詞（〜されている最中）」はまず疑う。動作（〜している）と状態（〜してある）を聞き分ける。' },
+  P2: { n: 2, name: '応答問題', q: 5, min: 3, goal: 85, icon: 'chat', fmt: '音声のみ・3択',
+        tip: '最初の疑問詞だけは絶対に逃さない。800点帯で差がつくのは、質問に直接答えない「間接的な応答」。同じ語・似た音の選択肢は疑う。' },
+  P3: { n: 3, name: '会話問題', q: 3, min: 6, goal: 80, icon: 'listen', fmt: '先読み→会話',
+        tip: '設問の主語（man / woman）と疑問詞を先読み。2つ目の発言で本当の用件が出ることが多い。' },
+  P4: { n: 4, name: '説明文問題', q: 3, min: 6, goal: 75, icon: 'listen', fmt: '先読み→トーク',
+        tip: '最初の1文でトークの種類（アナウンス・広告・案内）と場面を決める。答えは設問の順に出てくると構えて待つ。' },
+  P5: { n: 5, name: '短文穴埋め', q: 5, min: 2, goal: 80, icon: 'timer', fmt: '1問20秒',
+        tip: 'まず選択肢を見る。品詞が並んでいたら空所の前後だけで解き、浮いた時間を Part 7 に回す。' },
+  P6: { n: 6, name: '長文穴埋め', q: 4, min: 4, goal: 80, icon: 'fill', fmt: '文書1つ・文挿入あり',
+        tip: '文挿入は前後の文とのつながり（However / therefore / this などの手がかり）で決める。時制は文書全体の時間軸で判断。' },
+  P7: { n: 7, name: '読解', q: 3, min: 8, goal: 80, icon: 'read', fmt: 'wpm計測',
+        tip: '返り読みしない。設問のキーワードを本文で探し、言い換えを確認してから選ぶ。' }
+};
+const CH_KEYS = Object.keys(CHP);
+function chStats(P) {
+  const a = S.ch.filter(c => c.p === P);
+  const n = a.reduce((s, c) => s + c.n, 0), ok = a.reduce((s, c) => s + c.ok, 0);
+  return { tries: a.length, acc: n ? Math.round(ok / n * 100) : null, today: a.some(c => c.d === today()), last: a[a.length - 1] || null };
+}
+function recordChallenge(P, ok, n) {
+  S.ch.push({ p: P, d: today(), n, ok, t: Date.now() });
+  const k = `c:${today()}:${P}`;
+  if (!(k in S.g.bonus)) S.g.bonus[k] = XP_RULE.ch;   // 各パート1日1回だけボーナス
+  markDay(); save();
+}
+// パートの「苦手度」：チャレンジ実績 → アプリの直近正答率 → 公式時点 の順で採用
+function partScore(P) {
+  const st = chStats(P);
+  if (st.tries >= 2) return st.acc;
+  if (P === 'P7') { const a = partAcc('P7A'), b = partAcc('P7B'); return a != null && b != null ? (a + b) / 2 : (BASELINE.P7A + BASELINE.P7B) / 2; }
+  const v = partAcc(P); return v != null ? v : (BASELINE[P] ?? 85);
+}
+const dayNum = s => { const [y, m, d] = s.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+function focusPart() {
+  const sorted = CH_KEYS.slice().sort((a, b) => partScore(a) - partScore(b));
+  return sorted[dayNum(today()) % 3];   // 苦手な上位3パートを日替わりで
+}
+
+/* ----- デイリーミッション（その日の小さな目標3つ） ----- */
+const todayAns = pred => S.answers.filter(a => dayOf(a.t) === today() && pred(a)).length;
+function missionDef(id) {
+  if (id.startsWith('ch:')) {
+    const P = id.slice(3), c = CHP[P];
+    return { t: `Part ${c.n} のチャレンジ`, sub: `${c.name}・${c.q}問`, cur: chStats(P).today ? 1 : 0, goal: 1, run: () => startChallenge(P) };
+  }
+  const D = {
+    time:   { t: '10分だけ学習する', sub: '通勤の1駅分でもOK', cur: Math.floor(todaySec() / 60), goal: 10, run: null },
+    review: { t: '復習キューを3問', sub: '間隔をあけて思い出す', cur: todayAns(a => a.src === 'review'), goal: 3, run: () => startReview() },
+    vocab:  { t: '単語カードを10枚', sub: '音声で思い出す', cur: S.srsLog.filter(x => dayOf(x.t) === today()).length, goal: 10, run: startVocab },
+    listen: { t: 'リスニングを5問', sub: 'Part 1〜4 どれでも', cur: todayAns(a => /^P[1-4]$/.test(a.p)), goal: 5, run: () => startChallenge('P2') },
+    gram:   { t: '文法問題を5問', sub: 'Part 5・6 どれでも', cur: todayAns(a => a.p === 'P5' || a.p === 'P6'), goal: 5, run: () => startChallenge('P5') },
+    shadow: { t: 'シャドーイングを1回', sub: '声は出さなくてOK', cur: S.sessions.some(s => s.d === today() && s.k === 'shadow') ? 1 : 0, goal: 1, run: () => startShadow(pickListenSet()) },
+    read:   { t: 'Part 7 を1セット', sub: 'wpm を計測', cur: S.wpm.filter(w => dayOf(w.t) === today()).length, goal: 1, run: () => startReading(pickReadSet()) }
+  };
+  return D[id];
+}
+function genMissions() {
+  const f = focusPart(), day = dayNum(today());
+  const clash = { gram: ['P5', 'P6'], listen: ['P1', 'P2', 'P3', 'P4'], read: ['P7'] };
+  const feasible = {
+    review: qDue().filter(([, v]) => v.k !== 'dict' && qValid(v)).length >= 3,
+    vocab: vocabDue().length + newRemaining() >= 10
+  };
+  const pool = ['review', 'vocab', 'listen', 'gram', 'shadow', 'read'];
+  let third = 'shadow';
+  for (let i = 0; i < pool.length; i++) {
+    const id = pool[(day + i) % pool.length];
+    if (feasible[id] === false || (clash[id] || []).includes(f)) continue;
+    third = id; break;
+  }
+  S.g.mis = { d: today(), ids: ['time', 'ch:' + f, third] };
+  save();
+}
+function missions() {
+  if (S.g.mis.d !== today()) genMissions();
+  return S.g.mis.ids.map(id => { const m = missionDef(id); return Object.assign({ id, done: m.cur >= m.goal }, m); }).filter(m => m.t);
+}
+
+/* ----- バッジ（すべて記録から判定） ----- */
+const BADGES = [
+  { id: 'first',  t: 'はじめの一歩',   d: '最初の1問に解答',            icon: 'spark',  ok: () => S.answers.length > 0 },
+  { id: 'ch1',    t: '初チャレンジ',   d: 'チャレンジを1回完了',         icon: 'flag',   ok: () => S.ch.length > 0 },
+  { id: 'all7',   t: '全パート制覇',   d: 'Part 1〜7 すべてに挑戦',     icon: 'flag',   ok: () => CH_KEYS.every(P => S.ch.some(c => c.p === P)) },
+  { id: 'perfect',t: 'パーフェクト',   d: 'チャレンジで全問正解',        icon: 'star',   ok: () => S.ch.some(c => c.n && c.ok === c.n) },
+  { id: 'ch20',   t: 'チャレンジ20回', d: 'チャレンジを通算20回',        icon: 'flag',   ok: () => S.ch.length >= 20 },
+  { id: 'mis3',   t: 'ミッション完遂', d: '1日のミッションを3つ達成',     icon: 'check',  ok: () => Object.keys(S.g.bonus).some(k => k.startsWith('ma:')) },
+  { id: 'week',   t: '週の目標達成',   d: '週の目標日数に到達',          icon: 'cal',    ok: () => Object.keys(S.g.bonus).some(k => k.startsWith('wk:')) },
+  { id: 'days7',  t: '通算7日',        d: '学習した日が通算7日',         icon: 'cal',    ok: () => S.days.length >= 7 },
+  { id: 'days30', t: '通算30日',       d: '学習した日が通算30日',        icon: 'cal',    ok: () => S.days.length >= 30 },
+  { id: 'vocab50',t: '単語50語',       d: '50語を学習',                  icon: 'vocab',  ok: () => Object.keys(S.srs).length >= 50 },
+  { id: 'wpm150', t: '150wpm',         d: 'Part 7 で150wpmに到達',       icon: 'read',   ok: () => S.wpm.some(w => w.wpm >= 150) },
+  { id: 'p4',     t: 'Part 4 突破',    d: 'Part 4 直近正答率60%以上（9問〜）', icon: 'listen', ok: () => drillAns('P4').length >= 9 && partAcc('P4') >= 60 },
+  { id: 'rev30',  t: '思い出す力',     d: '復習で通算30問正解',          icon: 'repeat', ok: () => S.answers.filter(a => a.src === 'review' && a.ok).length >= 30 },
+  { id: 'hr10',   t: '累計10時間',     d: '学習時間が通算10時間',        icon: 'timer',  ok: () => totalSec() >= 36000 },
+  { id: 'lv5',    t: 'Lv.5',           d: 'レベル5に到達',               icon: 'star',   ok: () => lvInfo().lv >= 5 }
+];
+
+/* ----- 達成チェック（描画のたびに実行。新しい達成だけ通知） ----- */
+function checkProgress() {
+  const silent = firstG; firstG = false;
+  let changed = false;
+  const ms = missions(), d = today();
+  ms.forEach(m => { const k = `m:${d}:${m.id}`; if (m.done && !(k in S.g.bonus)) { S.g.bonus[k] = XP_RULE.mis; changed = true; note(`ミッション達成：${m.t}　+${XP_RULE.mis} XP`); } });
+  if (ms.length && ms.every(m => m.done) && !(`ma:${d}` in S.g.bonus)) { S.g.bonus[`ma:${d}`] = XP_RULE.misAll; changed = true; note(`今日のミッションをすべて達成　+${XP_RULE.misAll} XP`); }
+  const wk = weekInfo();
+  if (wk.reached && !(`wk:${wk.mon}` in S.g.bonus)) { S.g.bonus[`wk:${wk.mon}`] = XP_RULE.week; changed = true; note(`今週の目標を達成　+${XP_RULE.week} XP`); }
+  BADGES.forEach(b => { if (!S.g.badges[b.id] && b.ok()) { S.g.badges[b.id] = Date.now(); changed = true; if (!silent) note(`バッジ獲得：${b.t}`); } });
+  const lv = lvInfo().lv;
+  if (lv !== S.g.lv) { if (lv > S.g.lv && !silent) note(`レベルアップ　Lv.${lv}`); S.g.lv = lv; changed = true; }
+  if (silent && (S.answers.length || S.srsLog.length)) { NOTES.length = 0; note(`これまでの記録を XP に引き継ぎました（Lv.${lv}）`); }
+  if (changed || silent) save();
+}
+
+/* =====================================================================
+   v2: PART 1 / PART 2（音声で選択肢を聞く）
+   ===================================================================== */
+const sceneHTML = it => `<div class="scene"><div class="h">${I.image}写真の代わりに場面を文章で示しています</div><p>${esc(it.scene)}</p></div>`;
+function audioVoices(id, P) {
+  const odd = parseInt(id.replace(/\D/g, '').slice(-2), 10) % 2 === 1;
+  const us = g => ({ lang: 'en-US', g }), gb = g => ({ lang: 'en-GB', g });
+  return P === 'P1' ? { q: null, r: odd ? us('f') : gb('m') } : { q: odd ? us('m') : gb('f'), r: odd ? gb('f') : us('m') };
+}
+function audioStep(sh, it, P, { idx, total, label }, onAnswer, onNext, nextLabel) {
+  const order = shuffle(it.c.map((_, i) => i));
+  const q = { c: order.map(i => it.c[i]), a: order.indexOf(it.a) };
+  const v = audioVoices(it.id, P), L = 'ABCD';
+  let done = false, shown = false;
+  sh.meta(`${idx + 1}/${total}`); sh.prog(idx / total);
+  const optsBox = () => `<div class="opts" id="ops">${q.c.map((c, i) => `<button class="opt" data-o="${i}"><span class="k">${L[i]}</span><span class="en${shown ? '' : ' faint'}">${shown ? esc(c) : '音声で聞く'}</span></button>`).join('')}</div>`;
+  const qBox = () => P === 'P1' ? sceneHTML(it)
+    : `<div class="scene"><div class="h">${I.chat}質問と3つの応答が読まれます</div><p class="en">${shown ? esc(it.q) : '<span class="faint" style="font-weight:600">（質問は音声のみ）</span>'}</p></div>`;
+  sh.render(`<div class="qnum">${esc(label)}</div>
+    <p class="small faint" style="margin:2px 0 12px">${P === 'P1' ? '4つの英文のうち、場面を最も正しく表すものを選ぶ' : '質問に対して最も適切な応答を選ぶ'}</p>
+    <div id="qb">${qBox()}</div>
+    <div class="astat"><button class="playbig" id="pl" aria-label="もう一度再生">${I.play}</button><div class="grow small muted" id="st">まもなく再生します</div></div>
+    <div id="ob">${optsBox()}</div><div id="xb"></div>`,
+    `<button class="btn" id="nx" disabled>聞いて選ぶ</button><button class="btn text" id="tx">文字で表示する</button>`);
+  const bind = () => $$('#ops .opt', sh.body).forEach(b => b.onclick = () => pick(+b.dataset.o));
+  bind();
+  const setSt = t => { const e = $('#st', sh.body); if (e) e.textContent = t; };
+  const cur = i => $$('#ops .opt', sh.body).forEach((b, j) => b.classList.toggle('cur', j === i));
+  async function play() {
+    const my = await TTS.restart();
+    if (P === 'P2') { setSt('質問'); await TTS.speak(it.q, v.q); if (TTS.seq !== my) return; await sleep(500); }
+    for (let i = 0; i < q.c.length; i++) {
+      if (TTS.seq !== my || done) return;
+      cur(i); setSt(`(${L[i]})`);
+      await TTS.speak(L[i], v.r); if (TTS.seq !== my) return;
+      await TTS.speak(q.c[i], v.r); if (TTS.seq !== my) return;
+      await sleep(450);
+    }
+    cur(-1); setSt('再生終了　▶で もう一度');
+  }
+  $('#pl', sh.body).onclick = () => { if (!done) play(); else TTS.restart().then(() => P === 'P2' ? TTS.speak(it.q, v.q).then(() => TTS.speak(q.c[q.a], v.r)) : TTS.speak(q.c[q.a], v.r)); };
+  $('#tx', sh.foot).onclick = e => { shown = true; e.currentTarget.remove(); if (!done) { $('#qb', sh.body).innerHTML = qBox(); $('#ob', sh.body).innerHTML = optsBox(); bind(); } };
+  const tm = setTimeout(() => { if (sh.alive && !done) play(); }, 500);
+  sh.on(() => clearTimeout(tm));
+  function pick(o) {
+    if (done) return; done = true; TTS.cancel(); clearTimeout(tm);
+    const ok = o === q.a; shown = true;
+    $('#qb', sh.body).innerHTML = qBox();
+    $('#ob', sh.body).innerHTML = optsHTML(q, 0, { sel: o, reveal: true });
+    $('#xb', sh.body).innerHTML = `<div style="margin-top:18px">${verdictHTML(ok)}</div><div class="exp">${it.j ? `<span style="color:var(--ink)">${esc(it.j)}</span><br>` : ''}${it.x}</div>`;
+    setSt('▶で 正解の文を聞き直す');
+    const tx = $('#tx', sh.foot); if (tx) tx.remove();
+    onAnswer(ok);
+    const nx = $('#nx', sh.foot); nx.disabled = false; nx.textContent = nextLabel || '次へ'; nx.onclick = onNext;
+  }
+}
+// 未出題 → 前回誤答 → 古い順
+function pickItems(arr, P, n) {
+  const last = {};
+  S.answers.forEach(a => { if (a.p === P) last[a.id] = a; });
+  const bucket = q => !last[q.id] ? 0 : !last[q.id].ok ? 1 : 2;
+  return shuffle(arr).sort((a, b) => bucket(a) - bucket(b) || ((last[a.id] || {}).t || 0) - ((last[b.id] || {}).t || 0)).slice(0, n);
+}
+
+/* =====================================================================
+   v2: PART 6（長文穴埋め）
+   ===================================================================== */
+function p6DocHTML(ps, { fill = null, focus = -1 } = {}) {
+  const body = ps.body.map(p => `<p>${esc(p).replace(/\{(\d)\}/g, (_, d) => {
+    const i = +d - 1;
+    if (fill && i !== focus) return `<span class="b6 fill">${esc(ps.qs[i].c[ps.qs[i].a])}</span>`;
+    return `<span class="b6${i === focus ? ' on' : ''}">${d}</span>`;
+  })}</p>`).join('');
+  return `<div class="doc en"><h4>${esc(ps.label)}</h4>${ps.head ? `<div class="hd">${ps.head}</div>` : ''}${body}</div>`;
+}
+const p6QLabel = (q, i) => `空所 ${i + 1}${q.ins ? '　文を選ぶ' : ''}`;
+function pickP6() {
+  const n = id => S.answers.filter(a => a.p === 'P6' && a.id.startsWith(id + ':')).length;
+  const lt = id => { for (let i = S.answers.length - 1; i >= 0; i--) if (S.answers[i].p === 'P6' && S.answers[i].id.startsWith(id + ':')) return S.answers[i].t; return 0; };
+  return PART6.slice().sort((a, b) => n(a.id) - n(b.id) || lt(a.id) - lt(b.id))[0];
+}
+function runP6(sh, ps, onDone, foot, bindFoot) {
+  const n = ps.qs.length, ans = Array(n).fill(null), t0 = Date.now();
+  sh.prog(0.1);
+  sh.render(`<p class="eyebrow">Part 6　${esc(ps.kind)}・目安 2分</p>
+    ${p6DocHTML(ps)}
+    ${ps.qs.map((q, i) => `<div class="qblock"><div class="qnum">${p6QLabel(q, i)}</div>${optsHTML(q, i, { compact: true })}</div>`).join('')}`,
+    `<button class="btn" id="sub" disabled>あと${n}問</button>`);
+  const stop = every(sh, 1000, () => sh.meta(fmtClock((Date.now() - t0) / 1000)));
+  sh.meta('0:00');
+  bindOpts(sh.body, (qi, o) => {
+    ans[qi] = o; const left = ans.filter(a => a === null).length, b = $('#sub', sh.foot);
+    b.disabled = !!left; b.textContent = left ? `あと${left}問` : '答え合わせ';
+  });
+  $('#sub', sh.foot).onclick = () => {
+    stop(); sh.prog(1);
+    const sec = (Date.now() - t0) / 1000;
+    const oks = ps.qs.map((q, i) => ans[i] === q.a), nOk = oks.filter(Boolean).length;
+    ps.qs.forEach((q, i) => {
+      S.answers.push({ id: `${ps.id}:${i}`, p: 'P6', ok: oks[i], t: Date.now(), src: 'drill' });
+      if (!oks[i]) qAdd(`S6:${ps.id}:${i}`, { k: 'p6', set: ps.id, qi: i });
+    });
+    markDay(); save();
+    onDone(nOk, n);
+    sh.render(`${chResultHead('P6', nOk, n)}
+      <p class="small muted" style="margin:-10px 0 20px">所要 <b class="num">${fmtClock(sec)}</b>（目安 2:00）</p>
+      ${ps.qs.map((q, i) => `<div class="qblock">${verdictHTML(oks[i])}<span class="qnum" style="margin-left:8px">${p6QLabel(q, i)}</span>${optsHTML(q, i, { sel: ans[i], reveal: true, compact: true })}<div class="exp">${q.x}</div></div>`).join('')}
+      <h2 class="sec">完成した文書</h2>${p6DocHTML(ps, { fill: true })}`, foot);
+    bindFoot();
+  };
+}
+function p6ReviewStep(sh, ps, qi, meta, onAnswer, onNext, nextLabel) {
+  const q = ps.qs[qi];
+  sh.render(`<div class="qnum">${esc(meta)}</div><p class="small faint" style="margin:2px 0 14px">${p6QLabel(q, qi)}（ほかの空所は正解を入れてあります）</p>
+    ${p6DocHTML(ps, { fill: true, focus: qi })}
+    <div id="ob">${optsHTML(q, 0, { compact: true })}</div><div id="xb"></div>`,
+    `<button class="btn" id="nx" disabled>選択肢を選ぶ</button>`);
+  let done = false;
+  bindOpts($('#ob', sh.body), (_, o) => {
+    if (done) return; done = true;
+    const ok = o === q.a;
+    $('#ob', sh.body).innerHTML = optsHTML(q, 0, { sel: o, reveal: true, compact: true });
+    $('#xb', sh.body).innerHTML = `<div style="margin-top:16px">${verdictHTML(ok)}</div><div class="exp">${q.x}</div>`;
+    $('#xb', sh.body).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    onAnswer(ok);
+    const nx = $('#nx', sh.foot); nx.disabled = false; nx.textContent = nextLabel; nx.onclick = onNext;
+  });
+}
+
+/* =====================================================================
+   v2: パート別チャレンジ（入口・実行・結果）
+   ===================================================================== */
+function chResultHead(P, nOk, n) {
+  const c = CHP[P], pct = Math.round(nOk / n * 100);
+  const msg = nOk === n ? '全問正解。この調子で、次は別のパートへ。'
+    : pct >= c.goal ? `目標ライン ${c.goal}% をクリア。`
+    : '間違えた問題は復習キューへ。明日また出会えます。';
+  return `<span class="chip on">${ico('flag', 14)} Part ${c.n} チャレンジ完了</span>
+    <div class="score num" style="margin-top:12px">${nOk}<small>/ ${n} 正解</small></div>
+    <p class="muted small" style="margin:0 0 22px">${msg}</p>`;
+}
+function startChallenge(P) {
+  const c = CHP[P], st = chStats(P);
+  const sh = openSheet(`Part ${c.n} チャレンジ`, 'challenge');
+  sh.meta(`P${c.n}`);
+  sh.render(`<p class="eyebrow">今日のチャレンジ</p><h1 class="title" style="margin-bottom:16px">Part ${c.n}　${c.name}</h1>
+    <div class="grid2" style="margin-bottom:16px">
+      <div class="card"><b class="num">${c.q}<small style="font-size:14px;font-weight:600"> 問</small></b><span>${esc(c.fmt)}・約${c.min}分</span></div>
+      <div class="card"><b class="num">${st.acc == null ? '—' : st.acc + '%'}</b><span>正答率・挑戦 ${st.tries}回</span></div>
+    </div>
+    ${P === 'P1' ? `<div class="note">${I.info}<span>この画面では写真を表示できないため、<b>場面を文章（日本語）で示します</b>。英文は音声で読まれます。文字で確認したいときは「文字で表示する」を使えます。</span></div>` : ''}
+    ${P === 'P2' ? `<div class="note">${I.info}<span>本番と同じく、質問も応答も<b>音声だけ</b>で出題します。電車内でも画面をほぼ見ずに解けます。</span></div>` : ''}
+    <div class="hint"><b>800点への型</b>　${esc(c.tip)}</div>
+    <p class="tiny faint" style="margin-top:14px">このアプリでの目標ライン：正答率 ${c.goal}%（800点以上を目指すための目安）</p>`,
+    `<button class="btn accent" id="go">${ico('play', 18)} はじめる</button>`);
+  const done = (nOk, n) => recordChallenge(P, nOk, n);
+  const foot = `<button class="btn" id="fin">完了</button><button class="btn text" id="lst">チャレンジ一覧へ</button>`;
+  const bindFoot = () => { $('#fin', sh.foot).onclick = () => closeSheet(); $('#lst', sh.foot).onclick = () => { closeSheet(); go('challenge'); }; };
+  $('#go', sh.foot).onclick = () => {
+    if (P === 'P3' || P === 'P4') {
+      const set = LISTENING.filter(s => s.part === P).sort((a, b) => setAttempts(a.id) - setAttempts(b.id) || lastTime(a.id) - lastTime(b.id))[0];
+      return startListening(set, { ch: P, onDone: done });
+    }
+    if (P === 'P7') return startReading(pickReadSet(), { ch: P, onDone: done });
+    if (P === 'P6') { const ps = pickP6(); sh.title(`Part 6・${ps.title}`); return runP6(sh, ps, done, foot, bindFoot); }
+    // P1 / P2 / P5：1問ずつ
+    const items = P === 'P1' ? pickItems(PART1, 'P1', c.q) : P === 'P2' ? pickItems(PART2, 'P2', c.q) : pickP5(c.q);
+    let i = 0; const res = [];
+    const next = () => {
+      if (!sh.alive) return;
+      if (i >= items.length) return finish();
+      const q = items[i], nl = i + 1 < items.length ? '次へ' : '結果を見る';
+      const onAns = ok => {
+        recordAnswer(q.id, P, ok);
+        if (!ok) { if (P === 'P5') qAdd('G:' + q.id, { k: 'p5', ref: q.id }); else qAdd(`A${c.n}:${q.id}`, { k: P.toLowerCase(), ref: q.id }); save(); }
+        res.push({ q, ok });
+      };
+      const meta = { idx: i, total: items.length, label: `Q${i + 1}` };
+      if (P === 'P5') p5Step(sh, q, meta, onAns, () => { i++; next(); }, nl);
+      else audioStep(sh, q, P, meta, onAns, () => { i++; next(); }, nl);
+    };
+    function finish() {
+      TTS.cancel(); sh.prog(1); sh.meta('');
+      const nOk = res.filter(r => r.ok).length;
+      done(nOk, res.length);
+      sh.render(`${chResultHead(P, nOk, res.length)}
+        <div class="card rlist" style="padding:4px 16px">${res.map(r => `<div class="kv"><span class="en small grow">${esc(P === 'P1' ? r.q.c[r.q.a] : P === 'P2' ? r.q.q : r.q.q.replace('___', '＿＿'))}</span>${r.ok ? ico('check', 16) : '<span class="small ng">✕</span>'}</div>`).join('')}</div>
+        ${res.some(r => !r.ok) ? '<p class="small faint" style="margin-top:12px">間違えた問題は復習キューに入り、翌日から間隔をあけて再出題されます。</p>' : ''}`, foot);
+      bindFoot();
+    }
+    next();
+  };
+}
+
+/* =====================================================================
+   VIEWS
+   ===================================================================== */
+const TABS = [
+  { id: 'home', label: 'ホーム', icon: I.home },
+  { id: 'challenge', label: 'チャレンジ', icon: I.flag },
+  { id: 'listen', label: 'リスニング', icon: I.listen },
+  { id: 'vocab', label: '単語', icon: I.vocab },
+  { id: 'read', label: 'リーディング', icon: I.read },
+  { id: 'stats', label: '進捗', icon: I.stats }
+];
+let route = (location.hash || '#home').slice(1);
+if (!TABS.some(t => t.id === route)) route = 'home';
+
+function currentMode() {
+  if (S.modeOverride && S.modeOverride.d === today()) return S.modeOverride.m;
+  const d = new Date(), h = d.getHours() + d.getMinutes() / 60, wd = d.getDay();
+  return wd >= 1 && wd <= 5 && ((h >= 6 && h < 10) || (h >= 17 && h < 22)) ? 'commute' : 'home';
+}
+function menuItems(mode) {
+  const vd = vocabDue().length, nr = newRemaining();
+  const vocabItem = {
+    k: 'vocab', icon: I.vocab, t: '単語 SRS（音声）',
+    s: vd + nr ? `復習 ${vd}・新規 ${nr}　約${Math.max(3, Math.round((vd + nr) * 0.35))}分` : '今日の分は完了',
+    min: Math.max(3, Math.round((vd + nr) * 0.35)), done: vd + nr === 0, run: startVocab
+  };
+  if (mode === 'commute') {
+    const ls = pickListenSet();
+    const lDone = answeredToday(a => (a.p === 'P3' || a.p === 'P4') && a.src === 'drill') >= 3;
+    const shDone = S.sessions.some(s => s.d === today() && s.k === 'shadow');
+    return [
+      vocabItem,
+      { k: 'listen', icon: I.listen, t: `${PART_LABEL[ls.part]}：${ls.title}`, s: '先読み → 予測 → 聞く　約6分', min: 6, done: lDone, run: () => startListening(ls) },
+      { k: 'shadow', icon: I.shadow, t: 'シャドーイング（ハンズフリー）', s: `${ls.title}・マンブリング　約8分`, min: 8, done: shDone, run: () => startShadow(ls) }
+    ];
+  }
+  const rd = qDue().length, rs = pickReadSet();
+  const p5Done = answeredToday(a => a.p === 'P5' && a.src === 'drill') >= 10;
+  const p7Done = S.wpm.some(w => dayOf(w.t) === today());
+  const items = [
+    { k: 'review', icon: I.repeat, t: '復習キュー', s: rd ? `${rd}件（全パートの誤答）　約${Math.max(2, Math.round(rd * 0.8))}分` : '今日の復習は完了', min: Math.max(2, Math.round(rd * 0.8)), done: rd === 0, run: () => startReview() },
+    { k: 'p5', icon: I.timer, t: 'Part 5 ドリル 10問', s: '1問20秒　約5分', min: 5, done: p5Done, run: startPart5 },
+    { k: 'p7', icon: I.read, t: `Part 7：${rs.title}`, s: `${rs.part === 'P7B' ? '複数文書' : '単一文書'}・wpm計測　約8分`, min: 8, done: p7Done, run: () => startReading(rs) }
+  ];
+  if (!vocabItem.done) items.push(vocabItem);
+  return items;
+}
+
+function viewHome() {
+  const mode = currentMode(), items = menuItems(mode);
+  const goal = S.settings.goalMin * 60, sec = todaySec(), f = Math.min(1, sec / goal);
+  const C = 2 * Math.PI * 44;
+  const rd = qDue().length, vd = vocabDue().length;
+  const nextItem = items.find(x => !x.done);
+  const remain = items.filter(x => !x.done).reduce((a, x) => a + x.min, 0);
+  const autoMode = !(S.modeOverride && S.modeOverride.d === today());
+  return `<div class="view has-cta">
+    <p class="eyebrow">${jpDate()}　${mode === 'commute' ? '通勤モード' : '自宅モード'}${autoMode ? '（自動）' : ''}</p>
+    <h1 class="title">今日やること</h1>
+    ${welcomeBack() ? '<p class="welcome">おかえりなさい。今日は1つだけでも十分です。</p>' : ''}
+    <div class="hero">
+      <div class="ring" role="img" aria-label="今日の学習 ${Math.round(sec / 60)}分 / 目標${S.settings.goalMin}分">
+        <svg viewBox="0 0 104 104"><circle class="trk" cx="52" cy="52" r="44" fill="none" stroke-width="9"/>
+        <circle class="val" cx="52" cy="52" r="44" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C * (1 - f)}"/></svg>
+        <div class="lbl"><b class="num">${Math.round(sec / 60)}</b><span>/ ${S.settings.goalMin} 分</span></div>
+      </div>
+      <div class="stats grow">
+        ${streak() ? `<div class="stat"><b class="num">${streak()}<small style="font-size:14px;font-weight:600"> 日</small></b><span>連続学習</span></div>`
+          : `<div class="stat"><b class="num">${S.days.length}<small style="font-size:14px;font-weight:600"> 日</small></b><span>通算学習日</span></div>`}
+        <div class="row" style="gap:20px">
+          <div class="stat"><b class="num">${rd}</b><span>今日の復習</span></div>
+          <div class="stat"><b class="num">${vd}</b><span>単語の復習</span></div>
+        </div>
+      </div>
+    </div>
+    ${missionCardHTML()}
+    <div class="modehead"><h2 class="sec" style="margin:0">${mode === 'commute' ? '通勤メニュー' : '自宅メニュー'}${remain ? `　残り約${remain}分` : ''}</h2>
+      <div class="seg" style="width:132px">${['commute', 'home'].map(m => `<button data-mode="${m}" aria-pressed="${m === mode}" aria-label="${m === 'commute' ? '通勤' : '自宅'}">${m === 'commute' ? I.train.replace('<svg', '<svg width="18" height="18" style="vertical-align:-4px"') : I.desk.replace('<svg', '<svg width="18" height="18" style="vertical-align:-4px"')}</button>`).join('')}</div></div>
+    <p class="small faint" style="margin:-4px 0 12px">${mode === 'commute' ? '音声中心。画面は要所だけ見ればOK。' : '画面と計測。短時間で集中して。'}</p>
+    <div class="list">${items.map((x, i) => `<button class="item${x.done ? ' done' : ''}" data-mi="${i}">
+      <span class="ic">${x.icon}</span><span class="grow"><span class="t" style="display:block">${esc(x.t)}</span><span class="s" style="display:block">${esc(x.s)}</span></span>
+      <span class="check${x.done ? ' on' : ''}">${x.done ? I.check : ''}</span></button>`).join('')}</div>
+    <h2 class="sec">パート別正答率</h2>
+    <div class="card" style="padding:14px 16px">
+      ${PARTS.map(p => { const a = partAcc(p); return `<div class="mini"><span class="p">${PART_LABEL[p].replace('Part ', 'P').replace(' ', '')}</span>
+        <span class="track"><i style="width:${a ?? 0}%"></i><u style="left:${BASELINE[p]}%"></u></span><span class="v num">${a == null ? '—' : a + '%'}</span></div>`; }).join('')}
+      <div class="legend"><span><i></i>アプリ直近30問</span><span><i class="base"></i>公式スコア時点</span></div>
+    </div>
+  </div>
+  <div class="cta"><div>${nextItem
+    ? `<button class="btn accent" id="cta">${I.play.replace('<svg', '<svg width="18" height="18"')} 次：${esc(nextItem.t.replace(/（.*?）/, ''))}</button>`
+    : `<button class="btn ghost" id="cta" disabled>今日のメニューは完了 ✓</button>`}</div></div>`;
+}
+function bindHome() {
+  const r = $('.ring .val'); if (r) requestAnimationFrame(() => requestAnimationFrame(() => r.style.strokeDashoffset = r.dataset.off));
+  const mode = currentMode(), items = menuItems(mode);
+  $$('[data-mi]').forEach(b => b.onclick = () => items[+b.dataset.mi].run());
+  $$('[data-mode]').forEach(b => b.onclick = () => { S.modeOverride = { d: today(), m: b.dataset.mode }; save(); render(); });
+  const c = $('#cta'); const nx = items.find(x => !x.done); if (c && nx) c.onclick = nx.run;
+  bindMissionCard(nx);
+}
+function welcomeBack() {
+  if (!S.days.length || S.days.includes(today())) return false;
+  const last = S.days.slice().sort().pop();
+  return last < addDays(today(), -1);
+}
+function missionCardHTML() {
+  const L = lvInfo(), ms = missions(), wk = weekInfo(), nd = ms.filter(m => m.done).length;
+  return `<div class="card lvcard" style="margin-top:20px">
+    <div class="lv"><div class="lvb" role="img" aria-label="レベル ${L.lv}"><small>LV</small><b class="num">${L.lv}</b></div>
+      <div class="grow"><div class="t">今日のミッション　<span class="num faint">${nd}/${ms.length}</span></div>
+        <div class="bar" aria-hidden="true"><i style="width:${L.cur / L.need * 100}%"></i></div>
+        <div class="s num">次のレベルまで ${L.need - L.cur} XP</div></div>
+      <button class="wkmini" id="wkm" aria-label="週の目標を見る"><b class="num">${wk.done}<small style="font-size:12px;color:var(--ink-3)">/${wk.goal}日</small></b><span>今週</span></button></div>
+    ${ms.map((m, i) => `<button class="mis${m.done ? ' done' : ''}" data-ms="${i}"><span class="check${m.done ? ' on' : ''}">${m.done ? I.check : ''}</span>
+      <span class="t">${esc(m.t)}<small class="num">${m.done ? '達成' : esc(m.sub) + (m.goal > 1 ? `　${Math.min(m.cur, m.goal)} / ${m.goal}` : '')}</small></span><span class="r num">+${XP_RULE.mis} XP</span></button>`).join('')}
+  </div>`;
+}
+function bindMissionCard(fallback) {
+  const ms = missions();
+  $$('[data-ms]').forEach(b => b.onclick = () => { const m = ms[+b.dataset.ms]; (m.run || (fallback && fallback.run) || (() => go('challenge')))(); });
+  const w = $('#wkm'); if (w) w.onclick = () => go('challenge');
+}
+
+function viewChallenge() {
+  const ms = missions(), fm = ((ms.find(m => m.id.startsWith('ch:')) || {}).id || 'ch:' + focusPart()).slice(3);
+  const fc = CHP[fm], fst = chStats(fm);
+  const L = lvInfo(), wk = weekInfo();
+  const left = wk.goal - wk.done, remainDays = wk.days.filter(d => d > today() || (d === today() && !wk.set.has(d))).length;
+  const wkMsg = wk.reached ? '今週の目標を達成しました。ここから先はおまけです。'
+    : left > remainDays ? '今週は無理せず、できる日に少しだけ。来週また仕切り直せます。'
+    : `あと${left}日。休んだ日があっても、週の中で取り戻せます。`;
+  const nb = BADGES.filter(b => S.g.badges[b.id]).length;
+  return `<div class="view">
+    <p class="eyebrow">600点台から800点以上を目指す人へ</p><h1 class="title">チャレンジ</h1>
+    <p class="lead">1パート3〜5問、数分で終わる「今日のチャレンジ」。苦手なパートから少しずつ積み上げます。</p>
+    <div class="focus"><p class="eyebrow">今日のおすすめ</p><h3>Part ${fc.n}　${esc(fc.name)}</h3>
+      <p>${esc(fc.fmt)}・${fc.q}問・約${fc.min}分${fst.today ? '　（今日は挑戦済み。もう一度もOK）' : ''}</p>
+      <button class="btn" data-ch="${fm}">${ico('play', 18)} はじめる</button></div>
+    <h2 class="sec">パート別</h2>
+    <div class="list">${CH_KEYS.map(P => { const c = CHP[P], st = chStats(P);
+      return `<button class="item${P === fm ? ' pick' : ''}" data-ch="${P}"><span class="pnum num">${c.n}</span>
+        <span class="grow"><span class="t" style="display:block">${esc(c.name)}${st.today ? `<span class="tag">${I.check}今日済み</span>` : ''}</span>
+        <span class="s" style="display:block">${esc(c.fmt)}・${c.q}問</span></span>
+        <span class="prt"><b class="num">${st.acc == null ? '—' : st.acc + '%'}</b><span class="num">${st.tries ? st.tries + '回挑戦' : '未挑戦'}</span></span></button>`; }).join('')}</div>
+    <p class="tiny faint" style="margin-top:10px">右の数字＝チャレンジでの正答率。Part 1 は写真の代わりに場面説明文で出題します。Part 3・4・7 は既存のセットを使います。</p>
+
+    <h2 class="sec">レベル</h2>
+    <div class="card"><div class="lv" style="padding:0"><div class="lvb"><small>LV</small><b class="num">${L.lv}</b></div>
+      <div class="grow"><div class="t num">${L.xp.toLocaleString()} XP</div><div class="bar"><i style="width:${L.cur / L.need * 100}%"></i></div><div class="s num">次のレベルまで ${L.need - L.cur} XP</div></div></div>
+      <p class="tiny faint" style="margin:12px 0 0;line-height:1.7">正解 +${XP_RULE.ok}・不正解でも +${XP_RULE.ng}・単語1枚 +${XP_RULE.card}・学習1分 +${XP_RULE.min}・チャレンジ +${XP_RULE.ch}（各パート1日1回）・ミッション +${XP_RULE.mis}・3つ全部 +${XP_RULE.misAll}・週の目標 +${XP_RULE.week}</p></div>
+
+    <h2 class="sec">週の目標</h2>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px"><b class="num" style="font-size:20px">${wk.done} / ${wk.goal}<small style="font-size:13px;color:var(--ink-3);font-weight:600"> 日</small></b><span class="tiny faint">月曜はじまり</span></div>
+      <div class="wk">${wk.days.map((d, i) => `<i class="${wk.set.has(d) ? 'on' : ''}${d === today() ? ' td' : ''}" aria-label="${'月火水木金土日'[i]}${wk.set.has(d) ? ' 学習済み' : ''}">${'月火水木金土日'[i]}</i>`).join('')}</div>
+      <p class="small muted" style="margin:0 0 14px">${wkMsg}</p>
+      <div class="row"><span class="small grow">目標日数</span><div style="width:200px">${segHTML('wkg', [3, 4, 5, 6], wk.goal, v => v + '日')}</div></div>
+    </div>
+
+    <h2 class="sec">バッジ　<span class="num">${nb} / ${BADGES.length}</span></h2>
+    <div class="badges">${BADGES.map(b => { const on = !!S.g.badges[b.id];
+      return `<div class="bdg${on ? ' on' : ''}"><div class="bi">${I[b.icon]}</div><b>${esc(b.t)}</b><span>${esc(b.d)}</span></div>`; }).join('')}</div>
+  </div>`;
+}
+function bindChallenge() {
+  $$('[data-ch]').forEach(b => b.onclick = () => startChallenge(b.dataset.ch));
+  bindSeg(document, 'wkg', v => { S.settings.weekDays = +v; save(); render(); });
+}
+
+function viewListen() {
+  const card = s => { const last = lastSetResult(s.id), n = setAttempts(s.id);
+    return `<div class="card lset"><div class="row" style="align-items:flex-start"><div class="grow"><div class="t">${esc(s.title)}</div><div class="s">${esc(s.scene)}</div></div>
+      <span class="chip ${last === 3 ? 'on' : ''} num">${last == null ? '未回答' : `前回 ${last}/3`}</span></div>
+      <div class="acts"><button class="btn sm" data-ls="${s.id}">本番形式</button><button class="btn sm ghost" data-sh="${s.id}">シャドーイング</button></div>
+      ${n ? `<div class="tiny faint" style="margin-top:8px">${Math.floor(n)}回 解答</div>` : ''}</div>`; };
+  const dq = qAll('dict').length, dd = qDue('dict').length, ld = qDue('listen').length;
+  const p4 = partAcc('P4'), p3 = partAcc('P3');
+  return `<div class="view">
+    <p class="eyebrow">先読み → 予測 → 聞く</p><h1 class="title">リスニング</h1>
+    ${dq || ld ? `<button class="item" id="ldict" style="margin-bottom:8px"><span class="ic">${I.pen}</span><span class="grow"><span class="t" style="display:block">リスニング復習</span><span class="s" style="display:block">今日 ${ld + dd}件（誤答 ${ld}・ディクテーション ${dd}）／登録 ${dq}文</span></span><span class="chev">${I.chev}</span></button>` : ''}
+    <div class="modehead" style="margin-top:20px"><h2 class="sec" style="margin:0">Part 4　説明文</h2><span class="chip on">最優先</span></div>
+    <p class="small faint" style="margin:-4px 0 12px">公式時点 37%　→　アプリ直近 ${p4 == null ? '—' : p4 + '%'}</p>
+    ${LISTENING.filter(s => s.part === 'P4').map(card).join('')}
+    <div class="modehead"><h2 class="sec" style="margin:0">Part 3　会話</h2></div>
+    <p class="small faint" style="margin:-4px 0 12px">公式時点 59%　→　アプリ直近 ${p3 == null ? '—' : p3 + '%'}</p>
+    ${LISTENING.filter(s => s.part === 'P3').map(card).join('')}
+    <p class="tiny faint" style="margin-top:20px">音声は端末の英語音声（en-US／en-GB）で再生します。画面ロック中は再生が止まる場合があります。</p>
+  </div>`;
+}
+function bindListen() {
+  $$('[data-ls]').forEach(b => b.onclick = () => startListening(LSET(b.dataset.ls)));
+  $$('[data-sh]').forEach(b => b.onclick = () => startShadow(LSET(b.dataset.sh)));
+  const d = $('#ldict'); if (d) d.onclick = () => startReviewMulti(['listen', 'dict']);
+}
+function startReviewMulti(kinds) {
+  // 複数種別の復習：該当種別のみ一時的に抽出して実行
+  const only = qDue().filter(([, v]) => kinds.includes(v.k));
+  if (!only.length) { startReview(kinds[0]); return; }
+  startReview(kinds.length === 1 ? kinds[0] : null, kinds);
+}
+
+function viewVocab() {
+  const vd = vocabDue().length, nr = newRemaining();
+  const learned = VOCAB.filter(w => S.srs[w.id]).length;
+  const stageN = [0, 1, 2, 3, 4, 5].map(s => VOCAB.filter(w => S.srs[w.id] && S.srs[w.id].s === s).length);
+  const stageL = ['学習中', '1日', '3日', '1週間', '2週間', '1か月'];
+  const ret = retention();
+  const maxN = Math.max(1, ...stageN);
+  return `<div class="view has-cta">
+    <p class="eyebrow">音声 → 思い出す → 自己判定</p><h1 class="title">単語</h1>
+    <div class="grid2">
+      <div class="card"><b class="num">${vd}</b><span>今日の復習</span></div>
+      <div class="card"><b class="num">${nr}</b><span>新規（上限 ${S.settings.newPerDay}/日）</span></div>
+      <div class="card"><b class="num">${learned}<small style="font-size:14px;color:var(--ink-3)"> / ${VOCAB.length}</small></b><span>学習済み</span></div>
+      <div class="card"><b class="num">${ret ? ret.pct + '%' : '—'}</b><span>保持率（30日）</span></div>
+    </div>
+    <h2 class="sec">復習間隔ごとの枚数</h2>
+    <div class="card stages">${stageN.map((n, s) => `<div class="mini"><span class="p" style="font-weight:600;font-size:12.5px">${stageL[s]}</span><span class="track"><i style="width:${n / maxN * 100}%"></i></span><span class="v num">${n}</span></div>`).join('')}</div>
+    <details class="more" style="margin-top:18px"><summary>${I.chev.replace('<svg', '<svg width="16" height="16" style="margin-right:6px"')} 単語一覧（${VOCAB.length}語）</summary>
+      <div class="card" style="padding:4px 16px">${VOCAB.map(w => { const c = S.srs[w.id]; return `<div class="kv"><span><span class="en" style="font-weight:650">${esc(w.word)}</span> <span class="small faint">${esc(w.pos)}・${esc(w.ja)}</span></span><span class="tiny faint" style="white-space:nowrap">${c ? relDay(c.due) : '未学習'}</span></div>`; }).join('')}</div>
+    </details>
+  </div>
+  <div class="cta"><div>${vd + nr ? `<button class="btn accent" id="vgo">はじめる（復習 ${vd}・新規 ${nr}）</button>` : `<button class="btn ghost" disabled>今日の単語は完了 ✓</button>`}</div></div>`;
+}
+function bindVocab() { const b = $('#vgo'); if (b) b.onclick = startVocab; }
+
+function viewRead() {
+  const p5 = partAcc('P5'), gq = qAll('p5').length, gd = qDue('p5').length;
+  const best = S.wpm.length ? Math.max(...S.wpm.map(w => w.wpm)) : null;
+  const recent = S.wpm.slice(-3); const avg = recent.length ? Math.round(recent.reduce((a, w) => a + w.wpm, 0) / recent.length) : null;
+  return `<div class="view">
+    <p class="eyebrow">速度と正答率をセットで</p><h1 class="title">リーディング</h1>
+    <h2 class="sec" style="margin-top:8px">Part 5　短文穴埋め</h2>
+    <div class="card lset"><div class="row" style="align-items:flex-start"><div class="grow"><div class="t">20秒ドリル（10問）</div><div class="s">公式時点 67% → アプリ直近 ${p5 == null ? '—' : p5 + '%'}</div></div><span class="chip">${PART5.length}問収録</span></div>
+      <div class="acts"><button class="btn sm" id="p5go">はじめる</button><button class="btn sm ghost" id="gq" ${gd ? '' : 'disabled'}>文法キュー ${gd}</button></div>
+      <div class="tiny faint" style="margin-top:8px">間違えた文法項目は「文法キュー」へ（登録 ${gq}件・今日 ${gd}件）</div></div>
+    <h2 class="sec">Part 7　タイムドリーディング</h2>
+    <div class="row" style="margin:-2px 0 12px"><span class="small muted">直近平均 <b class="num">${avg ?? '—'}</b> wpm・最高 <b class="num">${best ?? '—'}</b></span><span class="grow"></span><span class="chip on">目標 150</span></div>
+    <div class="list">${READING.map(s => { const last = S.wpm.filter(w => w.id === s.id).slice(-1)[0];
+      return `<button class="item" data-rd="${s.id}"><span class="ic">${s.part === 'P7B' ? I.vocab : I.read}</span><span class="grow"><span class="t" style="display:block">${esc(s.title)}</span>
+      <span class="s" style="display:block">${s.part === 'P7B' ? '複数文書' : '単一文書'}・${docWords(s)}語${last ? `・前回 ${last.wpm}wpm／${Math.round(last.acc / 100 * 3)}/3` : ''}</span></span><span class="chev">${I.chev}</span></button>`; }).join('')}</div>
+  </div>`;
+}
+function bindRead() {
+  $('#p5go').onclick = startPart5;
+  const g = $('#gq'); g.onclick = () => startReview('p5');
+  $$('[data-rd]').forEach(b => b.onclick = () => startReading(RSET(b.dataset.rd)));
+}
+
+/* ---------- charts（単一系列・凡例不要／タップで値表示） ---------- */
+function lineChart(pts, { h = 120, min = 0, max = 100, ref = null, refLabel = '', fmt = v => v, compact = false }) {
+  if (pts.length < 2) return `<div class="empty">${pts.length ? `記録 ${fmt(pts[0].y)}（2回分たまると推移を表示）` : 'まだ記録がありません'}</div>`;
+  const W = 320, padL = compact ? 4 : 28, padR = compact ? 8 : 34, padT = 10, padB = compact ? 8 : 22;
+  const X = i => padL + (W - padL - padR) * (pts.length === 1 ? 0.5 : i / (pts.length - 1));
+  const Y = v => padT + (h - padT - padB) * (1 - (Math.max(min, Math.min(max, v)) - min) / (max - min));
+  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(p.y).toFixed(1)}`).join('');
+  const ticks = compact ? [] : [min, (min + max) / 2, max];
+  const lp = pts[pts.length - 1];
+  const md = s => { const [, m, dd] = s.split('-'); return `${+m}/${+dd}`; };
+  const data = esc(JSON.stringify(pts.map((p, i) => ({ x: X(i) / W * 100, y: Y(p.y), l: `${p.lab || md(p.x)}　${fmt(p.y)}` }))));
+  return `<div class="chart" data-pts="${data}" data-h="${h}"><svg viewBox="0 0 ${W} ${h}" role="img" aria-label="推移グラフ">
+    ${ticks.map(t => `<line class="grid" x1="${padL}" x2="${W - padR}" y1="${Y(t)}" y2="${Y(t)}"/><text class="axis" x="${padL - 6}" y="${Y(t) + 3}" text-anchor="end">${Math.round(t)}</text>`).join('')}
+    ${ref != null ? `<line class="ref" x1="${padL}" x2="${W - padR}" y1="${Y(ref)}" y2="${Y(ref)}"/><text class="axis" x="${W - padR + 4}" y="${Y(ref) + 3}">${esc(refLabel)}</text>` : ''}
+    <path class="ln" d="${d}"/>
+    <circle class="pt" cx="${X(pts.length - 1)}" cy="${Y(lp.y)}" r="4"/>
+    <circle class="pt hov" r="4" cx="-20" cy="-20"/>
+    ${compact ? '' : `<text class="axis" x="${padL}" y="${h - 4}">${md(pts[0].x)}</text><text class="axis" x="${W - padR}" y="${h - 4}" text-anchor="end">${md(lp.x)}</text>`}
+  </svg><div class="tip"></div></div>`;
+}
+function bindCharts(root = document) {
+  $$('.chart[data-pts]', root).forEach(ch => {
+    const pts = JSON.parse(ch.dataset.pts), svg = $('svg', ch), tip = $('.tip', ch), hov = $('.hov', ch);
+    const show = e => {
+      const r = svg.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width * 100;
+      let best = pts[0]; pts.forEach(p => { if (Math.abs(p.x - fx) < Math.abs(best.x - fx)) best = p; });
+      hov.setAttribute('cx', best.x / 100 * 320); hov.setAttribute('cy', best.y);
+      tip.textContent = best.l; tip.style.left = best.x + '%'; tip.style.top = (best.y / (+ch.dataset.h) * r.height - 8) + 'px'; tip.classList.add('show');
+    };
+    const hide = () => { tip.classList.remove('show'); hov.setAttribute('cx', -20); };
+    ch.addEventListener('pointerdown', show); ch.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) show(e); });
+    ch.addEventListener('pointerleave', hide); ch.addEventListener('pointerup', () => setTimeout(hide, 1600));
+  });
+}
+
+function viewStats() {
+  const ret = retention();
+  const wp = S.wpm.slice(-20).map(w => ({ x: dayOf(w.t), y: w.wpm, lab: (() => { const d = new Date(w.t); return `${d.getMonth() + 1}/${d.getDate()} ${RSET(w.id) ? RSET(w.id).title : ''}`; })() }));
+  const wmin = Math.min(60, ...wp.map(p => p.y - 10)), wmax = Math.max(170, ...wp.map(p => p.y + 10));
+  const st = S.settings;
+  const sel = (id, vals, cur, fmt) => `<select id="${id}">${vals.map(v => `<option value="${v}" ${v === cur ? 'selected' : ''}>${fmt(v)}</option>`).join('')}</select>`;
+  return `<div class="view">
+    <p class="eyebrow">直近の記録から算出</p><h1 class="title">進捗</h1>
+    <div class="grid2">
+      <div class="card"><b class="num">${fmtMin(totalSec())}</b><span>累計学習時間</span></div>
+      <div class="card"><b class="num">${fmtMin(weekSec())}</b><span>直近7日</span></div>
+      <div class="card"><b class="num">${streak()}日</b><span>連続学習</span></div>
+      <div class="card"><b class="num">${ret ? ret.pct + '%' : '—'}</b><span>SRS保持率（30日・${ret ? ret.n : 0}回）</span></div>
+    </div>
+
+    <h2 class="sec">パート別正答率の推移（日ごと）</h2>
+    <div class="sm-mult">${STAT_PARTS.map(p => { const a = partAcc(p); return `<div class="card"><div class="hd"><b>${PART_LABEL[p]}</b><span class="num">${a == null ? '—' : a + '%'}</span></div>
+      ${lineChart(partSeries(p), { h: 70, ref: BASELINE[p], compact: true, fmt: v => v + '%' })}
+      <div class="tiny faint">${BASELINE[p] != null ? `点線＝公式時点 ${BASELINE[p]}%` : '公式時点の記録なし'}</div></div>`; }).join('')}</div>
+    <details class="more"><summary>数値で見る</summary>
+      <table class="tbl num"><thead><tr><th>パート</th><th>公式時点</th><th>直近30問</th><th>累計回答</th></tr></thead><tbody>
+      ${STAT_PARTS.map(p => `<tr><td>${PART_LABEL[p]}</td><td>${BASELINE[p] != null ? BASELINE[p] + '%' : '—'}</td><td>${partAcc(p) == null ? '—' : partAcc(p) + '%'}</td><td>${drillAns(p).length}</td></tr>`).join('')}
+      </tbody></table></details>
+
+    <h2 class="sec">Part 7 読解速度（wpm）</h2>
+    <div class="card">${lineChart(wp, { h: 150, min: wmin, max: wmax, ref: 150, refLabel: '目標150', fmt: v => v + ' wpm' })}</div>
+
+    <h2 class="sec">設定</h2>
+    <div class="card" style="padding:4px 16px">
+      <div class="kv"><span>1日の目標時間</span>${sel('s-goal', [30, 45, 60], st.goalMin, v => v + '分')}</div>
+      <div class="kv"><span>新規単語の上限／日</span>${sel('s-new', [5, 10, 15, 20], st.newPerDay, v => v + '語')}</div>
+      <div class="kv"><span>リスニング先読み時間</span>${sel('s-pre', [8, 12, 16, 20], st.preread, v => v + '秒')}</div>
+      <div class="kv"><span>単語の綴りを隠す（音声のみ）</span><button class="sw" id="s-hide" role="switch" aria-checked="${st.hideSpelling}" aria-label="綴りを隠す"></button></div>
+      <div class="kv"><span>音声テスト（米・英）</span><button class="btn sm ghost" id="s-test">${I.speaker.replace('<svg', '<svg width="18" height="18"')} 再生</button></div>
+    </div>
+    <h2 class="sec">データ</h2>
+    <div class="card" style="padding:4px 16px">
+      <div class="kv"><span>記録を書き出す（JSON）</span><button class="btn sm ghost" id="s-exp">書き出す</button></div>
+      <div class="kv"><span>記録を読み込む</span><label class="btn sm ghost" style="cursor:pointer">選ぶ<input type="file" id="s-imp" accept="application/json,.json" class="sr"></label></div>
+      <div class="kv"><span>すべての記録を消去</span><button class="btn sm text" id="s-reset">消去</button></div>
+    </div>
+    <p class="tiny faint" style="margin-top:16px">記録はこの端末のブラウザ（localStorage）にだけ保存されます。ホーム画面に追加して使うと消えにくくなります。収録：単語${VOCAB.length}・Part 1 ${PART1.length}問・Part 2 ${PART2.length}問・リスニング${LISTENING.length}セット・Part 5 ${PART5.length}問・Part 6 ${PART6.length}文書・Part 7 ${READING.length}セット</p>
+  </div>`;
+}
+function bindStats() {
+  bindCharts();
+  const num = (id, key) => { $('#' + id).onchange = e => { S.settings[key] = +e.target.value; save(); toast('保存しました'); }; };
+  num('s-goal', 'goalMin'); num('s-new', 'newPerDay'); num('s-pre', 'preread');
+  $('#s-hide').onclick = e => { S.settings.hideSpelling = !S.settings.hideSpelling; e.currentTarget.setAttribute('aria-checked', S.settings.hideSpelling); save(); };
+  $('#s-test').onclick = async () => { await TTS.restart(); await TTS.speak('This is the American English voice.', { lang: 'en-US', g: 'f' }); await TTS.speak('And this is the British English voice.', { lang: 'en-GB', g: 'm' }); };
+  $('#s-exp').onclick = () => {
+    const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `toeic-coach-${today()}.json`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  };
+  $('#s-imp').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      let d; try { d = JSON.parse(fr.result); } catch (err) { d = null; }
+      if (!d || !Array.isArray(d.answers) || typeof d.srs !== 'object') { toast('このファイルは読み込めません'); return; }
+      if (!confirm('現在の記録を読み込んだ内容で置き換えます。よろしいですか？')) return;
+      localStorage.setItem(KEY, JSON.stringify(d)); load(); render(); toast('読み込みました');
+    };
+    fr.onerror = () => toast('このファイルは読み込めません');
+    fr.readAsText(f);
+  };
+  $('#s-reset').onclick = () => {
+    if (!confirm('すべての学習記録を消去します。元に戻せません。')) return;
+    if (!confirm('本当に消去しますか？')) return;
+    localStorage.removeItem(KEY); load(); render(); toast('消去しました');
+  };
+}
+
+/* ---------- router ---------- */
+const VIEWS = {
+  home: [viewHome, bindHome], challenge: [viewChallenge, bindChallenge], listen: [viewListen, bindListen], vocab: [viewVocab, bindVocab],
+  read: [viewRead, bindRead], stats: [viewStats, bindStats]
+};
+function renderTabs() {
+  $('#tabbar').innerHTML = TABS.map(t => `<button class="tab" data-tab="${t.id}" ${t.id === route ? 'aria-current="page"' : ''}>${t.icon}<span>${t.label}</span><span class="dot"></span></button>`).join('');
+  $$('[data-tab]').forEach(b => b.onclick = () => go(b.dataset.tab));
+}
+function render() {
+  checkProgress();
+  const [v, b] = VIEWS[route];
+  $('#app').innerHTML = v();
+  b();
+  renderTabs();
+  flushNotes();
+}
+function go(r) {
+  if (r === route) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  route = r; history.replaceState(null, '', '#' + r); window.scrollTo(0, 0); render();
+}
+
+/* ---------- touch icon (PNG via canvas for iOS) ---------- */
+function makeTouchIcon() {
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 180; const x = c.getContext('2d');
+    x.fillStyle = '#0B1F3A'; x.fillRect(0, 0, 180, 180);
+    x.strokeStyle = 'rgba(255,255,255,.12)'; x.lineWidth = 12; x.beginPath(); x.arc(90, 90, 52, 0, Math.PI * 2); x.stroke();
+    x.strokeStyle = '#14A391'; x.lineCap = 'round'; x.beginPath(); x.arc(90, 90, 52, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * 0.62); x.stroke();
+    x.fillStyle = '#fff'; x.font = '700 40px -apple-system, Helvetica, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('TC', 90, 92);
+    $('#touchIcon').href = c.toDataURL('image/png');
+  } catch (e) {}
+}
+
+/* ---------- boot ---------- */
+load();
+TTS.init();
+makeTouchIcon();
+render();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !SH) render(); });
+})();
+</script>
+</body>
+</html>
