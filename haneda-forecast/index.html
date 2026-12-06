@@ -32,8 +32,9 @@
   --dep:#0b7f78; --dep-bg:#dcf3f1;
   --arr:#7444b8; --arr-bg:#eee5fa;
   --warn:#c62828; --warn-bg:#fde7e7;
-  /* 店舗の固定アクセント（形も変えて色覚に依存しない：●T1メンズ ◆T1レディース ■T2メンズ） */
-  --st-t1:#4a5568; --st-lad:#c0397a; --st-t2:#6b7b12;
+  /* 店舗の固定アクセント（形も変えて色覚に依存しない：●T1メンズ＝赤（JAL） ◆T1レディース＝オレンジ ■T2メンズ＝青（ANA））
+     警告の赤とは「！」記号とラベルの有無で区別する（店舗の赤は必ず●印と店舗名を伴う） */
+  --st-t1:#d4101e; --st-lad:#e86a00; --st-t2:#13448f;
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -50,7 +51,7 @@
     --dep:#4fd3c8; --dep-bg:rgba(79,211,200,.15);
     --arr:#bb9af7; --arr-bg:rgba(187,154,247,.16);
     --warn:#ff6b6b; --warn-bg:rgba(255,107,107,.16);
-    --st-t1:#c5ccd8; --st-lad:#f48fbb; --st-t2:#c8d65e;
+    --st-t1:#ff4f58; --st-lad:#ffa040; --st-t2:#5e9bf5;
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -610,8 +611,8 @@ table.srctab .k{white-space:nowrap;margin:0}
 
 <script>
 /* データ更新アナウンス：更新のたびに DATA_VERSION と DATA_NOTE を書き換える */
-const DATA_VERSION='2026-12-06 v6';
-const DATA_NOTE='画面の役割と色を整理しました（予測の計算と数値は変わりません）。「前提」をこのアプリの説明書として、目的・情報源・計算の仕組み・限界と仮置き・店舗の立地・調整・更新の仕組みの順に並べ直し、重みのスライダーは「調整」に集めました。路線ランキングの作り方と店舗の立地の詳細は「前提」へ移し、カレンダーは凡例だけ、日別詳細は予測と理由だけにしています。色は、混雑度＝青の濃淡、出典＝緑・仮置き＝琥珀・未取得や予定＝グレー、出発＝青緑・到着＝紫、警告＝赤に統一し、店舗はT1メンズ●・T1レディース◆・T2メンズ■の印で全画面同じ色にしました。店舗名を「T1レディース」「T2メンズ」に改め、T1メンズ→T1レディース→T2メンズの順で表示します。観測メモと重みはそのまま残っています';
+const DATA_VERSION='2026-12-06 v6.1';
+const DATA_NOTE='店舗の色を変えました（予測の計算と数値は変わりません）。T1メンズ●＝赤（JALのイメージ）、T1レディース◆＝オレンジ、T2メンズ■＝青（ANAのイメージ）で、全画面で同じ色です。警告は引き続き赤ですが、必ず「！」とラベルが付くので、●印と店舗名が付く店舗の赤とは見分けられます。観測メモと重みはそのまま残っています';
 /* ===== モデル（MODEL-START） ===== */
 // 内閣府「国民の祝日について」掲載の2026・2027年分を手入力（振替休日・国民の休日を含む）。要：公式CSVとの照合
 const HOLIDAYS = {
@@ -1546,8 +1547,8 @@ function renderColorKey(){
     <dt>混雑度</dt><dd>${lv}<span class="xs">青の濃淡のみ。濃いほど混雑（ダークでは明るいほど混雑）。数字を必ず併記</span></dd>
     <dt>根拠</dt><dd>${kbadge('src')}${kbadge('asm')}${kbadge('plan')}<span class="xs">緑＝出典、琥珀＝仮置き、グレー＝未取得・予定。枠線の実線・破線・点線でも区別</span></dd>
     <dt>方向</dt><dd><span class="bias dep"><svg class="icon-xs" aria-hidden="true"><use href="#i-dep"/></svg>出発</span><span class="bias arr"><svg class="icon-xs" aria-hidden="true"><use href="#i-arr"/></svg>到着</span><span class="xs">青緑＝出発（↗）、紫＝到着（↙）</span></dd>
-    <dt>店舗</dt><dd>${STORES.map(s=>`<span class="sp">${smark(s.id)}${s.name}</span>`).join('')}<span class="xs">●◆■の形と色で固定</span></dd>
-    <dt>警告</dt><dd><span class="warnchip">！大きくずれ</span><span class="xs">赤は、観測が予測の区分から2段ずれた記録など本当の警告と、元に戻せない消去ボタンだけに使います</span></dd>`;
+    <dt>店舗</dt><dd>${STORES.map(s=>`<span class="sp">${smark(s.id)}${s.name}</span>`).join('')}<span class="xs">●◆■の形と色で固定。T1メンズ＝赤（JALのイメージ）、T1レディース＝オレンジ、T2メンズ＝青（ANAのイメージ）</span></dd>
+    <dt>警告</dt><dd><span class="warnchip">！大きくずれ</span><span class="xs">警告の赤は、観測が予測の区分から2段ずれた記録など本当の警告と、元に戻せない消去ボタンだけに使い、必ず「！」やラベルを添えます。T1メンズの赤は●印と店舗名を伴う店舗の色で、警告ではありません</span></dd>`;
 }
 // v6：4 限界と仮置き：未取得・取り込み予定の一覧
 function renderMissing(){
