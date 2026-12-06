@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DX Qualifications Coach — G検定・ITパスポート・DS検定 学習アプリ</title>
+<meta name="description" content="G検定・ITパスポート・DS検定 学習アプリ（非公式）">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DX Coach">
+<meta name="application-name" content="DX Coach">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F5F5F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0C0F" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316171B'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23ffffff' stroke-opacity='.18' stroke-width='6'/%3E%3Cpath d='M32 14a18 18 0 0 1 17 12' fill='none' stroke='%235B5BD6' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M49 38a18 18 0 0 1-17 12' fill='none' stroke='%230F9B8E' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M22 47a18 18 0 0 1-7-19' fill='none' stroke='%23D9692B' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" id="touchIcon" href="">
+<style>
+:root{
+  --bg:#F5F5F2; --surface:#FFFFFF; --surface2:#EFEFEA; --surface3:#E6E6E0;
+  --line:rgba(22,23,27,.09); --line2:rgba(22,23,27,.16);
+  --text:#16171B; --text2:#55575F; --text3:#86888F;
+  --g:#5B5BD6; --ip:#0F9B8E; --ds:#D9692B;
+  --g-soft:rgba(91,91,214,.11); --ip-soft:rgba(15,155,142,.11); --ds-soft:rgba(217,105,43,.12);
+  --ok:#1E8E4E; --ok-soft:rgba(30,142,78,.10); --ng:#C8423B; --ng-soft:rgba(200,66,59,.09); --warn:#A86B00; --warn-soft:rgba(200,138,18,.13);
+  --accent:var(--text); --accent-soft:var(--surface2);
+  --shadow:0 1px 2px rgba(20,20,30,.04),0 8px 24px rgba(20,20,30,.05);
+  --r-lg:24px; --r:18px; --r-sm:12px;
+  --tab-h:64px;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0B0C0F; --surface:#16171C; --surface2:#1E2026; --surface3:#272A31;
+    --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.15);
+    --text:#F2F2F4; --text2:#A9ABB3; --text3:#71737B;
+    --g:#8686F2; --ip:#22AFA0; --ds:#E07A3C;
+    --g-soft:rgba(134,134,242,.15); --ip-soft:rgba(34,175,160,.15); --ds-soft:rgba(224,122,60,.15);
+    --ok:#3DBE73; --ok-soft:rgba(61,190,115,.13); --ng:#F06B62; --ng-soft:rgba(240,107,98,.13); --warn:#E5A83A; --warn-soft:rgba(229,168,58,.15);
+    --shadow:0 1px 0 rgba(255,255,255,.03) inset;
+  }
+}
+[data-exam="g"]{--accent:var(--g);--accent-soft:var(--g-soft)}
+[data-exam="ip"]{--accent:var(--ip);--accent-soft:var(--ip-soft)}
+[data-exam="ds"]{--accent:var(--ds);--accent-soft:var(--ds-soft)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;overscroll-behavior-y:none;font-feature-settings:"palt" 1}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+input,select{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+.ic{width:22px;height:22px;flex:none;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic-xs{width:15px;height:15px}.ic-sm{width:18px;height:18px}.ic-lg{width:28px;height:28px}
+.ic-fill{fill:currentColor;stroke:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- shell ---------- */
+#app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh}
+.view{padding:calc(var(--safe-t) + 14px) 20px calc(var(--tab-h) + var(--safe-b) + 28px)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.brand{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:650;letter-spacing:.01em;color:var(--text2)}
+.brand-mark{width:26px;height:26px;display:block}
+.mode-pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--text2);box-shadow:var(--shadow)}
+.mode-pill .ic{width:17px;height:17px}
+.mode-pill small{font-size:11px;font-weight:600;color:var(--text3);margin-left:2px}
+.title{font-size:30px;line-height:1.25;font-weight:750;letter-spacing:-.01em;margin:18px 0 4px}
+.subtitle{color:var(--text2);font-size:15px;margin-bottom:22px}
+.section-h{display:flex;align-items:baseline;justify-content:space-between;margin:30px 2px 12px}
+.section-h h2{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--text3)}
+.section-h span{font-size:13px;color:var(--text3)}
+
+/* ---------- surfaces ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.pad{padding:20px}
+.stack>*+*{margin-top:12px}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.muted{color:var(--text2)}.faint{color:var(--text3)}
+.small{font-size:14px;line-height:1.6}.tiny{font-size:12px;line-height:1.5}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:22px 20px 20px}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 100% 0%,var(--accent-soft),transparent 60%);pointer-events:none}
+.hero>*{position:relative}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--accent)}
+.hero h2{font-size:24px;line-height:1.35;font-weight:750;margin:6px 0 4px}
+.mix{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 16px}
+.mix span{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--surface2);font-size:13px;font-weight:600;color:var(--text2)}
+.mix .ic{width:15px;height:15px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:2px 20px 4px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 15px;border-radius:999px;border:1px solid var(--line2);font-size:14px;font-weight:600;color:var(--text2);display:inline-flex;align-items:center;gap:7px}
+.chip[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--accent)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:16px;font-weight:700;font-size:17px;transition:transform .15s var(--ease),opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--text);color:var(--bg)}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-quiet{background:var(--surface2);color:var(--text)}
+.btn-line{border:1px solid var(--line2);color:var(--text)}
+.btn-block{display:flex;width:100%}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.btn-row{display:flex;gap:10px}.btn-row>.btn{flex:1}
+.link{color:var(--accent);font-weight:600;min-height:44px;display:inline-flex;align-items:center;gap:4px}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--text2)}
+.icon-btn:active{background:var(--surface2)}
+
+/* resume */
+.resume{display:flex;align-items:center;gap:14px;padding:14px 16px;min-height:64px;width:100%;text-align:left;margin-bottom:12px}
+.resume .badge-ic{width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+
+/* week */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:96px;margin:16px 0 6px}
+.wcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;position:relative}
+.wbar{width:100%;max-width:26px;display:flex;flex-direction:column-reverse;gap:2px;justify-content:flex-start;height:72px}
+.wseg{width:100%;border-radius:2px;transform-origin:bottom;animation:grow .7s var(--ease) both}
+.wseg:last-child{border-radius:4px 4px 2px 2px}
+.wbar.empty::after{content:"";display:block;width:100%;height:3px;border-radius:2px;background:var(--surface3)}
+.wlab{font-size:12px;color:var(--text3);line-height:1}
+.wlab.today{color:var(--text);font-weight:700}
+.wday-done{position:absolute;top:-2px;width:5px;height:5px;border-radius:50%;background:var(--text2)}
+@keyframes grow{from{transform:scaleY(0)}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text2)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* exam cards */
+.exam-card{display:block;width:100%;text-align:left;padding:18px}
+.exam-head{display:flex;align-items:center;gap:16px}
+.exam-name{font-size:19px;font-weight:750;line-height:1.3}
+.exam-meta{font-size:13px;color:var(--text2);margin-top:2px}
+.status{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--surface2);color:var(--text2);margin-top:6px}
+.status.passed{background:var(--accent-soft);color:var(--accent)}
+.status.planned{background:var(--text);color:var(--bg)}
+.dbars{margin-top:16px;display:grid;gap:9px}
+.dbar{display:grid;grid-template-columns:7.2em 1fr 2.6em;align-items:center;gap:10px;font-size:13px;color:var(--text2)}
+.dbar b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{height:6px;border-radius:3px;background:var(--surface3);overflow:hidden}
+.fill{height:100%;border-radius:3px;background:var(--accent);transform-origin:left;animation:growx .8s var(--ease) both}
+@keyframes growx{from{transform:scaleX(0)}}
+.dbar .pct{text-align:right;font-variant-numeric:tabular-nums}
+
+/* rings */
+.ring{display:block;flex:none;transform:rotate(-90deg)}
+.ring-sm{width:58px;height:58px}.ring-md{width:84px;height:84px}.ring-lg{width:128px;height:128px}
+.ring .trk{stroke:var(--surface3);fill:none}
+.ring .bar{stroke:var(--accent);fill:none;stroke-linecap:round;transition:stroke-dashoffset 1.1s var(--ease)}
+.ring-wrap{position:relative;flex:none}
+.ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;line-height:1.1}
+.ring-label b{font-size:16px;font-weight:750}.ring-label small{font-size:10px;color:var(--text3)}
+.ring-lg+.ring-label b{font-size:30px}.ring-lg+.ring-label small{font-size:12px;margin-top:4px}
+.ring-md+.ring-label b{font-size:20px}
+
+/* segmented */
+.seg{display:flex;background:var(--surface2);border-radius:14px;padding:3px;gap:2px}
+.seg button{flex:1;min-height:44px;border-radius:11px;font-size:14px;font-weight:650;color:var(--text2);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+/* exam page */
+.exam-hero{display:flex;align-items:center;gap:20px;padding:22px 20px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;flex:1}
+.kpi b{display:block;font-size:20px;font-weight:750;line-height:1.2;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--text3)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.action{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px;min-height:104px;text-align:left}
+.action .ic{color:var(--accent)}
+.action b{font-size:16px;line-height:1.3}
+.action span{font-size:13px;color:var(--text2);line-height:1.4}
+.action.wide{grid-column:1/-1;flex-direction:row;align-items:center;min-height:72px}
+.drow{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:64px;width:100%;text-align:left;border-top:1px solid var(--line)}
+.drow:first-child{border-top:0}
+.drow .grow b{display:block;font-size:15px;font-weight:650;line-height:1.4}
+.drow .track{margin-top:8px}
+.drow .stat{font-size:13px;color:var(--text2);text-align:right;line-height:1.35;font-variant-numeric:tabular-nums;min-width:5.5em}
+.drow .stat b{display:block;font-size:16px;color:var(--text)}
+.group-h{padding:14px 16px 4px;font-size:12px;font-weight:700;color:var(--text3);letter-spacing:.06em}
+.note{display:flex;gap:10px;padding:14px 16px;border-radius:var(--r);background:var(--surface2);font-size:14px;line-height:1.65;color:var(--text2)}
+.note .ic{width:18px;height:18px;margin-top:3px;color:var(--text3)}
+.note.warn{background:var(--warn-soft);color:var(--text)}.note.warn .ic{color:var(--warn)}
+
+/* tabbar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding-bottom:var(--safe-b);background:var(--bg);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line)}
+.tabbar nav{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);height:var(--tab-h)}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--text3);min-height:44px}
+.tab[aria-current="page"]{color:var(--text)}
+.tab .ic{width:24px;height:24px}
+
+/* ---------- stage (quiz / cards / mock) ---------- */
+.stage{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;animation:stageIn .32s var(--ease)}
+@keyframes stageIn{from{opacity:0;transform:translateY(14px)}}
+.stage-in{width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;height:100%}
+.stage-top{padding:calc(var(--safe-t) + 6px) 12px 6px;display:flex;align-items:center;gap:8px}
+.progress{flex:1;height:6px;border-radius:3px;background:var(--surface3);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .5s var(--ease)}
+.counter{font-size:14px;font-weight:650;color:var(--text2);min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums}
+.timer{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:10px;background:var(--surface2)}
+.timer.low{background:var(--warn-soft);color:var(--warn)}
+.stage-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 20px 24px;display:flex;flex-direction:column}
+.stage-foot{padding:10px 16px calc(var(--safe-b) + 12px);border-top:1px solid var(--line);background:var(--bg)}
+.q-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tag{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 10px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700}
+.tag.plain{background:var(--surface2);color:var(--text2)}
+.q-text{font-size:19px;line-height:1.75;font-weight:600;letter-spacing:.005em}
+.choices{display:grid;gap:10px;margin-top:22px}
+.commute .choices{margin-top:auto;padding-top:22px}
+.choice{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:56px;padding:14px 14px;border-radius:16px;background:var(--surface);border:1.5px solid var(--line);text-align:left;font-size:16px;line-height:1.6;transition:border-color .2s,background .2s,transform .12s}
+.choice:active{transform:scale(.99)}
+.choice .key{flex:none;width:28px;height:28px;border-radius:9px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:750;color:var(--text2);margin-top:0}
+.choice .ctext{padding-top:1px}
+.choice.sel{border-color:var(--accent);background:var(--accent-soft)}
+.choice.sel .key{background:var(--accent);color:#fff}
+.choice.right{border-color:var(--ok);background:var(--ok-soft)}
+.choice.right .key{background:var(--ok);color:#fff}
+.choice.wrong{border-color:var(--ng);background:var(--ng-soft)}
+.choice.wrong .key{background:var(--ng);color:#fff}
+.choice.dim{opacity:.55}
+.choice[disabled]{cursor:default}
+.verdict{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-size:20px;font-weight:750}
+.verdict .vi{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.verdict.ok .vi{background:var(--ok)}.verdict.ng .vi{background:var(--ng)}
+.verdict .vi .ic{width:20px;height:20px;stroke-width:2.4}
+.exp{animation:fadeUp .35s var(--ease)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
+.exp-block{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);margin-top:10px}
+.exp-block h3{font-size:13px;font-weight:700;letter-spacing:.05em;color:var(--text3);margin-bottom:6px}
+.exp-block p{font-size:16px;line-height:1.8}
+.why{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.why li{font-size:15px;line-height:1.7;color:var(--text2);padding-left:14px;border-left:2px solid var(--line2)}
+.why li b{color:var(--text);font-weight:650}
+details.more summary{list-style:none;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--accent);font-weight:650;font-size:15px;cursor:pointer}
+details.more summary::-webkit-details-marker{display:none}
+details.more[open] summary .ic{transform:rotate(90deg)}
+details.more summary .ic{transition:transform .2s}
+
+/* flashcards */
+.fc-area{flex:1;display:flex;align-items:center;justify-content:center;perspective:1400px;padding:8px 0}
+.fc{position:relative;width:100%;min-height:340px;transform-style:preserve-3d;transition:transform .55s var(--ease);cursor:pointer}
+.fc.flipped{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:28px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);padding:26px 24px;display:flex;flex-direction:column;overflow:auto}
+.fc-back{transform:rotateY(180deg)}
+.fc-term{font-size:28px;line-height:1.4;font-weight:750;margin:auto 0;text-align:center}
+.fc-hint{text-align:center;font-size:13px;color:var(--text3)}
+.fc-back h3{font-size:20px;font-weight:750;margin-bottom:10px;line-height:1.4}
+.fc-back p{font-size:16px;line-height:1.8}
+.fc-point{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:15px;color:var(--text2);line-height:1.75}
+.fc-point b{color:var(--accent);font-size:12px;letter-spacing:.06em;display:block;margin-bottom:2px}
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grade button{min-height:60px;border-radius:16px;font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;background:var(--surface);border:1.5px solid var(--line)}
+.grade button small{font-size:11px;font-weight:600;color:var(--text3);margin-top:3px}
+.grade .g-ok{border-color:var(--ok);color:var(--ok)}
+.grade .g-mid{border-color:var(--warn);color:var(--warn)}
+.grade .g-ng{border-color:var(--ng);color:var(--ng)}
+
+/* mock navigator & results */
+.qgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.qgrid button{min-height:44px;border-radius:12px;background:var(--surface2);font-weight:650;font-size:14px;font-variant-numeric:tabular-nums}
+.qgrid button.done{background:var(--accent-soft);color:var(--accent)}
+.qgrid button.cur{outline:2px solid var(--accent);outline-offset:1px}
+.result-hero{text-align:center;padding:26px 20px}
+.result-hero .ring-wrap{margin:0 auto 14px;width:128px}
+.big{font-size:40px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.field-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 16px;border-top:1px solid var(--line);align-items:center}
+.field-row:first-child{border-top:0}
+.field-row .track{grid-column:1/-1;height:8px}
+.field-row .fill{position:relative}
+.track.mark30{position:relative;overflow:visible}
+.mark30::after{content:"";position:absolute;top:-3px;bottom:-3px;left:30%;width:2px;background:var(--text2);border-radius:1px}
+.flag{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700}
+.flag.ok{color:var(--ok)}.flag.ng{color:var(--ng)}.flag.warn{color:var(--warn)}
+
+/* badges */
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bdg{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:16px 8px 14px;min-height:150px}
+.medal{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);color:var(--text3);position:relative}
+.medal .ic{width:26px;height:26px}
+.bdg.got .medal{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.bdg b{font-size:13px;line-height:1.4;font-weight:700}
+.bdg span{font-size:11px;line-height:1.45;color:var(--text3)}
+.bdg:not(.got) b{color:var(--text2)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-tile{padding:16px}
+.stat-tile b{display:block;font-size:26px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat-tile span{font-size:13px;color:var(--text2)}
+.weeks{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-items:end;height:110px;margin-top:14px;position:relative}
+.wk{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.wk i{display:block;width:100%;max-width:24px;border-radius:4px 4px 2px 2px;background:var(--text3);opacity:.45;transform-origin:bottom;animation:grow .7s var(--ease) both}
+.wk i.met{background:var(--text);opacity:1}
+.wk small{font-size:11px;color:var(--text3);font-variant-numeric:tabular-nums}
+.goal-line{position:absolute;left:0;right:0;border-top:1.5px dashed var(--line2)}
+
+/* settings */
+.set-row{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:56px;border-top:1px solid var(--line)}
+.set-row:first-child{border-top:0}
+.set-row label,.set-row .grow{font-size:16px}
+.set-col{padding:14px 16px;border-top:1px solid var(--line)}
+.set-col:first-child{border-top:0}
+.set-col>b{display:block;font-size:15px;margin-bottom:8px}
+.stepper{display:flex;align-items:center;gap:4px}
+.stepper button{width:44px;height:44px;border-radius:12px;background:var(--surface2);font-size:20px;font-weight:600}
+.stepper output{min-width:3.2em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+input[type=date]{min-height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);padding:0 12px;font-size:16px}
+.switch{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:var(--surface3);position:relative;transition:background .2s;flex:none;cursor:pointer;margin:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s var(--ease)}
+.switch:checked{background:var(--ok)}.switch:checked::after{transform:translateX(20px)}
+.danger{color:var(--ng)}
+.legal{font-size:13px;line-height:1.75;color:var(--text3);margin-top:28px;padding:0 4px}
+
+/* sheet & toast */
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.32);animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:560px;margin:0 auto;background:var(--surface);border-radius:26px 26px 0 0;padding:10px 20px calc(var(--safe-b) + 20px);animation:sheetIn .3s var(--ease);max-height:86vh;overflow:auto}
+@keyframes sheetIn{from{transform:translateY(100%)}}
+.grabber{width:38px;height:5px;border-radius:3px;background:var(--surface3);margin:0 auto 14px}
+.sheet h3{font-size:19px;font-weight:750;margin-bottom:6px}
+.sheet .opts{display:grid;gap:8px;margin:16px 0}
+.opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-radius:16px;background:var(--surface2);font-weight:650;text-align:left;width:100%}
+.opt small{display:block;font-weight:500;color:var(--text2);font-size:13px}
+.opt[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--text)}
+.toast{position:fixed;left:50%;bottom:calc(var(--tab-h) + var(--safe-b) + 16px);z-index:80;transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--text);color:var(--bg);padding:12px 18px;border-radius:16px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.2);animation:toastIn .35s var(--ease)}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}}
+.award{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.28);animation:fade .25s}
+.award-card{background:var(--surface);border-radius:28px;padding:30px 26px 22px;text-align:center;max-width:320px;width:100%;animation:pop .5s var(--ease)}
+.award-card .medal{width:84px;height:84px;margin:0 auto 14px}
+.award-card .medal .ic{width:38px;height:38px}
+.award-card .medal::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px solid var(--accent);opacity:0;animation:halo 1.4s .2s var(--ease)}
+@keyframes pop{from{opacity:0;transform:scale(.92)}}
+@keyframes halo{0%{opacity:.7;transform:scale(.9)}100%{opacity:0;transform:scale(1.25)}}
+.award-card h3{font-size:20px;font-weight:750;margin:2px 0 6px}
+.award-card p{font-size:14px;color:var(--text2);margin-bottom:18px}
+.empty-state{text-align:center;padding:30px 20px;color:var(--text2);font-size:15px}
+
+.reduce *,.reduce *::before,.reduce *::after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}}
+@media (min-width:600px){.view{padding-top:28px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="tabbar" id="tabbar"></div>
+<div id="layer"></div>
+<script>
+/* =====================================================================
+   コンテンツデータ（すべて本アプリのためのオリジナル作成）
+   - 過去問・公式テキスト・公式例題・市販問題集・スキルチェックリスト項目文の転載や言い換え転載はしていません
+   - 追加するときは QUESTIONS / TERMS に同じ形式で1件ずつ足してください
+     問題: [id, 分類ID, 問題文, [正解, 誤答1, 誤答2, 誤答3], 正解の理由, [誤答1の理由, 誤答2の理由, 誤答3の理由], 小分類ID(任意)]
+     用語: [id, 分類ID, 用語, 意味, 要点]
+   - 選択肢は表示時にシャッフルされます（データ上は先頭が正解）
+   ===================================================================== */
+const EXAMS = {
+  g: {
+    id:'g', name:'G検定', full:'G検定（JDLA Deep Learning for GENERAL）', org:'日本ディープラーニング協会',
+    syllabus:'シラバス2024 第1.4版（2026年5月11日改訂）', syl:'G-2024-1.4',
+    format:'多肢選択式・約145問／オンライン100分・会場120分。合格ラインは非開示',
+    mock:{full:{n:30,min:21},mini:{n:15,min:11}}, judge:false,
+    domains:[
+      {id:'G-T1', name:'人工知能とは', short:'AIとは'},
+      {id:'G-T2', name:'人工知能をめぐる動向', short:'AIの動向'},
+      {id:'G-T3', name:'機械学習の概要', short:'機械学習'},
+      {id:'G-T4', name:'ディープラーニングの概要', short:'DLの概要'},
+      {id:'G-T5', name:'ディープラーニングの要素技術', short:'要素技術'},
+      {id:'G-T6', name:'ディープラーニングの応用例', short:'応用例'},
+      {id:'G-T7', name:'AIの社会実装に向けて', short:'社会実装'},
+      {id:'G-T8', name:'AIに必要な数理・統計知識', short:'数理・統計'},
+      {id:'G-L1', name:'AIに関する法律と契約', short:'法律・契約'},
+      {id:'G-L2', name:'AI倫理・AIガバナンス', short:'倫理・ガバナンス'}
+    ]
+  },
+  ip: {
+    id:'ip', name:'ITパスポート', full:'ITパスポート試験', org:'情報処理推進機構（IPA）',
+    syllabus:'シラバス Ver.6.5（2026年1月改訂）', syl:'IP-6.5',
+    format:'四肢択一・100問／120分。総合600点以上かつ3分野それぞれ300点以上（各1,000点満点、IRT方式）',
+    mock:{full:{n:30,min:36},mini:{n:15,min:18}}, judge:true,
+    domains:[
+      {id:'IP-S', name:'ストラテジ系', short:'ストラテジ', cats:{'IP-01':'企業と法務','IP-02':'経営戦略','IP-03':'システム戦略'}},
+      {id:'IP-M', name:'マネジメント系', short:'マネジメント', cats:{'IP-04':'開発技術','IP-05':'プロジェクトマネジメント','IP-06':'サービスマネジメント'}},
+      {id:'IP-T', name:'テクノロジ系', short:'テクノロジ', cats:{'IP-07':'基礎理論','IP-08':'コンピュータシステム','IP-09':'技術要素'}}
+    ]
+  },
+  ds: {
+    id:'ds', name:'DS検定', full:'データサイエンティスト検定 リテラシーレベル', org:'データサイエンティスト協会',
+    syllabus:'スキルチェックリスト ver.6 ★1相当＋数理・データサイエンス・AI（リテラシーレベル）モデルカリキュラム（2026年6月試験〜）', syl:'DS-SCL6',
+    format:'選択式・100問／100分。合格基準は非公開',
+    mock:{full:{n:30,min:30},mini:{n:15,min:15}}, judge:false,
+    domains:[
+      {id:'DS-B',  name:'基盤', short:'基盤'},
+      {id:'DS-DS', name:'データサイエンス', short:'データサイエンス'},
+      {id:'DS-DE', name:'データエンジニアリング', short:'データエンジニアリング'},
+      {id:'DS-VC', name:'価値創造', short:'価値創造'},
+      {id:'DS-MC', name:'モデルカリキュラム（リテラシーレベル）', short:'モデルカリキュラム'}
+    ]
+  }
+};
+
+const QUESTIONS = [
+/* ---------------- G検定 ---------------- */
+['g001','G-T1','人間の審査員が相手の姿を見ずに文字だけでやり取りし、相手が機械か人間かを見分けられなければ、その機械は知的であるとみなす――この考え方を何というか。',
+ ['チューリングテスト','中国語の部屋','フレーム問題','シンボルグラウンディング問題'],
+ 'アラン・チューリングが提案した、会話のふるまいで機械の知能を判定しようとする考え方です。内部の仕組みではなく、外から見た応答で評価する点が特徴です。',
+ ['中国語の部屋は、記号操作で正しく応答できても意味を理解しているとは言えない、という主張のための思考実験で、判定方法ではありません。','フレーム問題は、行動に関係する事柄だけを有限時間で選び出すことの難しさを指します。','シンボルグラウンディング問題は、記号と実世界の意味をどう結びつけるかという問題です。']],
+['g002','G-T1','ある技術が実用化されて仕組みが知られると、「それは単なる自動化で、知能ではない」と見なされるようになる現象を何というか。',
+ ['AI効果','シンギュラリティ','モラベックのパラドックス','次元の呪い'],
+ '仕組みが分かった途端に「知能」と呼ばれなくなる心理的な傾向をAI効果と呼びます。AIの定義が時代とともに動く理由の一つです。',
+ ['シンギュラリティは、AIが人間の知能を超え、社会が予測できない変化を起こすとされる時点を指す言葉です。','モラベックのパラドックスは、高度な推論より、知覚や運動のような人間には簡単な処理のほうが機械には難しいという指摘です。','次元の呪いは、特徴量の次元が増えるほど必要なデータ量が急増し学習が難しくなることです。']],
+['g003','G-T1','ロボットに作業を指示したとき、その行動に関係する事柄と関係しない事柄を、現実的な時間内に切り分けられないという課題を何というか。',
+ ['フレーム問題','シンボルグラウンディング問題','中国語の部屋','過学習'],
+ '世の中の事柄は無数にあるため、行動に関係するものだけを選んで考えるのが難しいという問題です。人間は自然に行っている切り分けが、機械には難しいことを示します。',
+ ['シンボルグラウンディング問題は、記号（言葉）を実世界の対象や感覚と結びつけられるかという問題です。','中国語の部屋は、理解とは何かを問う思考実験です。','過学習は、訓練データに合わせすぎて未知のデータで性能が落ちる機械学習の現象です。']],
+['g004','G-T2','1980年代を中心とする第2次AIブームで、主役となった技術はどれか。',
+ ['専門家の知識をルールとして蓄え、推論で答えを導くエキスパートシステム','大量のデータから特徴を自動で学ぶディープラーニング','迷路やパズルを探索で解く手法だけに注目が集まった研究','大規模言語モデルによる文章生成'],
+ '第2次ブームは「知識」の時代で、専門家の知識をif-then形式のルールに整理して推論するエキスパートシステムが盛んに作られました。',
+ ['ディープラーニングが主役になったのは2010年代の第3次ブームです。','探索・推論が中心だったのは1950〜60年代の第1次ブームです。','大規模言語モデルは第3次ブーム以降の生成AIの流れに属します。']],
+['g005','G-T2','探索木の探索で、出発点に近い節点から順に（同じ深さを横に）調べていく方法の特徴として適切なものはどれか。',
+ ['手数が最小の解を見つけられるが、途中で覚えておく節点が多くなりやすい','一つの枝を行けるところまで進み、行き詰まったら戻る','評価関数を使って有望な手だけを読むので、必ず最小の計算量で済む','必ず深さ優先探索よりメモリ使用量が少ない'],
+ 'これは幅優先探索です。浅い順に調べるので最も浅い位置にある解（最短手数の解）を見つけられますが、各深さの節点を保持するためメモリを多く使いがちです。',
+ ['行けるところまで進んで戻るのは深さ優先探索の説明です。','評価関数で有望な手を選ぶのは別の工夫であり、幅優先探索の性質ではありません。また「必ず最小の計算量」とは言えません。','メモリ使用量は一般に深さ優先探索のほうが少なく済みます。']],
+['g006','G-T2','エキスパートシステムの構築で問題になった、専門家の頭の中の知識を聞き出してルールに整理する作業に大きな手間がかかるという課題を何というか。',
+ ['知識獲得のボトルネック','勾配消失問題','AI効果','次元の呪い'],
+ '専門家自身も言葉にしにくい知識が多く、ルール化に膨大な時間がかかりました。これがエキスパートシステムの限界の一つとされます。',
+ ['勾配消失問題は、深いニューラルネットワークの学習で勾配が小さくなりすぎる問題です。','AI効果は、仕組みが分かると知能と見なされなくなる現象です。','次元の呪いは、高次元データで必要なデータ量が急増する問題です。']],
+['g007','G-T2','第3次AIブームを象徴する出来事として、2012年の画像認識コンテスト（ILSVRC）で従来手法を大きく上回る精度を示したのはどの手法か。',
+ ['畳み込みニューラルネットワークを用いたディープラーニング','ルールベースのエキスパートシステム','人手で設計した特徴量とk近傍法の組み合わせ','遺伝的アルゴリズム'],
+ '多層の畳み込みニューラルネットワーク（AlexNet）が誤り率を大きく下げ、ディープラーニングが注目されるきっかけになりました。',
+ ['エキスパートシステムは第2次ブームの技術で、画像認識コンテストの主役ではありません。','人手で設計した特徴量に頼る方法は、このとき上回られた側の従来手法の考え方です。','遺伝的アルゴリズムは生物の進化をまねた最適化手法で、この出来事とは関係しません。']],
+['g008','G-T3','正解ラベルを使わずに、データを似たもの同士のグループに分ける手法はどれか。',
+ ['k-means法','ロジスティック回帰','サポートベクターマシン','線形回帰'],
+ 'k-means法は、あらかじめ決めたk個のグループの中心を更新しながら、各データを近い中心に割り当てる教師なし学習（クラスタリング）の手法です。',
+ ['ロジスティック回帰は、正解ラベルを使って所属確率を予測する教師あり学習の分類手法です。','サポートベクターマシンは、マージン最大化で境界を引く教師あり学習の手法です。','線形回帰は、正解の数値を使って予測式を求める教師あり学習の回帰手法です。']],
+['g009','G-T3','エージェントが環境の中で行動し、その結果得られる報酬の合計が大きくなるような行動の選び方（方策）を学ぶ枠組みはどれか。',
+ ['強化学習','教師あり学習','教師なし学習','転移学習'],
+ '強化学習では正解の行動は直接与えられず、試行錯誤と報酬を手がかりに、長期的に得をする行動を学びます。',
+ ['教師あり学習は、入力と正解の組を使って学習します。','教師なし学習は、正解なしでデータの構造（グループや次元）を見つけます。','転移学習は、別のタスクで学んだモデルを再利用する方法で、報酬を使う枠組みではありません。']],
+['g010','G-T3','分類モデルの評価で、「陽性と予測したもののうち、実際に陽性だった割合」を表す指標はどれか。',
+ ['適合率（Precision）','再現率（Recall）','正解率（Accuracy）','特異度'],
+ '適合率は、陽性という予測がどれだけ当たっているかを示します。誤って陽性と判定（偽陽性）すると下がります。',
+ ['再現率は「実際に陽性のもののうち、陽性と予測できた割合」で、見逃し（偽陰性）で下がります。','正解率は、全データのうち予測が当たった割合です。','特異度は「実際に陰性のもののうち、陰性と予測できた割合」です。']],
+['g011','G-T3','訓練データに対する誤差は小さいのに、検証データに対する誤差が大きい。この状態の名称と対策の組み合わせとして適切なものはどれか。',
+ ['過学習 ― 正則化を加える','過学習 ― モデルをさらに複雑にする','未学習 ― 正則化を強める','未学習 ― 訓練データを減らす'],
+ '訓練データに合わせすぎて汎化できていない状態が過学習です。正則化、データを増やす、モデルを簡素にする、早期終了などが対策になります。',
+ ['モデルを複雑にすると、訓練データへの当てはまりがさらに強まり、過学習は悪化しやすくなります。','未学習は訓練データでも誤差が大きい状態なので、この状況には当てはまりません。','この状況は未学習ではなく、訓練データを減らすと汎化はさらに難しくなります。']],
+['g012','G-T3','データをk個に分け、そのうち1つを検証用、残りを学習用にする組み合わせをk通り繰り返し、評価結果を平均する方法はどれか。',
+ ['k分割交差検証','ホールドアウト法','グリッドサーチ','アンサンブル学習'],
+ 'すべてのデータが一度ずつ検証に使われるため、データの分け方の偶然に左右されにくい評価ができます。',
+ ['ホールドアウト法は、学習用と検証用に一度だけ分けて評価する方法です。','グリッドサーチは、ハイパーパラメータの候補を総当たりで試す探索方法です。','アンサンブル学習は、複数のモデルを組み合わせて予測する方法で、評価方法ではありません。']],
+['g013','G-T3','データや特徴量をランダムに選んで多数の決定木を学習させ、それらの多数決や平均で予測する手法はどれか。',
+ ['ランダムフォレスト','ブースティング','k近傍法','主成分分析'],
+ 'ランダムフォレストはバギングの一種で、ばらつきの異なる多数の決定木を組み合わせることで、単独の決定木より過学習しにくくなります。',
+ ['ブースティングは、前のモデルの誤りを補うようにモデルを順番に学習していく方法です。','k近傍法は、近くにあるk個のデータの多数決で分類する方法で、決定木は使いません。','主成分分析は、データの情報をなるべく保ったまま次元を減らす教師なしの手法です。']],
+['g014','G-T4','入力が0以下なら0を、正ならその値をそのまま出力する活性化関数はどれか。',
+ ['ReLU','シグモイド関数','ソフトマックス関数','tanh（双曲線正接関数）'],
+ 'ReLUは正の領域で勾配が1になるため勾配消失が起きにくく、隠れ層で広く使われています。',
+ ['シグモイド関数は出力を0〜1に収め、微分の最大値が0.25と小さいため、深い層では勾配消失を招きやすい関数です。','ソフトマックス関数は、出力層で複数クラスの確率（合計1）を出すために使います。','tanhは出力が−1〜1の範囲になる関数です。']],
+['g015','G-T4','多クラス分類を行うニューラルネットワークで、出力層の活性化関数と誤差関数の組み合わせとして一般的なものはどれか。',
+ ['ソフトマックス関数と交差エントロピー誤差','ReLUと平均二乗誤差','恒等関数と交差エントロピー誤差','ステップ関数と平均絶対誤差'],
+ 'ソフトマックス関数で各クラスの確率を出し、正解クラスの確率が高くなるよう交差エントロピー誤差を小さくする組み合わせが標準的です。',
+ ['ReLUは出力が確率にならず、平均二乗誤差は主に回帰で使います。','恒等関数の出力は確率の形にならないため、交差エントロピー誤差とは組み合わせません。回帰では恒等関数と平均二乗誤差がよく使われます。','ステップ関数は微分がほぼ0で勾配による学習に向かず、出力層には使いません。']],
+['g016','G-T4','層を深くしたニューラルネットワークで、誤差逆伝播のときに入力層に近い層ほど勾配が小さくなり、学習が進まなくなる問題を何というか。',
+ ['勾配消失問題','過学習','次元の呪い','フレーム問題'],
+ '微分値が小さい活性化関数を何層も通すと、勾配が掛け算で小さくなります。ReLUの利用、適切な初期値、正規化層、スキップ結合などが対策です。',
+ ['過学習は、訓練データに合わせすぎて未知データで性能が落ちることです。','次元の呪いは、特徴量の次元が増えると必要なデータ量が急増する問題です。','フレーム問題は、関係する事柄だけを選び出す難しさを指すAIの哲学的な課題です。']],
+['g017','G-T4','学習のたびに一部のニューロンをランダムに無効にして、過学習を抑える手法はどれか。',
+ ['ドロップアウト','早期終了','バッチ正規化','データ拡張'],
+ '毎回異なる一部のネットワークで学習することになり、特定のニューロンへの依存が減ります。推論時はすべてのニューロンを使います。',
+ ['早期終了は、検証データの誤差が悪化し始めた時点で学習を止める方法です。','バッチ正規化は、層への入力をミニバッチ単位で正規化して学習を安定させる方法です。','データ拡張は、既存のデータを変形して学習データを増やす方法です。']],
+['g018','G-T4','勾配の移動平均を使うモーメンタムの考え方と、パラメータごとに学習率を調整するRMSpropの考え方を組み合わせた最適化手法はどれか。',
+ ['Adam','確率的勾配降下法（SGD）','AdaGrad','誤差逆伝播法'],
+ 'Adamは両方の長所を取り入れ、多くの問題で調整が少なくても安定して学習しやすいため広く使われています。',
+ ['SGDは、ミニバッチごとの勾配で単純にパラメータを更新する基本的な方法です。','AdaGradは過去の勾配の二乗を累積して学習率を調整しますが、モーメンタムは組み合わせていません。','誤差逆伝播法は勾配を効率よく計算する方法で、パラメータの更新規則（最適化手法）そのものではありません。']],
+['g019','G-T4','勾配降下法で、学習率を大きくしすぎた場合に起こりやすいことはどれか。',
+ ['誤差が下がらずに振動したり、発散したりする','局所最適解に絶対に陥らなくなる','学習に時間はかかるが、確実に安定して収束する','過学習を完全に防げる'],
+ '1回の更新幅が大きすぎると、誤差が最小になる点を飛び越えてしまい、収束しにくくなります。',
+ ['学習率を大きくすると局所解を抜け出しやすくなる場合はありますが、「絶対に陥らない」とは言えません。','時間がかかるが安定しやすいのは、学習率が小さすぎる場合の傾向です。','学習率は過学習を防ぐための仕組みではありません。']],
+['g020','G-T5','フィルタ（カーネル）を画像上でずらしながら積和演算を行い、エッジなど局所的な特徴を取り出す層はどれか。',
+ ['畳み込み層','プーリング層','全結合層','正規化層'],
+ '畳み込み層は同じフィルタを画像全体で使い回すため、全結合層よりパラメータが少なく、位置が変わっても同じ特徴を検出できます。',
+ ['プーリング層は、領域ごとに最大値や平均値をとって特徴マップを縮小する層です。','全結合層は、前の層のすべての出力を次の層のすべてのユニットにつなぐ層です。','正規化層は、データの分布をそろえて学習を安定させる層です。']],
+['g021','G-T5','CNNで使われる最大値プーリング（Max Pooling）の説明として適切なものはどれか。',
+ ['小さな領域ごとに最大値を代表値として出力し、特徴マップを縮小する。学習するパラメータは持たない','学習可能なフィルタで積和演算を行い、特徴を抽出する','各チャネルの値を平均0・分散1にそろえる','前の層の入力を、数層先の出力に足し合わせる'],
+ '最大値プーリングは計算量を減らし、位置の小さなずれに強くする役割を持ちます。決まった計算をするだけで、重みは学習しません。',
+ ['学習可能なフィルタで特徴を抽出するのは畳み込み層です。','値の分布をそろえるのは正規化層の役割です。','入力を先の層に足し合わせるのはスキップ結合です。']],
+['g022','G-T5','層への入力を数層先の出力に足し合わせる経路を設け、非常に深いネットワークでも学習しやすくした構造はどれか。',
+ ['スキップ結合（ResNetで用いられた構造）','Attention機構','LSTMのゲート','ドロップアウト'],
+ '入力をそのまま先へ流す近道があるため、勾配が伝わりやすくなり、100層を超えるような深いモデルも学習できるようになりました。',
+ ['Attentionは、入力のどこに注目するかを重みで表す仕組みです。','LSTMのゲートは、RNNで情報を残すか捨てるかを制御する仕組みです。','ドロップアウトは、ニューロンをランダムに無効化する正則化手法です。']],
+['g023','G-T5','RNNが苦手とする長い系列の依存関係の学習を、入力・忘却・出力のゲートと記憶セルで改善したモデルはどれか。',
+ ['LSTM','CNN','オートエンコーダ','GAN'],
+ 'LSTMはゲートで「何を覚え、何を忘れ、何を出力するか」を制御し、離れた時点の情報を保ちやすくしています。',
+ ['CNNは畳み込みで局所的な特徴を捉えるモデルで、主に画像に使われます。','オートエンコーダは、入力を圧縮して復元するモデルです。','GANは、生成器と識別器を競わせて学習する生成モデルです。']],
+['g024','G-T5','Transformerの説明として最も適切なものはどれか。',
+ ['再帰構造を使わず、Attention機構を中心に系列全体の関係を捉えるため、並列計算しやすい','畳み込み層だけで構成された、画像専用のモデルである','系列を1要素ずつ順番に処理する必要があるため、並列化しにくい','生成器と識別器を敵対的に学習させるモデルである'],
+ 'TransformerはSelf-Attentionで系列内のすべての要素同士の関係を一度に計算します。大規模言語モデルの土台になっています。',
+ ['Transformerは畳み込みを中心にしておらず、自然言語だけでなく画像などにも応用されています。','順番に処理する必要があり並列化しにくいのは、RNNの特徴です。','敵対的に学習するのはGANです。']],
+['g025','G-T5','入力を低次元の表現に圧縮するエンコーダと、そこから元の入力を復元するデコーダからなり、入力そのものを再現するように学習するモデルはどれか。',
+ ['オートエンコーダ','GAN','ResNet','決定木'],
+ '正解ラベルなしで、入力を再現できる要点だけを中間の表現に詰め込むよう学習します。次元削減や異常検知に使われます。',
+ ['GANは、生成器と識別器を競わせて新しいデータを生成するモデルです。','ResNetは、スキップ結合で深い層を可能にした画像認識モデルです。','決定木は、条件分岐の組み合わせで分類・回帰を行う手法です。']],
+['g026','G-T6','画像の各画素がどのクラス（道路、人、車など）に属するかを分類するタスクはどれか。',
+ ['セマンティックセグメンテーション','物体検出','画像分類','姿勢推定'],
+ 'セマンティックセグメンテーションは画素単位でラベルを付けるため、物体の形まで細かく捉えられます。',
+ ['物体検出は、物体の位置を矩形（バウンディングボックス）で示し、そのクラスを当てるタスクです。','画像分類は、画像全体に1つのラベルを付けるタスクです。','姿勢推定は、人の関節などの位置を推定するタスクです。']],
+['g027','G-T6','大量のデータで学習済みのモデルを別のタスクに流用し、少ないデータでも高い性能を目指す方法はどれか。',
+ ['転移学習・ファインチューニング','知識蒸留','強化学習','データ拡張'],
+ '学習済みモデルが持つ汎用的な特徴を活かし、新しいタスクのデータで出力層や一部の層を再学習します。',
+ ['知識蒸留は、大きなモデルの出力を手本に小さなモデルを学習させる軽量化の方法です。','強化学習は、報酬をもとに行動を学ぶ枠組みです。','データ拡張は、既存データを変形して学習データを増やす方法で、学習済みモデルの流用ではありません。']],
+['g028','G-T6','大きく高性能なモデル（教師）の出力を手本として、小さなモデル（生徒）を学習させ、性能をなるべく保ちながら軽量化する方法はどれか。',
+ ['知識蒸留','量子化','プルーニング（枝刈り）','ファインチューニング'],
+ '生徒モデルは正解ラベルだけでなく、教師モデルの出力の確率分布からも学ぶことで、小さくても性能を保ちやすくなります。',
+ ['量子化は、重みなどを表すビット数を減らして軽量化する方法です。','プルーニングは、重要度の低い重みや結合を取り除く方法です。','ファインチューニングは、学習済みモデルを別タスク向けに追加学習する方法です。']],
+['g029','G-T6','本物らしいデータを作る生成器と、本物か生成物かを見分ける識別器を競わせるように学習する生成モデルはどれか。',
+ ['GAN（敵対的生成ネットワーク）','VAE（変分オートエンコーダ）','拡散モデル','Transformer'],
+ '識別器をだませるように生成器が上達し、識別器も見分ける力を高めることで、本物に近いデータを生成できるようになります。',
+ ['VAEは、潜在変数の確率分布を学習して生成するモデルで、識別器とは競わせません。','拡散モデルは、データにノイズを加える過程を逆にたどり、ノイズを少しずつ除去して生成します。','Transformerは、Attentionを中心とした系列処理のモデルです。']],
+['g030','G-T6','大規模言語モデルの出力を人間の好みに沿うよう調整するため、人間による出力の評価から報酬モデルを作り、強化学習で微調整する手法はどれか。',
+ ['RLHF','教師強制','ドロップアウト','自己教師あり学習'],
+ 'RLHF（人間のフィードバックによる強化学習）は、有用で安全な応答を出しやすくするための調整に使われてきました。',
+ ['教師強制は、系列モデルの学習時に、前の時刻の正解を次の入力として与える方法です。','ドロップアウトは過学習を抑える正則化手法です。','自己教師あり学習は、データ自身から作った課題（例：隠した単語の予測）で事前学習する方法です。']],
+['g031','G-T6','個々の予測について、各特徴量がその予測にどれだけ寄与したかを、協力ゲーム理論の考え方を使って算出する手法はどれか。',
+ ['SHAP','Grad-CAM','主成分分析','混同行列'],
+ 'SHAPはシャープレイ値の考え方で、予測値を各特徴量の寄与に分けて説明します。モデルの解釈性を高める手法の一つです。',
+ ['Grad-CAMは、CNNが画像のどこに注目したかを勾配を使ってヒートマップで示す手法です。','主成分分析は次元削減の手法で、予測の根拠を説明するものではありません。','混同行列は、分類結果を正解と予測の組み合わせで集計した表です。']],
+['g032','G-T7','データ分析プロジェクトの進め方を、ビジネス理解→データ理解→データ準備→モデリング→評価→展開の段階で表したプロセスモデルはどれか。',
+ ['CRISP-DM','MLOps','ウォーターフォール型開発','PDCAサイクル'],
+ 'CRISP-DMは業種を問わず使える分析プロセスの標準モデルで、各段階を行き来しながら進めることを前提にしています。',
+ ['MLOpsは、モデルの開発から運用・監視・再学習までを継続的に回す仕組みや文化を指します。','ウォーターフォール型開発は、工程を順に進めるソフトウェア開発のモデルで、データ分析固有の段階ではありません。','PDCAは計画・実行・評価・改善の一般的な管理サイクルです。']],
+['g033','G-T7','運用中のAIモデルで、入力データの傾向が学習時から変わり、精度が少しずつ低下していくことへの備えとして適切なものはどれか。',
+ ['運用中も精度や入力データの分布を監視し、必要に応じて再学習する','一度高い精度が出たモデルは、変更せずに使い続ける','検証データを訓練データに混ぜて、評価値を高く保つ','精度が落ちたら判定のしきい値だけを調整し続ける'],
+ 'データの傾向が変わる現象（データドリフトなど）は避けられないため、監視と再学習の仕組みを運用に組み込むことが大切です。',
+ ['環境が変われば精度は落ちうるため、放置するのは危険です。','検証データを学習に混ぜると、評価が実力以上に良く見えるだけで問題は解決しません。','しきい値調整だけでは、データの変化そのものには対応できません。']],
+['g034','G-T7','モデルの学習時に、本来は予測する時点では手に入らない情報が特徴量に混ざり、評価結果が実力以上に良く見えてしまう問題を何というか。',
+ ['リーケージ（データ漏洩）','クラス不均衡','アノテーション','次元削減'],
+ '例えば「解約したか」を予測するのに、解約手続き後にしか記録されない項目を使ってしまう場合です。本番では使えないため、運用で精度が大きく落ちます。',
+ ['クラス不均衡は、クラスごとのデータ数に大きな偏りがある状態です。','アノテーションは、データに正解ラベルなどの情報を付ける作業です。','次元削減は、特徴量の数を減らす処理です。']],
+['g035','G-T8','データ 2, 4, 6, 8 の分散（偏差の二乗の平均）はいくつか。',
+ ['5','20','約6.67','√5（約2.24）'],
+ '平均は5、偏差は−3, −1, 1, 3、その二乗は9, 1, 1, 9で合計20。これをデータ数4で割って分散は5です。',
+ ['20は偏差の二乗の合計で、データ数で割る前の値です。','約6.67は20を（n−1）=3で割った不偏分散です。この問題は「偏差の二乗の平均」を求めています。','√5は分散の正の平方根で、標準偏差です。']],
+['g036','G-T8','2つの変数の相関係数が −0.9 だった。説明として適切なものはどれか。',
+ ['強い負の相関があるが、一方が他方の原因であるとは限らない','2つの変数にはほとんど関係がない','一方が他方の原因であることが証明された','相関係数は−1に近いほど関係が弱いことを表す'],
+ '相関係数は−1〜1をとり、絶対値が1に近いほど直線的な関係が強いことを表します。負の値は「一方が増えると他方が減る」傾向です。相関は因果を意味しません。',
+ ['−0.9は絶対値が大きく、関係は強いと言えます。','相関があっても、偶然や第三の要因（交絡）による場合があり、因果は示されません。','−1に近いほど負の関係が強いことを表します。']],
+['g037','G-T8','2つの確率分布の違いの大きさを測る指標で、常に0以上となり、2つの分布を入れ替えると値が変わりうる（非対称な）ものはどれか。',
+ ['KL情報量（カルバック・ライブラー情報量）','決定係数','相関係数','標準偏差'],
+ 'KL情報量は分布が一致するとき0になり、違いが大きいほど大きくなります。距離のように見えますが、非対称なので厳密な距離ではありません。',
+ ['決定係数は、回帰モデルが目的変数のばらつきをどれだけ説明できるかを表す指標です。','相関係数は、2変数の直線的な関係の強さを表す指標です。','標準偏差は、1つのデータのばらつきの大きさを表す指標です。']],
+['g038','G-L1','日本の著作権法第30条の4の説明として最も適切なものはどれか。',
+ ['情報解析のように、著作物に表現された思想や感情の享受を目的としない利用は、原則として許諾なく行える。ただし著作権者の利益を不当に害する場合は除かれる','AIで生成した画像は、すべて著作物として保護される','AIの学習目的であれば、どのような場合でも無条件に利用できる','30条の4は、発明の特許出願の手続を定めた規定である'],
+ 'AI開発のための学習データとしての利用は、この規定で原則として許諾不要とされています。一方、ただし書きにより、著作権者の利益を不当に害する場合は対象外です。',
+ ['AI生成物が著作物になるかは、人の創作的な関与があるかなどで個別に判断され、「すべて保護される」わけではありません。','ただし書きがあるため「無条件」ではありません。','特許出願の手続は特許法の領域で、30条の4は著作権法の規定です。']],
+['g039','G-L1','個人情報保護法で、他の情報と照らし合わせない限り特定の個人を識別できないように加工した情報で、主に事業者内部での分析に使うことが想定されているものはどれか。',
+ ['仮名加工情報','匿名加工情報','要配慮個人情報','個人関連情報'],
+ '仮名加工情報は、氏名を削除するなどして単体では個人が分からないよう加工した情報です。原則として第三者提供はできず、社内での分析活用を想定しています。',
+ ['匿名加工情報は、特定の個人を識別できず元に戻せないよう加工した情報で、所定のルールのもと第三者提供が想定されています。','要配慮個人情報は、人種・信条・病歴など、不当な差別につながりうるため特に配慮が必要な個人情報です。','個人関連情報は、生存する個人に関する情報のうち、個人情報などに当たらないもの（例：Cookieに結びついた閲覧履歴）です。']],
+['g040','G-L1','不正競争防止法で「営業秘密」として保護されるための要件の組み合わせはどれか。',
+ ['秘密管理性・有用性・非公知性','新規性・進歩性・産業上の利用可能性','創作性・表現性・思想または感情','限定提供性・相当蓄積性・電磁的管理性'],
+ '秘密として管理され、事業に役立つ情報で、公然と知られていないことの3つを満たす必要があります。社内でアクセス制限をかけるなどの管理が重要です。',
+ ['新規性・進歩性・産業上の利用可能性は、特許の主な要件です。','思想または感情を創作的に表現したものは、著作物の考え方です。','限定提供性・相当蓄積性・電磁的管理性は、同じ法律の「限定提供データ」の要件です。']],
+['g041','G-L1','経済産業省の契約ガイドラインが示す、AI開発を外部に委託する際の進め方の考え方として適切なものはどれか。',
+ ['アセスメント、PoC、開発、追加学習のように段階を分け、各段階で契約内容と次に進むかを判断する','最初の契約で完成時の精度を保証させ、一括で発注する','学習用データの準備は、すべて委託先の責任とする','PoCで期待した精度が出なくても、契約上は必ず開発段階へ進む'],
+ 'AIは学習してみないと性能が分からない性質があるため、探索的に段階を区切り、その都度判断する「探索的段階型」の進め方が勧められています。',
+ ['事前に性能を確約しにくいため、完成精度の保証を前提にした一括発注はトラブルのもとになります。','データの準備や品質には発注者側の関与が不可欠で、役割分担を契約で決めておく必要があります。','段階ごとに進むかどうかを判断することが、この進め方の要点です。']],
+['g042','G-L2','利用者の好みや行動履歴に合わせて表示される情報が選別され、自分の見たい情報ばかりに囲まれて異なる意見に触れにくくなる状態を何というか。',
+ ['フィルターバブル','ディープフェイク','データポイズニング','オプトアウト'],
+ '推薦アルゴリズムなどが原因で、情報の偏りに本人が気づきにくくなる点が問題とされます。',
+ ['ディープフェイクは、ディープラーニングで作られた本物そっくりの偽の映像や音声です。','データポイズニングは、学習データに不正なデータを混ぜてモデルを誤らせる攻撃です。','オプトアウトは、本人が求めたときにデータの利用や提供を停止する方式です。']],
+['g043','G-L2','過去の採用データで学習した選考支援AIが、特定の属性の応募者を不利に評価していることが分かった。考え方として最も適切なものはどれか。',
+ ['過去の判断に含まれていた偏りを学習した可能性がある。属性ごとの結果を検証し、データや評価方法を見直す','AIは数値で判断するため、偏りは生じない','性別の列を削除すれば、偏りは必ずなくなる','全体の精度が高ければ、公平性も保たれている'],
+ 'AIは学習データの傾向をそのまま再現するため、過去の偏りも引き継ぎます。属性別に結果を確かめ、原因に応じて対策することが必要です。',
+ ['学習データに偏りがあれば、数値で判断していても偏りは生じます。','住所や経歴など、他の項目が属性の代わり（代理変数）になって偏りが残ることがあります。','全体の精度が高くても、特定の集団で誤りが多いことがあります。']],
+['g044','G-L2','画像に人間にはほとんど分からない小さなノイズを加え、AIの判断を誤らせる攻撃はどれか。',
+ ['敵対的サンプル（Adversarial Examples）','データポイズニング','モデル抽出攻撃','ディープフェイク'],
+ '推論時の入力をわずかに変えるだけで、例えば標識を別の標識と誤認させるといったことが起こりえます。安全性の観点から重要な論点です。',
+ ['データポイズニングは、推論時ではなく学習データに細工をする攻撃です。','モデル抽出攻撃は、多数の問い合わせ結果からモデルの機能を盗み取ろうとする攻撃です。','ディープフェイクは偽の画像・映像を作ることで、AIの判断を誤らせる入力の細工とは異なります。']],
+['g045','G-L2','企業がAIを開発・利用する際のAIガバナンスの考え方として適切なものはどれか。',
+ ['リスクの大きさに応じて管理の強さを変え、技術や社会の変化に合わせて運用しながら見直す','一度決めたルールは、技術が変わっても変更しない','リスクの有無にかかわらず、すべてのAI利用を一律に禁止する','開発者だけが責任を持ち、利用部門や経営層は関与しない'],
+ 'リスクベースで対応の強さを決め、継続的に改善する（アジャイルな）ガバナンスが、国内外のガイドラインでも重視されています。',
+ ['AIの技術や使われ方は速く変わるため、固定したルールのままでは対応できません。','一律禁止では、AIの便益を得られず、利用が見えないところで進む危険もあります。','ガバナンスには経営層の関与と、開発・提供・利用の各主体の役割分担が欠かせません。']],
+/* ---------------- ITパスポート ---------------- */
+['i001','IP-S','売上高1,000万円、固定費300万円、変動費600万円の企業の損益分岐点売上高はいくらか。',
+ ['750万円','500万円','900万円','600万円'],
+ '変動費率は600÷1,000＝0.6。損益分岐点売上高＝固定費÷（1−変動費率）＝300÷0.4＝750万円です。',
+ ['500万円は、固定費を変動費率0.6で割ってしまった誤りです。','900万円は固定費と変動費の合計（総費用）です。','600万円は変動費そのものです。'],'IP-01'],
+['i002','IP-S','日本の著作権についての説明として適切なものはどれか。',
+ ['著作物を創作した時点で自動的に発生し、登録などの手続は必要ない','特許庁に出願し、登録されることで発生する','アイデアそのものも、表現されていなくても保護される','保護期間は、登録の日から20年間である'],
+ '日本では著作権は創作と同時に発生します（無方式主義）。表現されたものが保護の対象です。',
+ ['出願・登録で権利が発生するのは、特許権や商標権などの産業財産権です。','著作権が保護するのは具体的な表現で、アイデアそのものは保護されません。','「出願から20年」は特許権の原則的な存続期間の考え方で、著作権は原則として著作者の死後70年です。'],'IP-01'],
+['i003','IP-S','不正アクセス禁止法で禁止されている行為に該当するものはどれか。',
+ ['他人のIDとパスワードを無断で入力し、アクセス制限のあるサーバにログインする','自分のPCにウイルス対策ソフトを導入する','誰でも閲覧できる公開Webページを閲覧する','自社のシステムに、許可された管理者権限の範囲内でアクセスする'],
+ '他人の識別符号を無断で使ってアクセス制御を突破することは、不正アクセス行為として禁止されています。',
+ ['自分の機器を守る対策は、法律で禁止される行為ではありません。','アクセス制限のない公開ページの閲覧は、不正アクセスに当たりません。','許可された範囲内の正当なアクセスは問題ありません。'],'IP-01'],
+['i004','IP-S','労働者派遣について適切な説明はどれか。',
+ ['派遣労働者に対する業務上の指揮命令は、派遣先が行う','派遣労働者に対する業務上の指揮命令は、派遣元だけが行える','請負契約では、発注者が請負業者の労働者に直接指揮命令できる','派遣労働者は、派遣先と雇用契約を結んでいる'],
+ '派遣では、雇用契約は派遣元と結び、仕事の指示（指揮命令）は派遣先から受けます。',
+ ['日々の業務の指揮命令は派遣先が行います。','請負では発注者に指揮命令権はなく、直接指示すると偽装請負とみなされるおそれがあります。','雇用契約の相手は派遣元です。'],'IP-01'],
+['i005','IP-S','シラバスVer.6.5で用語例として追加された、発注する事業者が受託する中小事業者に対して、代金の支払遅延や不当な減額などをすることを規制する法律はどれか。',
+ ['中小受託取引適正化法','不正競争防止法','個人情報保護法','製造物責任法（PL法）'],
+ '従来の下請法が改正され、この名称に変わりました。Ver.6.5では用語例が「下請法」から置き換えられています。',
+ ['不正競争防止法は、営業秘密の侵害や商品の模倣などの不正な競争を規制する法律です。','個人情報保護法は、個人情報の適正な取扱いを定める法律です。','PL法は、製品の欠陥による被害について製造業者などの賠償責任を定める法律です。'],'IP-01'],
+['i006','IP-S','売上高の大きい順に商品を並べて累積構成比を求め、上位から重点的に管理するグループを決める分析手法はどれか。',
+ ['ABC分析','SWOT分析','PPM','特性要因図'],
+ 'パレート図を使い、売上の大部分を占める少数の商品（Aグループ）を重点管理するための手法です。',
+ ['SWOT分析は、強み・弱み・機会・脅威を整理する経営戦略の手法です。','PPMは、市場成長率と市場シェアで事業を4つに分類する手法です。','特性要因図は、結果（特性）とその原因の関係を魚の骨のような形で整理する図です。'],'IP-01'],
+['i007','IP-S','ある時点における企業の資産・負債・純資産の状態を表す財務諸表はどれか。',
+ ['貸借対照表','損益計算書','キャッシュフロー計算書','株主資本等変動計算書'],
+ '貸借対照表は「決算日時点の財政状態」を表し、資産＝負債＋純資産の関係が成り立ちます。',
+ ['損益計算書は、一定期間の収益・費用・利益を表します。','キャッシュフロー計算書は、一定期間の現金の出入りを表します。','株主資本等変動計算書は、純資産の各項目が期間中にどう変動したかを表します。'],'IP-01'],
+['i008','IP-S','自社の強み・弱み（内部環境）と、機会・脅威（外部環境）を整理して戦略を考える手法はどれか。',
+ ['SWOT分析','PPM','3C分析','バリューチェーン分析'],
+ 'Strengths・Weaknesses・Opportunities・Threatsの頭文字です。内部と外部、プラスとマイナスの2軸で整理します。',
+ ['PPMは、事業を市場成長率と相対的市場シェアで分類する手法です。','3C分析は、顧客（市場）・競合・自社の3つの視点で分析する手法です。','バリューチェーン分析は、事業活動を機能ごとに分けて、どこで価値が生まれているかを分析する手法です。'],'IP-02'],
+['i009','IP-S','PPM（プロダクトポートフォリオマネジメント）で、市場成長率が低く、相対的市場シェアが高い事業はどれに分類されるか。',
+ ['金のなる木','花形','問題児','負け犬'],
+ 'シェアが高いため収益性が高く、成長率が低いため大きな投資を必要としないので、資金を生み出す源になります。',
+ ['花形は、市場成長率もシェアも高い事業です。','問題児は、市場成長率は高いがシェアが低い事業です。','負け犬は、市場成長率もシェアも低い事業です。'],'IP-02'],
+['i010','IP-S','マーケティングミックスの「4P」の組み合わせとして正しいものはどれか。',
+ ['Product・Price・Place・Promotion','Customer・Competitor・Company・Channel','Plan・Do・Check・Act','Strength・Weakness・Opportunity・Threat'],
+ '製品・価格・流通・販売促進の4つの要素を組み合わせて、売り手側からマーケティング施策を考えます。',
+ ['Customer・Competitor・Companyは3C分析の要素で、Channelを加えても4Pではありません。','Plan・Do・Check・ActはPDCAサイクルです。','強み・弱み・機会・脅威はSWOT分析の要素です。'],'IP-02'],
+['i011','IP-S','バランススコアカードで、企業の業績を評価する4つの視点の組み合わせはどれか。',
+ ['財務・顧客・業務プロセス・学習と成長','強み・弱み・機会・脅威','製品・価格・流通・販売促進','計画・実行・評価・改善'],
+ '財務の数字だけでなく、顧客や業務、人材や組織の成長といった視点も含めて、戦略をバランスよく評価します。',
+ ['強み・弱み・機会・脅威はSWOT分析です。','製品・価格・流通・販売促進はマーケティングの4Pです。','計画・実行・評価・改善はPDCAサイクルです。'],'IP-02'],
+['i012','IP-S','生成AIを業務で利用する際の留意点として適切なものはどれか。',
+ ['出力に誤った情報や偏った情報、古い情報が含まれる可能性があるため、人が内容を確認してから使う','生成AIの出力は常に最新で正確なので、確認は必要ない','社外秘の情報も、自由に入力してよい','出力をそのまま使えば、著作権上の問題は一切生じない'],
+ '生成AIは、もっともらしい誤りや偏りを含むことがあります。出典や事実を確認し、最終判断は人が行うことが重要です。',
+ ['学習時点より新しい情報を反映していないことや、事実と異なる内容を出すことがあります。','入力した情報がサービス側で扱われる場合があるため、社内ルールに従い機密情報の入力は慎重にする必要があります。','生成物が既存の著作物に似ている場合などは、著作権侵害になるおそれがあります。'],'IP-02'],
+['i013','IP-S','既存の業務の進め方を根本から見直し、業務プロセス全体を抜本的に再設計する考え方はどれか。',
+ ['BPR（ビジネスプロセスリエンジニアリング）','BPM（ビジネスプロセスマネジメント）','SFA（営業支援システム）','アウトソーシング'],
+ 'BPRは部分的な改善ではなく、目的から考え直して業務プロセスを作り変えることを指します。',
+ ['BPMは、業務プロセスを継続的に分析・改善していく管理手法で、「抜本的な再設計」を一度に行うBPRとは重点が異なります。','SFAは、営業活動の情報を共有・管理して効率化するシステムです。','アウトソーシングは、業務の一部を外部に委託することです。'],'IP-03'],
+['i014','IP-S','アプリケーションソフトウェアの機能を、インターネット経由のサービスとして利用し、利用者側でソフトウェアの導入や保守をしなくてよい形態はどれか。',
+ ['SaaS','IaaS','PaaS','オンプレミス'],
+ 'SaaSは、メールやグループウェアなどのアプリケーションそのものをサービスとして使う形態です。',
+ ['IaaSは、サーバやストレージなどのインフラをサービスとして借りる形態で、OSやアプリは利用者が管理します。','PaaSは、アプリケーションを動かすための実行環境（プラットフォーム）を借りる形態です。','オンプレミスは、自社で機器やソフトウェアを保有・運用する形態です。'],'IP-03'],
+['i015','IP-S','システムを調達する際に、発注者が導入目的や要件を示し、ベンダに具体的な提案書の提出を依頼する文書はどれか。',
+ ['RFP（提案依頼書）','RFI（情報提供依頼書）','NDA（秘密保持契約）','SLA（サービスレベル合意書）'],
+ 'RFPに必要な要件をまとめて示すことで、各ベンダの提案を同じ条件で比べやすくなります。',
+ ['RFIは、提案依頼の前に、技術や製品などの情報提供をベンダに求める文書です。','NDAは、取引で知った秘密情報を漏らさないことを約束する契約です。','SLAは、サービスの提供者と利用者がサービスの品質水準を合意したものです。'],'IP-03'],
+['i016','IP-S','システムの要件のうち、非機能要件に該当するものはどれか。',
+ ['画面の応答時間は3秒以内とする','受注データを登録できる','請求書を発行できる','顧客情報を検索できる'],
+ '非機能要件は、性能・可用性・セキュリティなど「どのくらいの品質で動くか」に関する要件です。',
+ ['データ登録は、システムが「何をするか」を表す機能要件です。','請求書の発行は機能要件です。','顧客の検索は機能要件です。'],'IP-03'],
+['i017','IP-M','個々のモジュール（プログラムの部品）が、設計どおりに動作するかを確かめるテストはどれか。',
+ ['単体テスト','結合テスト','システムテスト','運用テスト'],
+ '開発の最小単位ごとに、入力に対して期待どおりの結果が出るかを確認します。',
+ ['結合テストは、モジュールを組み合わせたときのインタフェースや連携を確認するテストです。','システムテストは、システム全体が要件を満たすかを確認するテストです。','運用テストは、実際の運用に近い環境で業務に使えるかを確認するテストです。'],'IP-04'],
+['i018','IP-M','アジャイル開発の手法の一つで、スプリントと呼ばれる短い期間を繰り返し、優先度の高い要求から開発していくものはどれか。',
+ ['スクラム','ウォーターフォールモデル','リバースエンジニアリング','プロトタイピング'],
+ 'スクラムでは、プロダクトオーナー、スクラムマスター、開発者が役割を分担し、スプリントごとに動くものを作って見直します。',
+ ['ウォーターフォールモデルは、要件定義から順に工程を進め、原則として前の工程に戻らない手法です。','リバースエンジニアリングは、既存の製品やソフトウェアを分析して仕組みや仕様を明らかにすることです。','プロトタイピングは、試作品を早く作って利用者に確認してもらう手法で、短い期間を繰り返すスプリントの仕組みはありません。'],'IP-04'],
+['i019','IP-M','プログラムの内部構造は考慮せず、入力と出力の関係から仕様どおりに動作するかを確認するテスト手法はどれか。',
+ ['ブラックボックステスト','ホワイトボックステスト','回帰テスト','負荷テスト'],
+ '仕様書をもとにテストケースを作り、中身を見ずに「この入力ならこの出力」を確認します。',
+ ['ホワイトボックステストは、プログラムの内部の分岐や命令がすべて実行されるかなど、内部構造に着目する手法です。','回帰テストは、修正や変更によって既存の機能に悪影響が出ていないかを確認するテストです。','負荷テストは、大量のアクセスやデータを与えて性能や耐久性を確認するテストです。'],'IP-04'],
+['i020','IP-M','プロジェクトで行うべき作業を階層的に細かく分解し、管理しやすい単位にまとめたものはどれか。',
+ ['WBS','ガントチャート','アローダイアグラム','マイルストーン'],
+ 'WBS（Work Breakdown Structure）でやるべきことを漏れなく洗い出すことが、スケジュールやコスト見積もりの土台になります。',
+ ['ガントチャートは、作業の予定や実績を横棒で時間軸上に表した図です。','アローダイアグラムは、作業の順序関係を矢印で表し、所要日数の計算などに使う図です。','マイルストーンは、プロジェクトの重要な節目（チェックポイント）のことです。'],'IP-05'],
+['i021','IP-M','作業Aは3日、作業Bは5日で、AとBは同時に開始できる。作業C（4日）はAとBの両方が終わってから始められ、作業D（2日）はAが終われば始められる。CとDが両方終わればプロジェクトは完了する。最短で何日かかるか。',
+ ['9日','7日','14日','12日'],
+ 'Cを始められるのはAとBの遅いほう（Bの5日）が終わってからで、そこから4日で9日。Dの経路はA＋D＝5日なので、全体はB→Cの9日がクリティカルパスです。',
+ ['7日はA→Cの経路で、Bの終了を待つ必要があることを見落としています。','14日はすべての作業を足した日数で、並行して進められる作業を考慮していません。','12日はA・B・Cを順番に行った場合で、AとBを同時に進められることを見落としています。'],'IP-05'],
+['i022','IP-M','プロジェクトの特徴として適切なものはどれか。',
+ ['期間が決まっており、独自のプロダクトやサービス、成果を生み出す活動である','同じ業務を、終わりを決めずに定常的に繰り返す活動である','成果物があらかじめ完全に決まっているので、計画の見直しは不要である','関係者は社内のプロジェクトメンバーに限られる'],
+ 'プロジェクトには始まりと終わりがあり（有期性）、毎回異なる成果を生み出す（独自性）という特徴があります。',
+ ['終わりを定めずに繰り返す業務は、プロジェクトではなく定常業務です。','不確実性があるため、状況に応じて計画を見直しながら進めます。','顧客や利用部門、協力会社など、さまざまなステークホルダが関わります。'],'IP-05'],
+['i023','IP-M','ITサービスの提供者と利用者の間で、サービスの内容や品質の目標値（稼働率や復旧時間など）を合意した文書はどれか。',
+ ['SLA','RFP','NDA','WBS'],
+ 'SLA（サービスレベル合意書）で目標を数値で合意しておくと、サービスの評価や改善の基準になります。',
+ ['RFPは、システム調達時にベンダに提案を依頼する文書です。','NDAは秘密保持契約です。','WBSは、プロジェクトの作業を階層的に分解したものです。'],'IP-06'],
+['i024','IP-M','ITサービスが停止したとき、まずサービスをできるだけ早く元の状態に戻すことを目的とする活動はどれか。',
+ ['インシデント管理','問題管理','変更管理','構成管理'],
+ 'インシデント管理は、根本原因の解明よりも、回避策などで早くサービスを回復させることを優先します。',
+ ['問題管理は、インシデントの根本原因を突き止め、再発を防ぐ活動です。','変更管理は、システムやサービスへの変更を、リスクを評価しながら管理する活動です。','構成管理は、サービスを構成する機器やソフトウェアなどの情報を正確に把握・管理する活動です。'],'IP-06'],
+['i025','IP-M','システム監査を行う監査人に求められることとして適切なものはどれか。',
+ ['監査の対象から独立した立場で、客観的に点検・評価し、助言や勧告を行う','監査対象システムの開発責任者が担当する','見つかった問題点の改善作業を、監査人自らが行う責任を負う','監査結果は経営者に報告せず、担当者どうしで処理する'],
+ 'システム監査は、独立かつ専門的な立場から情報システムを点検・評価し、結果を経営者などに報告するものです。',
+ ['監査対象の当事者が監査すると、客観性が保てません。','改善を実施するのは監査を受けた側で、監査人は助言・勧告を行います。','監査結果は、監査の依頼者である経営者などに報告します。'],'IP-06'],
+['i026','IP-T','2進数の 1011 を10進数で表したものはどれか。',
+ ['11','13','9','1011'],
+ '各桁の重みは左から8・4・2・1なので、8＋0＋2＋1＝11です。',
+ ['13は2進数の1101です（8＋4＋0＋1）。','9は2進数の1001です（8＋0＋0＋1）。','2進数の表記をそのまま10進数として読んでしまった誤りです。'],'IP-07'],
+['i027','IP-T','2つの入力の値が異なるときに1、同じときに0を出力する論理演算はどれか。',
+ ['排他的論理和（XOR）','論理積（AND）','論理和（OR）','否定論理積（NAND）'],
+ 'XORは「どちらか一方だけが1」のときに1になります。両方1のときは0です。',
+ ['ANDは、両方の入力が1のときだけ1になります。','ORは、少なくとも一方が1なら1になります（両方1でも1）。','NANDは、ANDの結果を反転したもので、両方1のときだけ0になります。'],'IP-07'],
+['i028','IP-T','最後に格納したデータを最初に取り出す（後入れ先出し）データ構造はどれか。',
+ ['スタック','キュー','配列','木構造'],
+ 'スタックはLIFO（Last In First Out）で、皿を積み重ねて上から取るイメージです。関数の呼び出し管理などに使われます。',
+ ['キューは、先に入れたデータから取り出す先入れ先出し（FIFO）の構造です。','配列は、添字で任意の位置の要素に直接アクセスできる構造で、取り出す順番の規則はありません。','木構造は、データを親子関係の階層で表す構造です。'],'IP-07'],
+['i029','IP-T','8ビットで表現できる異なる値は何通りか。',
+ ['256通り','255通り','128通り','64通り'],
+ '1ビットは2通りなので、8ビットでは2の8乗＝256通りです。0〜255の整数を表せます。',
+ ['255は、0から数えたときの最大値で、通り数は0を含めて256です。','128通りは7ビット（2の7乗）の場合です。','64通りは6ビット（2の6乗）の場合です。'],'IP-07'],
+['i030','IP-T','CPUと主記憶の処理速度の差を埋めるため、よく使うデータを一時的に保持しておく高速なメモリはどれか。',
+ ['キャッシュメモリ','仮想記憶','フラッシュメモリ','ROM'],
+ 'CPUが必要なデータをキャッシュメモリから読み出せれば、低速な主記憶へのアクセスを減らせます。',
+ ['仮想記憶は、補助記憶装置の一部を使って、主記憶より大きな記憶空間があるように見せる仕組みです。','フラッシュメモリは、電源を切っても内容が消えない書き換え可能なメモリで、SSDなどに使われます。','ROMは、主に読み出し専用のメモリです。'],'IP-08'],
+['i031','IP-T','稼働率0.9の装置2台を直列につないだシステム（両方が動いているときだけシステムが動く）の稼働率はいくらか。',
+ ['0.81','0.99','0.9','1.8'],
+ '直列では両方が稼働している必要があるので、0.9×0.9＝0.81です。',
+ ['0.99は、どちらか一方が動けばよい並列接続の場合です（1−0.1×0.1）。','直列にすると、1台のときより稼働率は下がります。','稼働率は1を超えません。'],'IP-08'],
+['i032','IP-T','2台のディスクに同じデータを書き込み、1台が故障してもデータを失わないようにするRAIDの方式はどれか。',
+ ['RAID1（ミラーリング）','RAID0（ストライピング）','RAID5','NAS'],
+ 'ミラーリングは同じ内容を2台に持つため信頼性が高い一方、使える容量は全体の半分になります。',
+ ['RAID0はデータを分散して書き込み速度を上げる方式で、冗長性はなく1台の故障でデータを失います。','RAID5は、データとパリティを3台以上に分散して記録する方式です。','NASはネットワークに接続して使う記憶装置のことで、RAIDの方式名ではありません。'],'IP-08'],
+['i033','IP-T','OSS（オープンソースソフトウェア）の説明として適切なものはどれか。',
+ ['ソースコードが公開され、ライセンスの条件に従えば利用・改変・再配布ができる','無償で配布されるので、著作権は存在しない','ソースコードは公開されているが、改変は一切禁止されている','商用目的での利用は常に禁止されている'],
+ 'OSSにも著作権はあり、利用条件はライセンスで定められています。条件を守れば商用利用も可能なものが多くあります。',
+ ['OSSにも著作権があり、ライセンスに基づいて利用を許可しています。','改変や再配布を認めることが、OSSの考え方の中心です。','多くのOSSライセンスは商用利用を認めています。'],'IP-08'],
+['i034','IP-T','2組のシステムで同じ処理を同時に行い、結果を照合しながら運転する信頼性の高いシステム構成はどれか。',
+ ['デュアルシステム','デュプレックスシステム','クライアントサーバシステム','シンクライアントシステム'],
+ '常に2系統で同じ処理をしているため、片方に障害が起きてもすぐにもう一方で処理を続けられます。',
+ ['デュプレックスシステムは、本番系と待機系を用意し、障害時に待機系へ切り替える構成です。同時に同じ処理はしません。','クライアントサーバシステムは、サービスを要求する側と提供する側に役割を分ける構成です。','シンクライアントは、端末側に最低限の機能だけを持たせ、処理やデータをサーバ側で管理する構成です。'],'IP-08'],
+['i035','IP-T','SSD（ソリッドステートドライブ）の特徴として適切なものはどれか。',
+ ['フラッシュメモリを使い、機械的に動く部分がないため、HDDより読み書きが速く衝撃に強い','磁気ディスクを高速に回転させて読み書きする','電源を切ると記録した内容が消える','レーザー光を使って光ディスクに記録する'],
+ 'SSDは半導体メモリでデータを保存するため、回転待ちがなく高速で、静かで衝撃にも強いのが特徴です。',
+ ['磁気ディスクを回転させるのはHDDです。','電源を切ると内容が消えるのは、主記憶に使われるDRAMなどの揮発性メモリです。','レーザーで記録するのは、DVDやブルーレイなどの光ディスクです。'],'IP-08'],
+['i036','IP-T','関係データベースで、データの重複をなくし、更新時の不整合を防ぐために表を適切に分割することを何というか。',
+ ['正規化','排他制御','インデックス','ロールバック'],
+ '同じデータが複数の場所にあると、一部だけ更新されて矛盾が生じます。正規化で「1つの事実は1か所」に整理します。',
+ ['排他制御は、同時に更新しようとする処理どうしの競合を防ぐ仕組みです。','インデックスは、検索を速くするための索引です。','ロールバックは、トランザクションの処理を取り消し、開始前の状態に戻すことです。'],'IP-09'],
+['i037','IP-T','関係データベースの表で、各行を一意に識別するための列（または列の組合せ）を何というか。',
+ ['主キー','外部キー','インデックス','ビュー'],
+ '主キーの値は重複できず、空（NULL）にもできません。社員番号のような項目が典型です。',
+ ['外部キーは、他の表の主キーを参照して表どうしを関連付ける列です。','インデックスは検索を速くするための仕組みで、一意性を保証するものとは限りません。','ビューは、表から必要な部分を取り出して作る仮想的な表です。'],'IP-09'],
+['i038','IP-T','複数の利用者が同じデータを同時に更新して矛盾が生じるのを防ぐため、更新中のデータを他から変更できないようにする仕組みはどれか。',
+ ['排他制御（ロック）','正規化','ロールフォワード','結合'],
+ '例えば座席予約で二重予約が起きないよう、一方の更新が終わるまで他方を待たせます。',
+ ['正規化は、表の設計段階でデータの重複をなくす考え方です。','ロールフォワードは、障害発生後に、バックアップとログを使って更新を再実行し復旧する方法です。','結合は、複数の表を共通の列で組み合わせる操作です。'],'IP-09'],
+['i039','IP-T','ドメイン名とIPアドレスを対応付ける仕組みはどれか。',
+ ['DNS','DHCP','NAT','SMTP'],
+ 'DNSがあるおかげで、数字のIPアドレスを覚えなくても、ドメイン名でWebサイトにアクセスできます。',
+ ['DHCPは、ネットワークに接続した機器にIPアドレスなどを自動で割り当てる仕組みです。','NATは、プライベートIPアドレスとグローバルIPアドレスを変換する仕組みです。','SMTPは、電子メールを送信・転送するためのプロトコルです。'],'IP-09'],
+['i040','IP-T','電子メールをメールサーバ上に保存したまま管理し、複数の端末から同じ状態で閲覧できる受信用のプロトコルはどれか。',
+ ['IMAP','SMTP','HTTP','FTP'],
+ 'IMAPはメールをサーバ上で管理するため、スマートフォンとPCなど複数の端末で既読状態などをそろえやすくなります。',
+ ['SMTPは、メールの送信や、サーバ間の転送に使うプロトコルです。','HTTPは、WebブラウザとWebサーバの間の通信に使うプロトコルです。','FTPは、ファイル転送に使うプロトコルです。'],'IP-09'],
+['i041','IP-T','情報セキュリティの3要素の組み合わせとして正しいものはどれか。',
+ ['機密性・完全性・可用性','機密性・真正性・責任追跡性','可用性・保守性・拡張性','完全性・信頼性・否認防止'],
+ '許可された人だけが使える（機密性）、正確で改ざんされていない（完全性）、必要なときに使える（可用性）の3つです。',
+ ['真正性や責任追跡性は、3要素に追加して挙げられることがある要素です。','保守性や拡張性は、システムの品質特性などで使われる観点です。','信頼性や否認防止も追加の要素として挙げられることがありますが、基本の3要素ではありません。'],'IP-09'],
+['i042','IP-T','実在する企業などを装ったメールで偽のWebサイトに誘導し、IDやパスワードなどを入力させて盗み取る攻撃はどれか。',
+ ['フィッシング','ランサムウェア','DoS攻撃','ショルダーハッキング'],
+ 'メール内のリンクからではなく、公式アプリやブックマークからアクセスすることが有効な対策です。',
+ ['ランサムウェアは、データを暗号化するなどして使えなくし、元に戻すための身代金を要求するマルウェアです。','DoS攻撃は、大量のアクセスなどでサービスを利用できない状態にする攻撃です。','ショルダーハッキングは、肩越しに画面や手元をのぞき見て情報を盗む手口です。'],'IP-09'],
+['i043','IP-T','公開鍵暗号方式で、AさんがBさんだけに読めるよう秘密のデータを送るとき、暗号化に使う鍵はどれか。',
+ ['Bさんの公開鍵','Bさんの秘密鍵','Aさんの秘密鍵','Aさんの公開鍵'],
+ 'Bさんの公開鍵で暗号化したデータは、Bさんだけが持つ秘密鍵でしか復号できません。',
+ ['Bさんの秘密鍵はBさん本人しか持っておらず、Aさんは使えません。','Aさんの秘密鍵で暗号化するのは、送信者の本人確認に使うデジタル署名の考え方です。','Aさんの公開鍵で暗号化すると、Aさんの秘密鍵でしか復号できず、Bさんは読めません。'],'IP-09'],
+['i044','IP-T','パスワードの入力に加えて、スマートフォンに届く確認コードの入力も求めるように、種類の異なる要素を組み合わせる認証を何というか。',
+ ['多要素認証','シングルサインオン','CAPTCHA','パスワードリスト攻撃'],
+ '「知っているもの」「持っているもの」「本人の身体的特徴」のうち異なる要素を組み合わせることで、パスワードが漏れても不正ログインを防ぎやすくなります。',
+ ['シングルサインオンは、一度の認証で複数のサービスを利用できるようにする仕組みです。','CAPTCHAは、ゆがんだ文字などで相手が人間かどうかを判別する仕組みです。','パスワードリスト攻撃は、他から流出したIDとパスワードの組を使い回してログインを試みる攻撃です。'],'IP-09'],
+['i045','IP-T','年齢や障害の有無、言語などにかかわらず、できるだけ多くの人が使いやすいように、最初から製品や環境を設計する考え方はどれか。',
+ ['ユニバーサルデザイン','フールプルーフ','レスポンシブデザイン','フェールセーフ'],
+ '特定の人向けに後から対応するのではなく、はじめから多様な利用者を想定して設計するのが特徴です。',
+ ['フールプルーフは、利用者が誤った操作をしても危険が生じないよう、または誤操作自体ができないようにする設計です。','レスポンシブデザインは、画面の大きさに応じてWebページのレイアウトを自動で調整する手法です。','フェールセーフは、故障が起きたときに安全な状態に移るようにする設計です。'],'IP-09'],
+/* ---------------- DS検定 ---------------- */
+['d001','DS-B','物事を分解・整理するときに「漏れなく、ダブりなく」を意識する考え方を何というか。',
+ ['MECE','KPI','5W1H','PDCA'],
+ 'MECEを意識して要素に分けると、検討の抜けや重複を防げます。ロジックツリーで課題を分解するときの基本になります。',
+ ['KPIは、目標達成に向けた進み具合を測る指標です。','5W1Hは、いつ・どこで・誰が・何を・なぜ・どのようにという情報整理の観点で、漏れ・ダブりの考え方そのものではありません。','PDCAは、計画・実行・評価・改善を繰り返す管理サイクルです。']],
+['d002','DS-B','最終目標（例：年間売上高）の達成度を測るKGIに対し、目標達成に向けたプロセスがうまく進んでいるかを測る中間指標を何というか。',
+ ['KPI','ROI','SLA','p値'],
+ 'KPIは、KGIを分解して「どの行動がどれだけできていれば達成に近づくか」を測る指標です。来店数や成約率などが例です。',
+ ['ROIは投資利益率で、投資に対してどれだけ利益が得られたかを表します。','SLAは、サービスの品質水準について提供者と利用者が合意したものです。','p値は、統計的仮説検定で使う確率の値です。']],
+['d003','DS-B','年収のように、一部の非常に大きな値によって分布が右に長く裾を引くデータで、「典型的な値」として平均値より中央値が向いている理由はどれか。',
+ ['中央値は、極端に大きな値の影響を受けにくいから','中央値は、常に平均値より大きくなるから','中央値は、データの合計を表すから','中央値は、最も頻繁に現れる値だから'],
+ '右に裾が長い分布では、少数の大きな値に引っぱられて平均値が多くの人の実感より高くなります。中央値は並べた真ん中の値なので影響を受けにくくなります。',
+ ['右に裾を引く分布では、一般に中央値は平均値より小さくなります。','合計を表すのは総和で、中央値ではありません。','最も頻繁に現れる値は最頻値です。']],
+['d004','DS-B','生成AIを使って分析レポートの下書きを作るときの進め方として適切なものはどれか。',
+ ['目的・前提・出力形式を具体的に指示し、出てきた数値や事実は元データで確かめてから使う','出力された数値は計算済みなので、そのまま使う','社外秘の顧客リストを、社内ルールを確認せずにそのまま入力して要約させる','一度で期待どおりの出力が出なければ、利用をやめる'],
+ '指示を具体的にすると狙った出力を得やすくなります。一方で生成AIは誤った数値や事実を含むことがあるため、検証は人が行う必要があります。',
+ ['生成AIの出力した数値が正しい保証はありません。','機密情報の入力は、利用するサービスの扱いや社内ルールを確認してから判断します。','指示を見直して何度かやり取りすることで、出力を改善できることが多くあります。']],
+['d005','DS-B','データ分析の結果を報告するときの姿勢として適切なものはどれか。',
+ ['仮説に都合の悪い結果も含め、分析の前提や限界を明らかにして報告する','結論が分かりやすくなるよう、都合のよい期間のデータだけを切り出して報告する','有意な差が出るまで条件を変えて検定を繰り返し、差が出たものだけを報告する','分析方法は専門的なので、報告では一切触れない'],
+ '分析結果は意思決定に使われるため、誠実さと再現性が重要です。前提や限界を示すことで、受け手が結果を正しく使えます。',
+ ['都合のよい切り出しは、結論をゆがめ誤った意思決定につながります。','検定を繰り返して有意なものだけ選ぶと、偶然の差を「発見」と誤認しやすくなります。','方法を示さないと、結果の妥当性を受け手が判断できません。']],
+['d006','DS-B','分析結果を報告する前に「それで何が言えるのか（So What?）」を考える目的として適切なものはどれか。',
+ ['事実の羅列にとどめず、意思決定や行動にどうつながるかという意味合いを引き出すため','グラフの数を増やして、報告書の分量を多く見せるため','分析に使ったデータの件数を確認するため','結論をあいまいにして、反論を受けにくくするため'],
+ '「売上が10%減った」という事実から、「どの顧客層で減り、何をすべきか」まで踏み込むことで、分析が価値を生みます。',
+ ['分量を増やすことは目的ではありません。','件数の確認はデータ確認の作業で、意味合いを考えることとは別です。','意味合いを明確にするための問いであり、あいまいにするためのものではありません。']],
+['d007','DS-B','取引先を装った見覚えのないメールに、請求書と書かれた添付ファイルが付いていた。対応として適切なものはどれか。',
+ ['添付ファイルを開かず、送信元に別の手段で確認するとともに、社内の担当部署に報告する','中身を確かめるため、まず添付ファイルを開いてみる','注意喚起のため、メールを添付ファイルごと同僚全員に転送する','削除して、誰にも知らせない'],
+ '特定の組織を狙う標的型攻撃メールの可能性があります。開かずに確認・報告することで、自分と組織の被害を防げます。',
+ ['開いた時点でマルウェアに感染するおそれがあります。','転送すると、同僚が誤って開く危険を広げてしまいます。','報告しないと、同じメールを受け取った他の人への対策が遅れます。']],
+['d008','DS-B','データ分析プロジェクトの最初の段階で、まず行うべきことはどれか。',
+ ['解決したいビジネス上の問いと、結果を使って判断する人、成果の測り方をはっきりさせる','手元にあるデータで可能な分析を、すべて実施してみる','最新のアルゴリズムを選定する','ダッシュボードのデザインを作り込む'],
+ '問いが曖昧なまま分析を始めると、時間をかけても意思決定に使えない結果になりがちです。課題の定義が出発点です。',
+ ['目的のない網羅的な分析は、手間がかかるわりに成果につながりにくくなります。','手法の選択は、課題とデータが明確になってからです。','見せ方は、何を判断するための情報かが決まってから設計します。']],
+['d009','DS-DS','平均50、標準偏差10の正規分布に従うデータで、値が30から70の範囲に入る割合はおよそどれくらいか。',
+ ['約95%','約68%','約99.7%','約50%'],
+ '30〜70は「平均±2標準偏差」の範囲です。正規分布では、この範囲に約95%のデータが入ります。',
+ ['約68%は、平均±1標準偏差（この例では40〜60）の範囲に入る割合です。','約99.7%は、平均±3標準偏差（20〜80）の範囲に入る割合です。','約50%は、平均より上（または下）の割合です。']],
+['d010','DS-DS','ある地域で、アイスクリームの売上と水難事故の件数に正の相関が見られた。解釈として最も適切なものはどれか。',
+ ['気温のような共通の要因が両方に影響している可能性があり、一方が他方の原因とは言えない','アイスクリームを食べることが、水難事故の原因である','水難事故が増えると、アイスクリームが売れる','相関係数が大きければ、因果関係があると判断してよい'],
+ '2つの変数の両方に影響する第三の要因（交絡因子）があると、因果関係がなくても相関が現れます。これを疑似相関と呼びます。',
+ ['相関があるだけでは、因果の向きも有無も分かりません。','因果の向きを逆にしただけで、根拠がない点は同じです。','相関の強さは、因果関係の証拠にはなりません。']],
+['d011','DS-DS','有意水準を5%として仮説検定を行ったところ、p値が0.03となった。判断として適切なものはどれか。',
+ ['帰無仮説を棄却し、統計的に有意な差があると判断する','帰無仮説が正しいことが証明されたと判断する','対立仮説が正しい確率は97%であると判断する','効果の大きさは3%であると判断する'],
+ 'p値が有意水準より小さいので帰無仮説を棄却します。ただし、有意であることと差が実務上大きいことは別の問題です。',
+ ['p値が有意水準を下回ったので、帰無仮説は棄却されます。そもそも検定で帰無仮説が正しいことは証明できません。','p値は「帰無仮説が正しいとしたとき、観測された以上に極端な結果が出る確率」で、仮説が正しい確率ではありません。','p値は効果の大きさを表すものではありません。']],
+['d012','DS-DS','母集団を年代などのいくつかのグループ（層）に分け、それぞれの層から無作為に標本を抽出する方法はどれか。',
+ ['層化抽出法','単純無作為抽出法','系統抽出法','集落抽出法'],
+ '層ごとに抽出するため、各グループの構成を標本に反映させやすく、推定の精度を高められます。',
+ ['単純無作為抽出法は、母集団全体からグループを考えずに無作為に選ぶ方法です。','系統抽出法は、最初の1つを無作為に選び、その後は一定の間隔で選ぶ方法です。','集落抽出法は、いくつかの集団（集落）を無作為に選び、その集団の全員を調べる方法です。']],
+['d013','DS-DS','データに欠損値が含まれていたときの扱いとして適切なものはどれか。',
+ ['欠損が生じた理由を確認したうえで、行の削除や代表値・推定値での補完などを目的に応じて選ぶ','欠損値は、常に0で埋める','欠損値を含む列は、必ず削除する','欠損値は分析結果に影響しないので、気にしなくてよい'],
+ '欠損の起こり方によって適切な対処は変わります。安易に処理すると、結果に偏りが生じることがあります。',
+ ['0という値に意味がある場合、0で埋めると誤ったデータになります。','欠損が少ない重要な列まで削除すると、情報が失われます。','欠損の扱い方次第で、平均値や関係性の推定が大きく変わることがあります。']],
+['d014','DS-DS','各変数から平均を引き、標準偏差で割ることで、平均0・標準偏差1にそろえる処理を何というか。',
+ ['標準化','Min-Max正規化','ワンホットエンコーディング','対数変換'],
+ '単位や大きさの異なる変数を同じ尺度で比べられるようになります。距離を使う手法などの前処理でよく使われます。',
+ ['Min-Max正規化は、最小値を0、最大値を1になるよう変換する処理です。','ワンホットエンコーディングは、カテゴリ変数を0と1の列に変換する処理です。','対数変換は、値の対数をとって大きな値の広がりを抑える処理です。']],
+['d015','DS-DS','「色＝赤・青・緑」のようなカテゴリ変数を、それぞれのカテゴリに対応する0か1の列に変換する処理はどれか。',
+ ['ワンホットエンコーディング','標準化','ビニング','主成分分析'],
+ '赤＝1,0,0、青＝0,1,0のように表すことで、カテゴリに大小関係があるかのような誤解をモデルに与えずに済みます。',
+ ['標準化は、数値変数を平均0・標準偏差1にそろえる処理です。','ビニングは、連続した数値をいくつかの区間（ビン）に分ける処理です。','主成分分析は、多数の変数を少数の合成変数にまとめる次元削減の手法です。']],
+['d016','DS-DS','月ごとの売上の推移を示すのに最も適したグラフはどれか。',
+ ['折れ線グラフ','円グラフ','散布図','ヒストグラム'],
+ '折れ線グラフは、時間の流れに沿った増減の傾向を読み取るのに向いています。',
+ ['円グラフは、全体に対する構成比を示すのに使います。','散布図は、2つの数値変数の関係を示すのに使います。','ヒストグラムは、1つの数値変数の分布（どの範囲に何件あるか）を示すのに使います。']],
+['d017','DS-DS','数値を予測する回帰モデルの評価に使う指標として適切なものはどれか。',
+ ['RMSE（二乗平均平方根誤差）','適合率','再現率','AUC'],
+ 'RMSEは予測値と実測値の差を二乗して平均し、平方根をとったもので、目的変数と同じ単位で誤差の大きさを表します。',
+ ['適合率は、分類モデルの評価指標です。','再現率も、分類モデルの評価指標です。','AUCは、ROC曲線の下の面積で、分類モデルの評価指標です。']],
+['d018','DS-DS','100件のデータのうち実際に陽性は20件で、モデルはそのうち16件を陽性と予測した。実際は陰性の80件のうち8件を誤って陽性と予測した。このモデルの再現率はいくつか。',
+ ['80%','約67%','88%','16%'],
+ '再現率＝陽性と正しく予測できた件数÷実際の陽性の件数＝16÷20＝80%です。',
+ ['約67%は適合率です（16÷（16＋8）＝16÷24）。','88%は正解率です（正しく予測できた16＋72件÷100件）。','16%は、正しく陽性と予測できた件数を全体の100件で割った値で、どの指標にも当たりません。']],
+['d019','DS-DS','大規模言語モデルが文章を生成する基本的な仕組みとして適切なものはどれか。',
+ ['それまでの文脈に続くトークン（語や語の一部）の出現確率を予測し、順に選んで文章を作る','常に検索エンジンにアクセスし、正しい答えを取り出して表示する','人が手作業で書いたルールの組み合わせだけで文章を作る','回答する前に、必ず内容の事実確認を自動で行う'],
+ '大量の文章から次に来るトークンを予測するよう学習しており、その予測を繰り返して文章を生成します。そのため、もっともらしい誤りが生じることがあります。',
+ ['外部検索と組み合わせる仕組みもありますが、基本の生成の仕組みではなく、常に正しいとも限りません。','ルールを手で書くのは従来のルールベースの方法です。','事実確認は自動では保証されず、利用者による確認が必要です。']],
+['d020','DS-DS','月次の売上データから、季節による周期的な変動をならし、長期的な傾向を見やすくするための基本的な処理はどれか。',
+ ['12か月の移動平均をとる','平均0・分散1に標準化する','データの並び順をランダムに入れ替える','各年の最大値だけを取り出す'],
+ '12か月分を平均すると、1年周期の季節変動が打ち消され、トレンド（長期的な傾向）が見えやすくなります。',
+ ['標準化は尺度をそろえる処理で、季節変動はなくなりません。','時系列データの順番を崩すと、推移そのものが分からなくなります。','最大値だけでは、その月の特殊な事情に左右され、傾向を正しく捉えられません。']],
+['d021','DS-DS','日本語の文章を、意味を持つ最小の単位（語）に区切り、それぞれの品詞を判定する処理はどれか。',
+ ['形態素解析','構文解析','感情分析','画像認識'],
+ '日本語は単語の間に空白がないため、テキスト分析の最初の段階として形態素解析がよく使われます。',
+ ['構文解析は、語と語の係り受けなど、文の構造を分析する処理です。','感情分析は、文章が肯定的か否定的かなどを判定する処理です。','画像認識は、画像の内容を識別する処理です。']],
+['d022','DS-DE','売上表から店舗ごとの売上合計を求めるSQLで、集計の単位（店舗）を指定する句はどれか。',
+ ['GROUP BY','ORDER BY','WHERE','JOIN'],
+ '例：SELECT 店舗, SUM(売上) FROM 売上表 GROUP BY 店舗。GROUP BYで指定した列の値ごとに集計されます。',
+ ['ORDER BYは、結果の並べ替えを指定する句です。','WHEREは、集計の前に条件に合う行を絞り込む句です。','JOINは、複数の表を結合する句です。']],
+['d023','DS-DE','2つの表を共通のキーで結合し、両方の表にそのキーが存在する行だけを結果に残す結合はどれか。',
+ ['内部結合（INNER JOIN）','左外部結合（LEFT OUTER JOIN）','完全外部結合（FULL OUTER JOIN）','UNION'],
+ '内部結合では、片方にしかないキーの行は結果から除かれます。件数が減ることがあるので、結合後の件数確認が大切です。',
+ ['左外部結合は、左側の表の行をすべて残し、右側に対応がなければ空（NULL）にします。','完全外部結合は、両方の表のすべての行を残します。','UNIONは、同じ形の検索結果を縦につなげる操作で、キーによる結合ではありません。']],
+['d024','DS-DE','入れ子の階層構造を持つデータを「キーと値」の組で表せるテキスト形式で、Web APIの応答によく使われるものはどれか。',
+ ['JSON','CSV','PNG','Parquet'],
+ 'JSONは人にも読みやすく、多くのプログラミング言語で扱いやすいため、データのやり取りに広く使われています。',
+ ['CSVはカンマ区切りの表形式で、入れ子の構造を表すのには向きません。','PNGは画像のファイル形式です。','Parquetは分析向けの列指向のバイナリ形式で、テキスト形式ではありません。']],
+['d025','DS-DE','Webサイトからスクレイピングでデータを集めるときの注意として適切なものはどれか。',
+ ['サイトの利用規約やrobots.txtを確認し、アクセスの間隔を空けてサーバに負担をかけない','公開されている情報なら、利用規約は関係ない','効率を上げるため、短時間に大量のアクセスを行う','集めたデータは、著作権を気にせず自由に再配布してよい'],
+ 'スクレイピングは便利ですが、サイト運営者のルールや相手のサーバ負荷、収集したデータの権利に配慮する必要があります。',
+ ['公開情報であっても、利用規約で収集や利用方法が制限されている場合があります。','大量アクセスはサーバに負担をかけ、業務妨害とみなされるおそれもあります。','収集した文章や画像には著作権があることが多く、再配布には注意が必要です。']],
+['d026','DS-DE','構造化・非構造化を問わず、さまざまなデータを加工せずに元の形式のまま大量に蓄積しておく保管場所を何というか。',
+ ['データレイク','データマート','データウェアハウス（DWH）','キャッシュメモリ'],
+ '用途を決める前のデータもまず貯めておけるのが特徴です。ただし、管理しないと何がどこにあるか分からなくなるため、メタデータの整備が重要です。',
+ ['データマートは、特定の部門や目的向けに必要なデータだけを切り出したものです。','DWHは、複数のシステムのデータを分析しやすいよう整理・統合して蓄積するものです。','キャッシュメモリは、CPUの処理を速くするための高速なメモリです。']],
+['d027','DS-DE','大量のデータを複数のコンピュータに分けて、並列に処理するための仕組みの代表例はどれか。',
+ ['HadoopやSparkなどの分散処理基盤','1台のPCで動く表計算ソフト','RAID1によるミラーリング','DNSによる名前解決'],
+ '1台では処理しきれない規模のデータを、多数のマシンで分担して処理します。',
+ ['1台のPCでは、扱えるデータ量や処理速度に限界があります。','RAID1はディスクを二重化して信頼性を高める仕組みで、並列処理の基盤ではありません。','DNSはドメイン名とIPアドレスを対応付ける仕組みです。']],
+['d028','DS-DE','複数のシステムからデータを取り出し、分析に適した形に変換してから、DWHなどに書き込む一連の処理を何というか。',
+ ['ETL','OCR','ER図','RPA'],
+ 'Extract（抽出）・Transform（変換）・Load（書き込み）の頭文字です。分析基盤にデータを集める基本の流れです。',
+ ['OCRは、画像の中の文字を読み取ってテキストにする技術です。','ER図は、データの構造（実体と関連）を図で表すものです。','RPAは、パソコン上の定型的な操作をソフトウェアで自動化することです。']],
+['d029','DS-DE','システムで利用者のパスワードを保存するときの方法として適切なものはどれか。',
+ ['ソルトを加えたうえでハッシュ関数を使い、元に戻せない値に変換して保存する','共通鍵で暗号化し、その鍵を同じファイルに保存する','Base64に変換して保存する','平文のまま保存し、ファイルのアクセス権だけで守る'],
+ 'ハッシュ値からは元のパスワードを計算で戻せないため、漏えいしても被害を抑えられます。ソルトにより、同じパスワードでも異なる値になります。',
+ ['鍵が同じ場所にあれば、漏えい時に簡単に復号されてしまいます。','Base64は符号化（エンコード）であり、誰でも元に戻せるので暗号化ではありません。','アクセス権が破られたり設定を誤ったりすると、そのまま読まれてしまいます。']],
+['d030','DS-DE','「3桁の数字、ハイフン、4桁の数字」のような文字列のパターンを記述し、テキストの検索や置換に使う表記法はどれか。',
+ ['正規表現','SQL','JSON','形態素解析'],
+ '正規表現を使うと、形式の決まった文字列（郵便番号、日付など）の抽出やチェック、表記の統一が効率よく行えます。',
+ ['SQLは、データベースを操作するための言語です。','JSONは、データを表現するためのテキスト形式です。','形態素解析は、文章を語に区切って品詞を判定する処理です。']],
+['d031','DS-DE','機械学習モデルの開発から本番環境への展開、運用中の監視、再学習までを継続的に回すための仕組みや考え方はどれか。',
+ ['MLOps','AutoML','AIOps','ETL'],
+ 'モデルは作って終わりではなく、データの変化で劣化します。開発と運用をつなぎ、継続的に改善する仕組みがMLOpsです。',
+ ['AutoMLは、モデルの選択やハイパーパラメータの調整などを自動化する技術です。','AIOpsは、AIを使ってITシステムの運用（障害検知など）を効率化することです。','ETLは、データの抽出・変換・書き込みの処理です。']],
+['d032','DS-VC','AIを使った新しい取り組みでPoC（概念実証）を行う目的として最も適切なものはどれか。',
+ ['本格導入の前に、小さな範囲で技術的に実現できるか、期待する効果が得られるかを確かめ、続けるかどうかを判断する材料を得る','本番で使うシステムを完成させる','必ず成功させて、導入の決定を正当化する','予算を消化するために、できるだけ多くの手法を試す'],
+ 'PoCは「やってみないと分からない」ことを小さく確かめる段階です。何が分かれば次に進むのか、判断基準を事前に決めておくことが大切です。',
+ ['PoCは検証のための段階で、本番システムの完成が目的ではありません。','結果が期待どおりでなければ、中止や方向転換を判断することもPoCの役割です。','目的と判断基準のない試行は、「PoCを繰り返すだけで進まない」状態を招きます。']],
+['d033','DS-VC','顧客に要望を聞くだけでは見えにくい「まだ満たされていないニーズ」を捉える方法として適切なものはどれか。',
+ ['実際の利用場面での行動を観察し、本人も言葉にしていない不便さや、工夫して回避している点に着目する','アンケートで最も多かった要望を、そのまま製品の機能にする','競合他社と同じ機能を、すべてそろえる','技術的に実現できる機能を、すべて盛り込む'],
+ '人は自分の困りごとを当たり前と感じて言葉にしないことがあります。行動の観察や「なぜ」の深掘りから、新しい価値の糸口が見つかります。',
+ ['表明された要望は、すでに意識されているニーズに限られがちです。','競合と同じ機能では、新しい価値や差別化につながりにくくなります。','機能を増やすことと、顧客の課題を解決することは別です。']],
+['d034','DS-VC','サービスの利用者が増えるほど、利用者1人ひとりにとってのそのサービスの価値も高まる現象を何というか。',
+ ['ネットワーク効果','規模の経済','範囲の経済','収穫逓減'],
+ 'SNSやマーケットプレイスなどのプラットフォームでよく見られます。データの量が増えるほどサービスが良くなる仕組みも、価値設計の論点になります。',
+ ['規模の経済は、生産量が増えるほど製品1単位あたりのコストが下がることです。','範囲の経済は、複数の事業や製品で資源を共有することでコストが下がることです。','収穫逓減は、投入を増やしても追加で得られる成果がだんだん小さくなることです。']],
+['d035','DS-VC','AIを使ったサービスを企画する段階でのリスクへの向き合い方として適切なものはどれか。',
+ ['企画段階から誤判定や偏り、悪用の可能性と影響を洗い出し、人による確認や問い合わせ・異議申し立ての仕組みを設計に組み込む','リスクは、リリース後に問題が起きてから考えればよい','精度が十分に高ければ、リスクへの対応は不要である','利用規約に免責事項を書いておけば、それで十分である'],
+ 'リスクを後から対処するより、設計の段階で組み込むほうが、影響を小さく、費用も抑えられます。',
+ ['問題が起きてからでは、利用者への被害や信頼の低下が避けられないことがあります。','精度が高くても、誤りが起きたときの影響が大きい用途では対策が必要です。','免責の記載だけでは、利用者の被害や社会的な責任はなくなりません。']],
+['d036','DS-VC','他社からデータの提供を受けて分析に使う前に、確認すべきこととして最も重要なものはどれか。',
+ ['利用目的や範囲、加工や第三者への提供の可否、個人情報の扱いなどの契約条件','ファイルの形式だけ','データの件数だけ','提供元の担当者の連絡先だけ'],
+ 'データは受け取れても、自由に使えるとは限りません。契約条件を確認せずに使うと、法令違反や契約違反になるおそれがあります。',
+ ['形式は技術的に必要な情報ですが、利用してよい範囲は分かりません。','件数だけでは、利用条件や品質は分かりません。','連絡先は必要ですが、利用条件の確認に代わるものではありません。']],
+['d037','DS-VC','新しい施策の効果を測るとき、施策による効果を因果的に評価しやすい方法はどれか。',
+ ['対象を無作為に施策を行うグループと行わないグループに分け、結果を比べる','施策を導入する前と後の数値を、単純に比べるだけにする','効果が出た店舗だけを選んで集計する','施策を担当した人の感想をもとに評価する'],
+ '無作為に分けると、施策以外の条件が平均的にそろうため、差を施策の効果とみなしやすくなります（ランダム化比較試験、A/Bテスト）。',
+ ['前後比較では、季節や景気など施策以外の変化の影響を区別できません。','結果を見てから対象を選ぶと、効果を過大に見積もってしまいます。','主観的な感想は、効果の大きさを客観的に示せません。']],
+['d038','DS-VC','PoCで成果が出たAIの取り組みを、現場に定着させるときに重要なこととして適切なものはどれか。',
+ ['業務の流れへの組み込み方、担当者や運用ルール、監視の体制を決め、使う人の声をもとに改善を続ける','PoCを担当したメンバーだけで、ほかの部署には知らせずに運用する','使い方の説明は省き、現場の判断に任せる','PoCで精度が出たので、運用開始後の監視はしない'],
+ '技術がうまくいっても、業務や組織に組み込まれなければ価値は生まれません。運用体制と改善の仕組みが定着の鍵です。',
+ ['利用部門を巻き込まないと、現場で使われずに終わりがちです。','使い方が分からないと、誤用や利用の低迷につながります。','運用中にデータが変化すれば精度は落ちうるため、監視が必要です。']],
+['d039','DS-MC','棒グラフの縦軸を0からではなく大きな値から始めた場合に起こりうる問題はどれか。',
+ ['小さな差が実際より大きく見え、受け手に誤った印象を与える','グラフの値が自動的に正確になる','元のデータの数値が変わる','平均値が変わる'],
+ '棒グラフは棒の長さで量を比べるため、起点を0以外にすると差が誇張されます。どうしても省略するなら、省略していることを明示します。',
+ ['軸の設定によって正確さが増すわけではありません。','見せ方が変わるだけで、データの値は変わりません。','平均値はデータから計算されるもので、グラフの軸とは関係ありません。']],
+['d040','DS-MC','EU域内の個人データの保護を定めた規則で、EU域外の事業者にも適用される場合があるものはどれか。',
+ ['GDPR','個人情報保護法','ISMS','PCI DSS'],
+ 'GDPR（一般データ保護規則）は、EU域内の人に商品やサービスを提供する場合などに、日本の事業者にも適用されることがあります。',
+ ['個人情報保護法は、日本の法律です。','ISMSは、組織の情報セキュリティを管理する仕組み（マネジメントシステム）です。','PCI DSSは、クレジットカード情報を安全に扱うための業界のセキュリティ基準です。']],
+['d041','DS-MC','個人データの利用や提供について、事前に本人の同意を得るのではなく、本人が求めたときに利用や提供を停止する方式を何というか。',
+ ['オプトアウト','オプトイン','匿名加工','データポータビリティ'],
+ 'オプトアウトは「拒否しない限り利用される」方式です。対象となる情報や手続きには法律上の条件があります。',
+ ['オプトインは、事前に本人の同意を得てから利用・提供する方式です。','匿名加工は、個人を識別できないようにデータを加工することです。','データポータビリティは、本人が自分のデータを受け取ったり、他のサービスへ移したりできることです。']],
+['d042','DS-MC','情報セキュリティの3要素のうち、「必要なときに、許可された人が情報やシステムを利用できること」を表すものはどれか。',
+ ['可用性','機密性','完全性','真正性'],
+ 'システムの停止や障害で使えなくなると、可用性が損なわれます。冗長化やバックアップが対策の例です。',
+ ['機密性は、許可された人だけが情報を利用できることです。','完全性は、情報が正確で、改ざんされていないことです。','真正性は、利用者や情報が本物であることを確実にすることで、3要素に追加される要素です。']],
+['d043','DS-MC','新しい技術を社会に実装するときに考慮すべき「倫理的・法的・社会的な課題」をまとめて表す言葉はどれか。',
+ ['ELSI','GDPR','KPI','SLA'],
+ 'ELSIはEthical, Legal and Social Issuesの略です。技術的にできることと、社会で受け入れられることの両面から考える視点です。',
+ ['GDPRは、EUの個人データ保護の規則です。','KPIは、目標達成の進み具合を測る指標です。','SLAは、サービスの品質水準の合意です。']],
+['d044','DS-MC','全国の有権者の意見を知るため、無作為に選んだ1,000人に調査を行った。この1,000人を何というか。',
+ ['標本','母集団','外れ値','説明変数'],
+ '知りたい集団全体（全国の有権者）が母集団で、そこから選んで実際に調べた一部が標本です。標本から母集団の性質を推測します。',
+ ['母集団は、調べたい対象全体（この例では全国の有権者）です。','外れ値は、他から大きく離れた値のことです。','説明変数は、目的変数を説明・予測するために使う変数です。']],
+['d045','DS-MC','生成AIの出力についての説明として適切なものはどれか。',
+ ['もっともらしいが事実と異なる内容（ハルシネーション）が含まれることがあるため、重要な内容は一次情報で確認する','学習データに含まれない情報は、決して出力しない','出力された文章や画像は、常に自由に使える','同じ質問をすれば、必ず同じ回答が返ってくる'],
+ '生成AIは確率的に文章を作るため、誤りや存在しない出典を示すことがあります。重要な判断に使うときは裏付けをとります。',
+ ['学習していない事柄についても、もっともらしい内容を作り出すことがあります。','既存の著作物に似た出力や、利用規約上の制約などに注意が必要です。','同じ質問でも、設定や確率的な選び方によって回答が変わることがあります。']]
+];
+
+const TERMS = [
+/* ---------------- G検定 40語 ---------------- */
+['gt01','G-T1','シンギュラリティ（技術的特異点）','AIが人間の知能を超え、その後の技術や社会の変化を人間が予測できなくなるとされる時点。','「いつ来るか」は論者によって大きく異なり、確定した予測ではない。AI効果やチューリングテストと混同しない。'],
+['gt02','G-T1','中国語の部屋','中国語を知らない人がマニュアルどおりに記号を操作して正しく返答しても、意味を理解しているとは言えない、という思考実験。','サールが「強いAI」への反論として示した。外から見た応答だけで知能を判定するチューリングテストと対比して覚える。'],
+['gt03','G-T1','シンボルグラウンディング問題','記号（言葉）を、実世界の対象や感覚的な経験とどう結びつけるかという問題。','「シマウマ＝シマ＋ウマ」と記号上は分かっても、見たことがなければ実物と結びつけられない、という例で説明されることが多い。'],
+['gt04','G-T2','オントロジー','ある分野の概念や、概念どうしの関係（「is-a」「part-of」など）を体系的に定義したもの。','知識を共有・再利用するための土台。「is-a」は上位・下位の関係、「part-of」は全体と部分の関係を表す。'],
+['gt05','G-T2','ミニマックス法','ゲームの探索で、自分は評価が最大になる手を、相手は自分にとって評価が最小になる手を選ぶと仮定して最善手を求める方法。','調べる必要のない枝を省くαβ法と組み合わせて計算量を減らす。'],
+['gt06','G-T2','モンテカルロ法（ゲーム木探索）','局面の評価に、そこから終局までランダムに打つ試行（プレイアウト）を多数行い、その勝率を使う方法。','評価関数を人が設計しにくい囲碁などで効果を上げた。'],
+['gt07','G-T2','知識獲得のボトルネック','専門家の知識を聞き出してルールに整理する作業に、大きな手間と時間がかかるという課題。','第2次AIブームのエキスパートシステムが広がりきらなかった理由の一つ。'],
+['gt08','G-T3','サポートベクターマシン（SVM）','クラスの境界と、境界に最も近いデータ（サポートベクター）との距離（マージン）が最大になるよう境界を決める手法。','カーネル法を使うと、直線で分けられないデータも高次元に写して分類できる。'],
+['gt09','G-T3','主成分分析（PCA）','多数の変数を、情報（ばらつき）をなるべく保ったまま、少数の合成変数（主成分）にまとめる手法。','教師なし学習の次元削減。可視化や、学習の前処理に使う。'],
+['gt10','G-T3','ROC曲線とAUC','分類のしきい値を動かしたときの、偽陽性率と真陽性率の関係を描いた曲線と、その下側の面積。','AUCは1に近いほど性能が高く、0.5はランダムな判定と同じ程度。'],
+['gt11','G-T3','再現率（Recall）','実際に陽性のもののうち、陽性と正しく予測できた割合。','見逃しを避けたい場面（病気の検査など）で重視する。適合率とはトレードオフの関係になりやすい。'],
+['gt12','G-T3','Q学習','状態と行動の組ごとの価値（Q値）を、得られた報酬と次の状態での最大のQ値をもとに更新していく強化学習の手法。','次の行動を実際に選んだものでなく「最大のQ値」で更新するのが特徴。実際に選んだ行動で更新するのがSARSA。'],
+['gt13','G-T4','シグモイド関数','入力を0〜1の範囲の値に変換するS字形の関数。','2値分類の出力（確率）に使われる。微分の最大値が0.25と小さく、隠れ層に重ねると勾配消失を起こしやすい。'],
+['gt14','G-T4','誤差逆伝播法','出力の誤差を、出力層から入力層に向かって逆向きに伝え、各重みの勾配を効率よく求める方法。','微分の連鎖律を使う。求めた勾配を使って重みを更新するのは、SGDやAdamなどの最適化手法の役割。'],
+['gt15','G-T4','早期終了（Early Stopping）','学習中に検証データの誤差が悪化し始めた時点で学習を止め、過学習を防ぐ方法。','簡単で効果が高い正則化の一つ。'],
+['gt16','G-T4','L1正則化','重みの絶対値の和を損失に加えて、重みが大きくなりすぎないようにする方法。','不要な重みが0になりやすく、特徴量を選ぶ効果がある（スパースになる）。重みの二乗和を加えるのはL2正則化。'],
+['gt17','G-T4','交差エントロピー誤差','予測した確率分布と正解の分布のずれを表す誤差関数。正解クラスの予測確率が高いほど小さくなる。','分類問題で、ソフトマックス関数やシグモイド関数と組み合わせて使う。'],
+['gt18','G-T5','バッチ正規化','ミニバッチごとに、各層への入力を平均0・分散1になるよう正規化し、学習を安定・高速化する手法。','ミニバッチの大きさに影響を受ける。系列データなどでは、データ1件ごとに正規化するレイヤー正規化も使われる。'],
+['gt19','G-T5','レイヤー正規化','1つのデータの中で、層の全ユニットの値をまとめて正規化する手法。','ミニバッチの大きさに依存しないため、Transformerなどで広く使われる。'],
+['gt20','G-T5','Multi-Head Attention','Attentionを複数の「ヘッド」で並行して計算し、異なる観点の関係性を同時に捉える仕組み。','Transformerの中核となる構成要素。'],
+['gt21','G-T5','データ拡張','画像の回転・反転・切り抜き・明るさ変更などで、既存の学習データを変形して数を増やす方法。','過学習を抑える効果がある。ラベルの意味が変わる変形（数字の6と9の回転など）には注意する。'],
+['gt22','G-T5','VAE（変分オートエンコーダ）','入力を潜在変数の確率分布として表し、その分布からサンプリングして新しいデータを生成できるオートエンコーダ。','潜在空間がなめらかになるよう学習するため、潜在変数を少しずつ変えると生成結果も少しずつ変わる。'],
+['gt23','G-T6','拡散モデル（Diffusion Model）','データに少しずつノイズを加える過程を学び、その逆にノイズから少しずつ除去していくことでデータを生成するモデル。','高品質な画像生成で広く使われている。'],
+['gt24','G-T6','CLIP','画像とテキストの組を大量に学習し、両者を同じ空間で対応づけるモデル。','学習していないカテゴリでも、テキストで説明すれば分類できる（ゼロショット）。マルチモーダルの代表例。'],
+['gt25','G-T6','量子化','モデルの重みなどを、より少ないビット数（例：32ビットから8ビット）で表してモデルを軽量化する方法。','メモリ使用量と計算量を減らせる。精度が少し低下することがある。'],
+['gt26','G-T6','NeRF','複数の視点から撮影した画像をもとに、3次元の空間をニューラルネットワークで表現し、新しい視点からの画像を生成する手法。','見たことのない角度からの画像も描画できる。'],
+['gt27','G-T6','大規模言語モデル（LLM）','膨大なテキストで事前学習した、非常に大きなパラメータ数を持つ言語モデル。','文脈に続くトークンを予測する仕組みが基本。もっともらしい誤り（ハルシネーション）に注意する。'],
+['gt28','G-T6','基盤モデル','大量のデータで事前学習され、追加学習や指示によってさまざまな下流タスクに適応できる大規模モデル。','1つのモデルを多くの用途に転用できる点が特徴。'],
+['gt29','G-T7','PoC（概念実証）','本格的な開発の前に、小さな範囲で技術的な実現性や効果を検証すること。','目的と判断基準を事前に決めないと、PoCを繰り返すだけで本番に進まない状態に陥りやすい。'],
+['gt30','G-T7','MLOps','機械学習モデルの開発・展開・監視・再学習を、継続的かつ効率的に回すための仕組みや文化。','データの変化によるモデルの劣化に対応するため、運用の監視が欠かせない。'],
+['gt31','G-T7','アノテーション','データに正解ラベルや、物体の位置などの情報を付ける作業。','作業者によって基準がぶれると品質が下がるため、基準書の整備や確認の仕組みが重要。'],
+['gt32','G-T8','正規分布','平均を中心に左右対称の釣鐘型をした確率分布。平均と標準偏差で形が決まる。','平均±1標準偏差に約68%、±2標準偏差に約95%のデータが入る。'],
+['gt33','G-T8','ベイズの定理','新しい情報（データ）を得たときに、ある事象の確率（事前確率）を更新して事後確率を求める関係式。','迷惑メールフィルタなどの考え方の基礎になっている。'],
+['gt34','G-L1','限定提供データ','業として特定の者に提供する、電磁的に管理された相当量蓄積されたデータで、不正競争防止法で保護されるもの。','秘密として管理していなくても対象になりうる点が営業秘密と異なる。ただし、無償で公衆に利用可能な情報（オープンなデータ）と同じものは除かれる。'],
+['gt35','G-L1','個人関連情報','生存する個人に関する情報のうち、個人情報・仮名加工情報・匿名加工情報のいずれにも当たらないもの。','例：Cookieに結びついた閲覧履歴。提供先で個人データになると想定される場合、提供時に本人の同意の確認が必要になる。'],
+['gt36','G-L1','準委任契約','業務の遂行そのものを約束し、成果物の完成までは約束しない契約。','AI開発では性能を事前に保証しにくいため、PoCなどの段階で使われることが多い。完成を約束するのは請負契約。'],
+['gt37','G-L2','ディープフェイク','ディープラーニングを使って作られた、本物と見分けにくい偽の映像・画像・音声。','詐欺や名誉毀損、偽情報の拡散に悪用されるおそれがある。'],
+['gt38','G-L2','データポイズニング','学習データに不正なデータを混ぜ、モデルに誤った振る舞いを覚えさせる攻撃。','推論時の入力に細工をする敵対的サンプルとは、攻撃の段階が異なる。'],
+['gt39','G-L2','説明可能AI（XAI）','AIの予測や判断の根拠を、人が理解できる形で示すための技術や研究分野。','SHAPやGrad-CAMなどが代表的な手法。透明性や説明責任を支える。'],
+['gt40','G-L2','プライバシー・バイ・デザイン','サービスやシステムの企画・設計の段階から、プライバシー保護の仕組みを組み込んでおく考え方。','後から対策を付け足すより、効果的で費用も抑えやすい。'],
+
+/* ---------------- ITパスポート 40語 ---------------- */
+['it01','IP-S','コアコンピタンス','他社がまねしにくい、自社の中核となる強み（技術やノウハウなど）。','この強みに経営資源を集中させ、それ以外は外部に任せる（アウトソーシング）という戦略につながる。'],
+['it02','IP-S','ロングテール','売れる数は少ないが品ぞろえの多い商品群の売上の合計が、全体の中で大きな割合を占める現象。','在庫や陳列の制約が小さいインターネット販売で起きやすい。'],
+['it03','IP-S','BCP（事業継続計画）','災害や事故などが起きても、重要な事業を継続するため、または早期に復旧するための計画。','優先して続ける業務や、目標とする復旧時間などを事前に決めておく。'],
+['it04','IP-S','RPA','パソコン上で人が行っている定型的な操作を、ソフトウェアのロボットで自動化すること。','データの転記や集計など、ルールが決まった繰り返し作業に向く。'],
+['it05','IP-S','CRM','顧客との関係を管理し、長期的に良い関係を築いて売上や満足度を高めるための考え方や仕組み。','顧客情報や購入履歴、問い合わせの記録を一元管理して活用する。'],
+['it06','IP-S','SCM','原材料の調達から生産・物流・販売までの一連の流れを、企業の枠を越えて全体で最適化する管理手法。','在庫の削減や納期の短縮をめざす。'],
+['it07','IP-S','ERP','企業の会計・人事・生産・販売などの基幹業務を統合して管理し、経営資源を有効に活用する考え方。またはそのためのシステム。','データを一元管理することで、部門をまたいだ情報の連携がしやすくなる。'],
+['it08','IP-S','特許権','新しく高度な技術的アイデア（発明）を、一定期間独占的に利用できる権利。','特許庁への出願と審査・登録が必要。存続期間は原則として出願日から20年。'],
+['it09','IP-S','ROE（自己資本利益率）','自己資本（株主が出資した資本など）に対して、どれだけの当期純利益を上げたかを示す指標。','当期純利益÷自己資本×100（%）で求める。株主から見た経営効率の指標。'],
+['it10','IP-S','コンプライアンス','法令を守ることに加えて、社会規範や企業倫理に沿って行動すること。','違反は、罰則だけでなく信用の失墜につながる。'],
+['it11','IP-S','KGIとKPI','KGIは最終目標の達成度を測る指標、KPIはその達成に向けたプロセスの進み具合を測る中間指標。','KGIを分解してKPIを設定し、日々の行動を管理する。'],
+['it12','IP-S','3C分析','顧客（市場）・競合・自社の3つの視点から、事業環境を分析する手法。','Customer・Competitor・Companyの頭文字。'],
+['it13','IP-S','ファブレス','自社では工場を持たず、製品の企画・設計に集中し、製造は外部に委託するビジネスモデル。','設備投資を抑え、変化に素早く対応しやすい。'],
+['it14','IP-S','クラウドファンディング','インターネットを通じて、不特定多数の人から少しずつ資金を集める仕組み。','購入型・寄付型・投資型などの種類がある。'],
+['it15','IP-M','ガントチャート','作業の予定や実績を、時間軸に沿った横棒で表す図。','進み具合を一目で確認しやすいが、作業どうしの依存関係は表しにくい（その場合はアローダイアグラムを使う）。'],
+['it16','IP-M','DevOps','開発（Development）と運用（Operations）の担当が協力し、ソフトウェアを素早く継続的に改善・リリースしていく考え方。','自動化ツールを活用して、変更をこまめに本番環境へ反映する。'],
+['it17','IP-M','回帰テスト（リグレッションテスト）','プログラムを修正・変更したときに、それまで正常だった部分に悪影響が出ていないかを確認するテスト。','修正のたびに繰り返すため、自動化されることが多い。'],
+['it18','IP-M','ITIL','ITサービスマネジメントのベストプラクティス（成功事例）を体系的にまとめたガイドライン。','インシデント管理や問題管理などのプロセスが整理されている。'],
+['it19','IP-M','サービスデスク','利用者からの問い合わせや障害の連絡を一元的に受け付ける窓口。','窓口を一本化し、受付から解決までの記録・追跡を行う。'],
+['it20','IP-M','UPS（無停電電源装置）','停電や電圧の変動が起きたときに、一時的に電力を供給する装置。','その間に安全にシステムを停止したり、自家発電に切り替えたりする。ファシリティマネジメントの対策の一つ。'],
+['it21','IP-M','内部統制','業務が適正かつ効率的に行われるよう、企業の内部で整備・運用されるルールや仕組み。','業務の有効性・効率性、財務報告の信頼性、法令の遵守、資産の保全が目的とされる。'],
+['it22','IP-M','アローダイアグラム','作業の順序関係を矢印で表した図。プロジェクト全体の所要日数や、遅れが許されない作業の経路を求めるのに使う。','最も時間のかかる経路をクリティカルパスと呼ぶ。'],
+['it23','IP-M','ホワイトボックステスト','プログラムの内部構造（分岐や命令の流れ）に着目して、テストケースを作る手法。','命令や分岐を網羅できているかで評価する。入力と出力だけを見るのはブラックボックステスト。'],
+['it24','IP-T','キュー','先に入れたデータから順に取り出す、先入れ先出し（FIFO）のデータ構造。','窓口の行列のイメージ。後入れ先出しはスタック。'],
+['it25','IP-T','稼働率','システムが正常に稼働している時間の割合。MTBF÷（MTBF＋MTTR）で求める。','直列はそれぞれの稼働率の積、並列は「1−（全部が停止している確率）」で求める。'],
+['it26','IP-T','MTBFとMTTR','MTBFは平均故障間隔（故障せずに動く時間の平均）、MTTRは平均修理時間。','MTBFが長く、MTTRが短いほど稼働率は高くなる。'],
+['it27','IP-T','クロック周波数','CPUが動作するテンポを決める信号の、1秒あたりの回数。単位はHz。','他の条件が同じなら、周波数が高いほど処理は速くなる。'],
+['it28','IP-T','仮想記憶','補助記憶装置の一部を利用して、実際の主記憶よりも大きな記憶空間があるように見せる仕組み。','主記憶と補助記憶の間でデータの入れ替えが頻繁に起きると、処理が遅くなる。'],
+['it29','IP-T','シンクライアント','利用者の端末には最低限の機能だけを持たせ、アプリケーションやデータはサーバ側で管理する仕組み。','端末にデータが残らないため、紛失時の情報漏えいリスクを下げられる。'],
+['it30','IP-T','外部キー','ある表の列で、別の表の主キーを参照しているもの。','参照先に存在しない値は登録できないようにして、表どうしの整合性を保つ（参照制約）。'],
+['it31','IP-T','SQL','関係データベースで、データの検索・追加・更新・削除や、表の定義を行うための言語。','SELECT（検索）、INSERT（追加）、UPDATE（更新）、DELETE（削除）が基本。'],
+['it32','IP-T','IPアドレス','ネットワーク上の機器を識別するための番号。','IPv4は32ビットで、不足に対応するため128ビットのIPv6がある。'],
+['it33','IP-T','DHCP','ネットワークに接続した機器に、IPアドレスなどの設定を自動的に割り当てる仕組み。','手作業での設定の手間や、アドレスの重複を防げる。'],
+['it34','IP-T','HTTPS','HTTPの通信を、SSL/TLSで暗号化したもの。','通信内容の盗聴や改ざんを防ぎ、接続先が正しいサーバかを確認できる。'],
+['it35','IP-T','ファイアウォール','外部ネットワークと内部ネットワークの境界で、通信を監視し、許可されていない通信を遮断する仕組み。','送信元・宛先やポート番号などのルールで通過の可否を判断する。'],
+['it36','IP-T','ランサムウェア','データを暗号化するなどして使えない状態にし、元に戻すことと引き換えに金銭を要求するマルウェア。','バックアップをネットワークから切り離して保管しておくことが重要な対策。'],
+['it37','IP-T','ソーシャルエンジニアリング','技術的な手段ではなく、人の心理や不注意につけ込んで、パスワードなどの情報を盗み出す手口。','電話でのなりすまし、のぞき見、ごみ箱あさりなどがある。'],
+['it38','IP-T','ISMS（情報セキュリティマネジメントシステム）','組織が情報セキュリティを計画的に管理し、継続的に改善していくための仕組み。','PDCAサイクルで運用する。規格としてJIS Q 27001（ISO/IEC 27001）がある。'],
+['it39','IP-T','デジタル署名','送信者の秘密鍵を使って作成し、受信者が送信者の公開鍵で検証することで、送信者の本人確認と改ざんの検知ができる仕組み。','暗号化（受信者の公開鍵を使う）とは、使う鍵が逆になる。'],
+['it40','IP-T','可逆圧縮と非可逆圧縮','可逆圧縮は圧縮前のデータに完全に戻せる方式、非可逆圧縮は完全には戻せないが圧縮率を高くできる方式。','ZIPなどは可逆、JPEGやMP3などは非可逆。'],
+
+/* ---------------- DS検定 40語 ---------------- */
+['dt01','DS-B','ロジックツリー','課題や原因を、木の枝のように階層的に分解して整理する手法。','分解するときは、漏れなくダブりなく（MECE）を意識する。'],
+['dt02','DS-B','仮説思考','手元の情報から最も確からしい答え（仮説）をまず立て、それを検証しながら分析や行動を進める考え方。','網羅的に調べるより効率よく結論に近づける。仮説が外れたら修正する。'],
+['dt03','DS-B','KGI','最終的な目標の達成度を測る指標（重要目標達成指標）。','KPIは、KGIの達成に向けたプロセスを測る中間指標。'],
+['dt04','DS-B','プロンプト','生成AIに与える指示や質問の文章。','目的・前提・条件・出力形式を具体的に示すと、意図に沿った出力を得やすい。'],
+['dt05','DS-B','標的型攻撃','特定の組織や個人を狙い、業務に関係がありそうなメールなどを装ってマルウェアに感染させたり情報を盗んだりする攻撃。','不審な添付ファイルやリンクを開かず、組織内で速やかに報告・共有する。'],
+['dt06','DS-B','コンプライアンス','法令や社内規則、社会規範を守って行動すること。','データの扱いでは、個人情報保護や契約条件の遵守が特に重要。'],
+['dt07','DS-B','データドリブン','勘や経験だけに頼らず、データに基づいて判断や意思決定を行うこと。','データの限界や偏りを理解したうえで使うことが前提になる。'],
+['dt08','DS-B','確証バイアス','自分の仮説や考えに合う情報ばかりを集め、反する情報を軽く見てしまう傾向。','分析では、仮説に反する結果も意識的に確認する。'],
+['dt09','DS-DS','中央値','データを小さい順に並べたときに、ちょうど真ん中にくる値。','外れ値の影響を受けにくい。データが偶数個のときは、中央の2つの平均をとる。'],
+['dt10','DS-DS','外れ値','他のデータから大きく離れた値。','入力ミスなどの異常値か、意味のある珍しい値かを確認してから扱いを決める。'],
+['dt11','DS-DS','箱ひげ図','最小値・第1四分位数・中央値・第3四分位数・最大値を使って、データの分布を表す図。','複数のグループの分布を並べて比べるのに向いている。外れ値を点で別に示すこともある。'],
+['dt12','DS-DS','交絡因子','原因と考える変数と結果の変数の両方に影響し、見かけ上の関係（疑似相関）を生む第三の要因。','因果関係を調べるときは、交絡因子の影響を取り除く工夫が必要。'],
+['dt13','DS-DS','p値','帰無仮説が正しいと仮定したとき、観測された結果と同じか、それより極端な結果が得られる確率。','有意水準より小さければ帰無仮説を棄却する。仮説が正しい確率ではない。'],
+['dt14','DS-DS','第1種の過誤','本当は帰無仮説が正しいのに、誤って棄却してしまう誤り（偽陽性）。','その起こる確率の上限が有意水準。逆に、誤りである帰無仮説を棄却できない誤りが第2種の過誤。'],
+['dt15','DS-DS','決定係数（R²）','回帰モデルが、目的変数のばらつきをどれだけ説明できているかを表す指標。','1に近いほど当てはまりが良い。説明変数を増やすと見かけ上大きくなりやすい点に注意。'],
+['dt16','DS-DS','クラスター分析','データどうしの似ている度合いをもとに、似たもの同士をグループ（クラスター）にまとめる手法。','k-means法などの非階層型と、樹形図（デンドログラム）で表す階層型がある。'],
+['dt17','DS-DS','協調フィルタリング','自分と好みが似ている他の利用者の行動などをもとに、おすすめを決めるレコメンドの手法。','利用履歴が少ない新しい利用者や新商品にはうまく働きにくい（コールドスタート問題）。'],
+['dt18','DS-DS','特徴量エンジニアリング','元のデータから、モデルの予測に役立つ変数（特徴量）を作ったり選んだりする作業。','例：日付から曜日や月末フラグを作る。業務の知識が生きる工程。'],
+['dt19','DS-DS','ヒストグラム','データをいくつかの区間に分け、区間ごとの件数（度数）を棒で表したグラフ。','分布の形（山の位置や偏り、ばらつき）をつかむのに使う。区間の幅で見え方が変わる。'],
+['dt20','DS-DE','データウェアハウス（DWH）','複数の業務システムのデータを、分析しやすい形に整理・統合して時系列で蓄積するデータベース。','整理済みのデータを置く点で、生データをそのまま貯めるデータレイクと異なる。'],
+['dt21','DS-DE','データマート','DWHなどから、特定の部門や目的に必要なデータだけを切り出したもの。','利用者が必要なデータに素早くアクセスできる。'],
+['dt22','DS-DE','NoSQL','関係データベース（表とSQL）以外の方式のデータベースの総称。','キー・バリュー型やドキュメント型などがあり、大量のデータや柔軟な構造の扱いに向く。'],
+['dt23','DS-DE','非構造化データ','表の形に整理されていない、文章・画像・音声・動画などのデータ。','そのままでは集計しにくく、テキスト解析や画像認識などで特徴を取り出して使う。'],
+['dt24','DS-DE','Web API','インターネットを通じて、プログラムから別のサービスの機能やデータを呼び出すための窓口。','応答はJSON形式が多い。利用回数の上限や利用規約を確認する。'],
+['dt25','DS-DE','バージョン管理（Git）','ファイルやプログラムの変更履歴を記録し、過去の状態に戻したり、複数人の変更を統合したりできる仕組み。','Gitが代表的。分析コードの再現性の確保にも役立つ。'],
+['dt26','DS-DE','AutoML','機械学習のモデル選択やハイパーパラメータの調整などを自動化する技術。','専門家でなくてもモデルを作りやすくなるが、データの質や課題設定の確認は人が担う。'],
+['dt27','DS-DE','共通鍵暗号方式','暗号化と復号に同じ鍵を使う方式。','処理が速いが、鍵を安全に相手へ渡す方法が課題。通信相手ごとに鍵が必要になる。'],
+['dt28','DS-DE','アクセス制御','利用者ごとに、情報やシステムに対して何をしてよいか（閲覧・更新など）の権限を設定・管理すること。','業務に必要な最小限の権限だけを与える（最小権限の原則）。'],
+['dt29','DS-VC','MVP（実用最小限の製品）','顧客に価値を提供できる最小限の機能だけを備えた製品。','早く市場に出して反応を確かめ、学びをもとに改善していくために作る。'],
+['dt30','DS-VC','構築・計測・学習のサイクル','小さく作り（構築）、使われ方や結果を測り（計測）、そこから学んで次の改善に生かす（学習）流れを素早く繰り返すこと。','リーンスタートアップの中心的な考え方。'],
+['dt31','DS-VC','アジャイル・ガバナンス','あらかじめ固定したルールに頼るのではなく、状況の変化に合わせてリスク評価やルールを継続的に見直していく統治の考え方。','技術の変化が速いAIやデータ活用で重視されている。'],
+['dt32','DS-VC','価値提案（バリュープロポジション）','顧客が自社の製品やサービスを選ぶ理由となる、他にはない価値。','「誰の、どんな課題を、どう解決するか」を明確にすることが出発点。'],
+['dt33','DS-VC','PoC疲れ','PoC（概念実証）を繰り返すだけで本格導入に進まず、関係者が疲弊してしまう状態。','PoCの前に、成功の判断基準と次に進む条件を決めておくことが予防になる。'],
+['dt34','DS-VC','ビジネスモデルキャンバス','顧客、価値提案、チャネル、収益の流れ、主要な活動、コスト構造など9つの要素で、ビジネスの全体像を1枚に整理する枠組み。','要素どうしのつながりを見ながら、事業の仕組みを検討できる。'],
+['dt35','DS-MC','A/Bテスト','利用者を無作為に2つのグループに分け、異なる案（AとB）を見せて、どちらの成果が良いかを比べる方法。','無作為に分けることで、案以外の条件の影響をそろえられる。'],
+['dt36','DS-MC','匿名加工情報','特定の個人を識別できず、元の個人情報に戻すこともできないように加工した情報。','所定のルールを守れば、本人の同意なく第三者に提供できる。'],
+['dt37','DS-MC','忘れられる権利','インターネット上などにある自分の個人データの削除を求める権利。','GDPRでは「消去の権利」として定められている。'],
+['dt38','DS-MC','人間中心のAI社会原則','日本政府が2019年に取りまとめた、AIを社会で活用するうえでの基本原則。','人間中心、教育・リテラシー、プライバシー確保、セキュリティ確保、公正競争確保、公平性・説明責任・透明性、イノベーションの7つの原則からなる。'],
+['dt39','DS-MC','標本誤差','母集団の一部（標本）だけを調べることで生じる、推定値と母集団の本当の値とのずれ。','標本の大きさを大きくすると小さくなる。偏った選び方による誤差（偏り）は、標本を増やしても減らない。'],
+['dt40','DS-MC','オープンデータ','誰でも自由に入手・利用・再配布できるよう、機械で読みやすい形で公開されたデータ。','国や自治体が公開する統計データなどがある。利用条件（ライセンス）を確認して使う。']
+];
+
+/* =====================================================================
+   アプリ本体
+   ===================================================================== */
+const APP_VERSION = '1.0.0';
+const KEY = 'dx-qualifications-v1';
+const DAY = 864e5;
+const IV = [1,3,7,14,30];               // 間隔反復（日）：1日→3日→1週間→2週間→1か月
+const IV_LABEL = ['1日後','3日後','1週間後','2週間後','1か月後'];
+const DAY_MIN = 5;                       // 5問（カード含む）で「学習した日」
+const EX_ORDER = ['g','ip','ds'];
+const KEYS = ['ア','イ','ウ','エ'];
+
+/* ---------- データ正規化 ---------- */
+const examOf = dom => dom.startsWith('G-') ? 'g' : dom.startsWith('IP-') ? 'ip' : 'ds';
+const QS = QUESTIONS.map(r => { const ex = examOf(r[1]); return {id:r[0], dom:r[1], q:r[2], ch:r[3], exp:r[4], why:r[5], cat:r[6]||null, exam:ex, syl:EXAMS[ex].syl}; });
+const TS = TERMS.map(r => { const ex = examOf(r[1]); return {id:r[0], dom:r[1], term:r[2], mean:r[3], point:r[4], exam:ex, syl:EXAMS[ex].syl}; });
+const QMAP = {}, TMAP = {}, QBY = {g:[],ip:[],ds:[]}, TBY = {g:[],ip:[],ds:[]}, QBD = {}, DOMS = {}, CATS = {};
+QS.forEach(q => { QMAP[q.id]=q; QBY[q.exam].push(q); (QBD[q.dom] ||= []).push(q); });
+TS.forEach(t => { TMAP[t.id]=t; TBY[t.exam].push(t); });
+EX_ORDER.forEach(ex => EXAMS[ex].domains.forEach(d => { DOMS[d.id] = {...d, exam:ex}; if (d.cats) Object.entries(d.cats).forEach(([k,v]) => CATS[k] = {id:k, name:v, dom:d.id}); }));
+
+/* ---------- ユーティリティ ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now = () => Date.now();
+const pct = v => Math.round((v||0)*100);
+function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function dkey(t=now()){ const d=new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function parseKey(k){ const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d).getTime(); }
+function weekStart(t=now()){ const d=new Date(t); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); return d.getTime(); }
+function addDays(t,n){ const d=new Date(t); d.setDate(d.getDate()+n); return d.getTime(); }
+function fmtDur(sec){ const m=Math.round(sec/60); if (m<60) return m+'分'; return Math.floor(m/60)+'時間'+(m%60?(m%60)+'分':''); }
+function fmtClock(sec){ sec=Math.max(0,Math.round(sec)); return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'); }
+function md(t){ const d=new Date(t); return (d.getMonth()+1)+'/'+d.getDate(); }
+const WD = ['月','火','水','木','金','土','日'];
+
+/* ---------- アイコン（SVG。大きさは必ずCSSの .ic 系クラスで指定） ---------- */
+const ICONS = {
+  home:'<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>',
+  book:'<path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+  award:'<circle cx="12" cy="9" r="5.5"/><path d="M8.6 13.6 7.2 21l4.8-2.4 4.8 2.4-1.4-7.4"/>',
+  sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  train:'<rect x="5.5" y="3" width="13" height="13" rx="3"/><path d="M5.5 10h13M8.5 20l1.8-4M15.5 20l-1.8-4"/><path d="M9 13h.01M15 13h.01" stroke-width="2.6"/>',
+  sofa:'<path d="M5.5 11V8.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V11"/><path d="M3.5 13.5a2 2 0 0 1 4 0V15h9v-1.5a2 2 0 0 1 4 0V18H3.5z"/><path d="M6 18v2M18 18v2"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',
+  cards:'<rect x="3.5" y="7" width="13" height="13" rx="2.5"/><path d="M7.5 3.5h10.5a2.5 2.5 0 0 1 2.5 2.5v10.5"/>',
+  timer:'<circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.5 1.5M10 3h4"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  chevR:'<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
+  chevL:'<path d="M14.5 5.5 8 12l6.5 6.5"/>',
+  chevD:'<path d="M6 9.5l6 6 6-6"/>',
+  calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  upload:'<path d="M12 16V5M7 10l5-5 5 5M5 20h14"/>',
+  trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>',
+  refresh:'<path d="M19.5 11A7.5 7.5 0 0 0 6 6.6L4.5 8M4.5 4v4h4M4.5 13A7.5 7.5 0 0 0 18 17.4l1.5-1.4M19.5 20v-4h-4"/>',
+  target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12h.01" stroke-width="3"/>',
+  sparkle:'<path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/>',
+  flag:'<path d="M5.5 21V4M5.5 4.5h11l-2 4 2 4h-11"/>',
+  grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+  layers:'<path d="M12 3.5 3 8.5l9 5 9-5z"/><path d="M3 13l9 5 9-5"/>',
+  mountain:'<path d="M3 19.5 9.5 8l4 6.5 2-3 5.5 8z"/>',
+  leaf:'<path d="M5 19c0-8.5 5.5-13.5 14.5-14-.5 9-5.5 14-14.5 14z"/><path d="M5 19l8-8"/>',
+  tri:'<circle cx="8" cy="9" r="4"/><circle cx="16" cy="9" r="4"/><circle cx="12" cy="16" r="4"/>',
+  medal:'<circle cx="12" cy="14" r="6"/><path d="M8.5 9 6 3.5h4L12 8M15.5 9 18 3.5h-4L12 8"/>',
+  pause:'<path d="M9 6v12M15 6v12"/>',
+  arrowR:'<path d="M5 12h14M13 6l6 6-6 6"/>'
+};
+function ic(name, cls=''){ return '<svg class="ic '+cls+'" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">'+(ICONS[name]||'')+'</svg>'; }
+const BRAND = '<svg class="brand-mark" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="var(--text)"/><circle cx="13" cy="13" r="7.2" fill="none" stroke="var(--bg)" stroke-opacity=".22" stroke-width="2.6"/><path d="M13 5.8a7.2 7.2 0 0 1 6.8 4.8" fill="none" stroke="var(--g)" stroke-width="2.6" stroke-linecap="round"/><path d="M19.9 15a7.2 7.2 0 0 1-6.9 5.2" fill="none" stroke="var(--ip)" stroke-width="2.6" stroke-linecap="round"/><path d="M9.2 19.1a7.2 7.2 0 0 1-3.3-7.4" fill="none" stroke="var(--ds)" stroke-width="2.6" stroke-linecap="round"/></svg>';
+
+/* ---------- 状態（localStorage） ---------- */
+function defaults(){
+  return {v:1, created:now(), status:{g:'none',ip:'none',ds:'none'}, examDate:{g:'',ip:'',ds:''},
+    mode:'auto', focus:'auto', goalDays:4, motion:true,
+    q:{}, c:{}, log:{}, mocks:[], badges:{}, flags:{}, session:null, totalSec:0};
+}
+function normalize(d){
+  const b = defaults();
+  const o = Object.assign(b, d||{});
+  o.status = Object.assign(defaults().status, (d&&d.status)||{});
+  o.examDate = Object.assign(defaults().examDate, (d&&d.examDate)||{});
+  ['q','c','log','badges','flags'].forEach(k => { if (!o[k] || typeof o[k]!=='object') o[k] = {}; });
+  if (!Array.isArray(o.mocks)) o.mocks = [];
+  if (o.session && !(o.session.ids||[]).every(id => QMAP[id] || TMAP[id])) o.session = null;
+  return o;
+}
+function load(){ try { const raw = localStorage.getItem(KEY); return raw ? normalize(JSON.parse(raw)) : defaults(); } catch(e){ return defaults(); } }
+let S = load();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast('記録を保存できませんでした。端末の空き容量をご確認ください'); } }
+
+const ui = { tab:'home', exam:'g', stage:false, result:null, lastAct:now(), tick:0, ringPrev:{}, plan:null, awards:[], mockNav:false };
+
+/* ---------- モード ---------- */
+function autoMode(){ const d=new Date(), h=d.getHours(), wd=d.getDay(); const weekday = wd>=1 && wd<=5; return weekday && ((h>=6&&h<10)||(h>=17&&h<22)) ? 'commute' : 'home'; }
+function mode(){ return S.mode==='auto' ? autoMode() : S.mode; }
+
+/* ---------- 記録・集計 ---------- */
+function dayLog(k=dkey()){ return S.log[k] ||= {q:0,c:0,k:0,s:0,ex:{}}; }
+const items = l => l ? (l.q||0)+(l.k||0) : 0;
+function bumpEx(l, ex){ l.ex ||= {}; l.ex[ex] = (l.ex[ex]||0)+1; }
+
+function recordAnswer(id, ok){
+  const t = now(); const first = !S.q[id];
+  const r = S.q[id] ||= {n:0,c:0,s:0,due:0,last:0,lw:false};
+  r.n++;
+  if (ok){
+    r.c++;
+    if (first || r.lw || r.due <= t){ r.s = Math.min(r.s+1, 5); r.due = t + IV[r.s-1]*DAY; }
+    r.lw = false;
+  } else { r.s = 0; r.due = t; r.lw = true; }
+  r.last = t;
+  const l = dayLog(); l.q++; if (ok) l.c++; const ex = QMAP[id].exam; bumpEx(l, ex);
+  if (S.status[ex]==='passed') S.flags.passedReview = (S.flags.passedReview||0)+1;
+}
+function rateCard(id, g){ // g: 'ok' | 'mid' | 'ng'
+  const t = now(); const r = S.c[id] ||= {s:-1,due:0,n:0};
+  const early = r.n>0 && r.due > t;
+  r.n++;
+  if (g==='ok'){ if (!early){ r.s = Math.min(r.s+1, 4); r.due = t + IV[r.s]*DAY; } }
+  else if (g==='mid'){ r.s = 0; r.due = t + IV[0]*DAY; }
+  else { r.s = -1; r.due = t; }
+  r.last = t;
+  const l = dayLog(); l.k++; bumpEx(l, TMAP[id].exam);
+}
+const qMast = id => { const r=S.q[id]; return r ? Math.min(r.s,3)/3 : 0; };
+const cMast = id => { const r=S.c[id]; return r && r.s>=0 ? (r.s+1)/5 : 0; };
+
+function statOf(qs){
+  const t=now(); let m=0,ans=0,n=0,c=0,due=0,stable=0;
+  qs.forEach(q => { const r=S.q[q.id]; m+=qMast(q.id); if (r){ ans++; n+=r.n; c+=r.c; if (r.due<=t) due++; if (r.s>=3) stable++; } });
+  return {m: qs.length? m/qs.length : 0, ans, total:qs.length, n, c, acc: n? c/n : null, due, stable};
+}
+function examStats(ex){
+  const qs = ex==='all' ? QS : QBY[ex]; const ts = ex==='all' ? TS : TBY[ex];
+  const s = statOf(qs); const t=now();
+  let cm=0, cdue=0, cnew=0, learned=0;
+  ts.forEach(x => { const r=S.c[x.id]; if (!r){ cnew++; return; } cm+=cMast(x.id); if (r.due<=t) cdue++; if (r.s>=1) learned++; });
+  s.qm = s.m; s.cm = cm/ts.length; s.m = .75*s.qm + .25*s.cm; s.cdue=cdue; s.cnew=cnew; s.learned=learned; s.tTotal=ts.length;
+  return s;
+}
+const domStats = dom => statOf(QBD[dom]);
+const catStats = cat => statOf(QS.filter(q => q.cat===cat));
+function accLabel(st){ return st.n>=3 ? pct(st.acc)+'%' : '判定中'; }
+
+function weekDays(ws){ return Array.from({length:7}, (_,i) => { const ts=addDays(ws,i); const k=dkey(ts); return {ts, k, l:S.log[k]}; }); }
+function weekSummary(ws){
+  const days = weekDays(ws); let studied=0,q=0,k=0,s=0; const ex={};
+  days.forEach(d => { if (!d.l) return; if (items(d.l)>=DAY_MIN) studied++; q+=d.l.q||0; k+=d.l.k||0; s+=d.l.s||0; Object.entries(d.l.ex||{}).forEach(([e,n])=>ex[e]=(ex[e]||0)+n); });
+  return {days, studied, q, k, s, ex, met: studied >= S.goalDays};
+}
+function allWeeks(){
+  const set = new Set(Object.keys(S.log).map(k => weekStart(parseKey(k))));
+  return [...set].sort((a,b)=>a-b).map(ws => ({ws, ...weekSummary(ws)}));
+}
+const weeksMet = () => allWeeks().filter(w => w.met).length;
+
+/* ---------- 出題の自動構成 ---------- */
+function buildToday(scope, n){
+  const pool = scope==='all' ? QS : QBY[scope]; const t = now();
+  const chosen = new Map(); const add = (q,b) => { if (!chosen.has(q.id) && chosen.size<n) chosen.set(q.id,b); };
+  const nR = Math.round(n*.5), nW = Math.round(n*.3);
+  const due = pool.filter(q => { const r=S.q[q.id]; return r && r.due<=t; })
+    .sort((a,b) => (S.q[b.id].lw - S.q[a.id].lw) || (S.q[a.id].due - S.q[b.id].due));
+  due.slice(0, nR).forEach(q => add(q,'review'));
+  const doms = [...new Set(pool.map(q=>q.dom))].map(d => ({d, st:domStats(d)})).filter(x => x.st.ans>0).sort((a,b) => a.st.m-b.st.m);
+  const weakDoms = doms.slice(0,2).map(x=>x.d);
+  const weak = shuffle(pool.filter(q => weakDoms.includes(q.dom) && !chosen.has(q.id) && qMast(q.id)<1)).sort((a,b) => (!!S.q[b.id]) - (!!S.q[a.id]));
+  const lim = chosen.size + nW; weak.forEach(q => { if (chosen.size<lim) add(q,'weak'); });
+  const unseen = shuffle(pool.filter(q => !S.q[q.id]));
+  unseen.forEach(q => add(q,'new'));
+  due.forEach(q => add(q,'review'));
+  weak.forEach(q => add(q,'weak'));
+  shuffle(pool.slice()).sort((a,b) => qMast(a.id)-qMast(b.id)).forEach(q => add(q,'weak'));
+  const ids = shuffle([...chosen.keys()]); const buckets = Object.fromEntries(chosen);
+  const cnt = {review:0, weak:0, new:0}; Object.values(buckets).forEach(b => cnt[b]++);
+  return {scope, n, ids, buckets, cnt};
+}
+function buildDomain(dom, n){
+  const t=now(); const qs = QBD[dom];
+  const sorted = shuffle(qs.slice()).sort((a,b) => {
+    const ra=S.q[a.id], rb=S.q[b.id];
+    const ka = ra ? (ra.due<=t ? 0 : 1+qMast(a.id)) : .5, kb = rb ? (rb.due<=t ? 0 : 1+qMast(b.id)) : .5;
+    return ka-kb;
+  });
+  const ids = shuffle(sorted.slice(0,n).map(q=>q.id)); const buckets={};
+  ids.forEach(id => { const r=S.q[id]; buckets[id] = !r ? 'new' : r.due<=t ? 'review' : 'weak'; });
+  return {ids, buckets};
+}
+function buildMock(ex, size){
+  const doms = EXAMS[ex].domains.map(d => ({d:d.id, k:QBD[d.id].length}));
+  const total = QBY[ex].length;
+  doms.forEach(x => { x.raw = size*x.k/total; x.n = Math.floor(x.raw); });
+  let rest = size - doms.reduce((a,x)=>a+x.n,0);
+  doms.slice().sort((a,b) => (b.raw-b.n)-(a.raw-a.n)).forEach(x => { if (rest>0 && x.n<x.k){ x.n++; rest--; } });
+  return doms.flatMap(x => shuffle(QBD[x.d].slice()).slice(0,x.n).map(q=>q.id));
+}
+function buildCards(scope, limit, review){
+  const pool = scope==='all' ? TS : TBY[scope]; const t=now();
+  if (review) return shuffle(pool.slice()).sort((a,b)=>cMast(a.id)-cMast(b.id)).slice(0,limit).map(x=>x.id);
+  const due = pool.filter(x => S.c[x.id] && S.c[x.id].due<=t).sort((a,b)=>S.c[a.id].due-S.c[b.id].due);
+  const fresh = pool.filter(x => !S.c[x.id]);
+  return [...due, ...fresh].slice(0,limit).map(x=>x.id);
+}
+const permFor = ids => Object.fromEntries(ids.map(id => [id, shuffle([0,1,2,3])]));
+
+/* ---------- セッション開始 ---------- */
+function canReplace(){
+  if (!S.session) return true;
+  const k = S.session.kind;
+  const msg = k==='mock' ? '中断中の模試があります。破棄して新しく始めますか？' : '途中のセッションがあります。新しく始めますか？（解答済みの記録は残ります）';
+  return confirm(msg);
+}
+function startPractice(opts){
+  if (!canReplace()) return;
+  S.session = {kind:'practice', scope:opts.scope, title:opts.title, ids:opts.ids, buckets:opts.buckets||{}, perm:permFor(opts.ids), i:0, res:[], t0:now()};
+  ui.result = null; save(); openStage();
+}
+function startToday(scope){
+  const n = mode()==='commute' ? 5 : 10;
+  const p = (ui.plan && ui.plan.scope===scope && ui.plan.n===n) ? ui.plan : buildToday(scope, n);
+  ui.plan = null;
+  startPractice({scope, title:'今日の演習', ids:p.ids, buckets:p.buckets});
+}
+function startDomain(dom, n){
+  const d = DOMS[dom]; const p = buildDomain(dom, n);
+  startPractice({scope:d.exam, title:d.name, ids:p.ids, buckets:p.buckets});
+}
+function startMock(ex, kind){
+  if (!canReplace()) return;
+  const cfg = EXAMS[ex].mock[kind]; const ids = buildMock(ex, cfg.n);
+  S.session = {kind:'mock', exam:ex, size:kind, ids, perm:permFor(ids), picks:{}, i:0, limit:cfg.min*60, elapsed:0, t0:now()};
+  ui.result = null; ui.mockNav=false; save(); openStage();
+}
+function startCards(scope, review){
+  const lim = mode()==='commute' ? 10 : 20;
+  let ids = buildCards(scope, lim, review);
+  if (!ids.length){ toast('期限が来ている用語はありません。苦手な順に「おさらい」します'); ids = buildCards(scope, lim, true); review = true; }
+  if (!canReplace()) return;
+  S.session = {kind:'cards', scope, review:!!review, ids, i:0, flipped:false, again:{}, tally:{ok:0,mid:0,ng:0}, t0:now()};
+  ui.result = null; save(); openStage();
+}
+
+/* ---------- バッジ ---------- */
+const domConq = dom => QBD[dom].every(q => { const r=S.q[q.id]; return r && r.c>0 && !r.lw; });
+function mockReach(m){
+  const r = m.c/m.n;
+  if (m.exam!=='ip') return r>=.7;
+  return r>=.7 && EXAMS.ip.domains.every(d => { const x=m.by[d.id]; return x && x[1]>0 && x[0]/x[1]>=.5; });
+}
+const BADGES = [];
+EX_ORDER.forEach(ex => {
+  const E = EXAMS[ex];
+  BADGES.push({id:ex+'-lap', exam:ex, icon:'layers', name:E.name+' ひととおり', desc:'全'+QBY[ex].length+'問に1回以上解答', test:()=>QBY[ex].every(q=>S.q[q.id])});
+  BADGES.push({id:ex+'-dom', exam:ex, icon:'flag', name:E.name+' 分野制覇', desc:'ある分野の全問で、直近の解答が正解', test:()=>E.domains.some(d=>domConq(d.id))});
+  BADGES.push({id:ex+'-domall', exam:ex, icon:'mountain', name:E.name+' 全分野制覇', desc:'すべての分野で分野制覇', test:()=>E.domains.every(d=>domConq(d.id))});
+  BADGES.push({id:ex+'-terms', exam:ex, icon:'cards', name:E.name+' 用語の定着', desc:TBY[ex].length+'語すべてを間隔を空けて2回以上「覚えた」', test:()=>TBY[ex].every(t=>S.c[t.id]&&S.c[t.id].s>=1)});
+  BADGES.push({id:ex+'-mock', exam:ex, icon:'timer', name:E.name+' 模試到達', desc: ex==='ip' ? '15問以上の模試で総合7割・3分野すべて5割以上' : '15問以上の模試で正答率7割以上', test:()=>S.mocks.some(m=>m.exam===ex&&m.n>=15&&mockReach(m))});
+});
+BADGES.push(
+  {id:'review-clear', icon:'refresh', name:'復習完了', desc:'復習を含む演習を終え、復習待ちを0問にした', test:()=>!!S.flags.reviewClear},
+  {id:'stable10', icon:'leaf', name:'定着 10問', desc:'間隔を空けて3回続けて正解した問題が10問', test:()=>QS.filter(q=>S.q[q.id]&&S.q[q.id].s>=3).length>=10},
+  {id:'stable50', icon:'leaf', name:'定着 50問', desc:'間隔を空けて3回続けて正解した問題が50問', test:()=>QS.filter(q=>S.q[q.id]&&S.q[q.id].s>=3).length>=50},
+  {id:'week-goal', icon:'calendar', name:'週間目標達成', desc:'1週間で目標の学習日数に到達', test:()=>weeksMet()>=1},
+  {id:'week-goal4', icon:'calendar', name:'目標達成 4週', desc:'週間目標を達成した週が累計4週', test:()=>weeksMet()>=4},
+  {id:'tri-week', icon:'tri', name:'3資格をめぐる週', desc:'同じ週に3資格すべてを学習', test:()=>allWeeks().some(w=>EX_ORDER.every(e=>w.ex[e]>0))},
+  {id:'passed-review', icon:'book', name:'合格後も磨く', desc:'合格済みの資格で10問復習', test:()=>(S.flags.passedReview||0)>=10},
+  {id:'time5h', icon:'clock', name:'累計5時間', desc:'学習時間の合計が5時間', test:()=>S.totalSec>=5*3600},
+  {id:'mock-first', icon:'medal', name:'はじめての模試', desc:'模試を1回最後まで解いた', test:()=>S.mocks.length>=1}
+);
+function checkBadges(){
+  BADGES.forEach(b => { if (!S.badges[b.id] && b.test()){ S.badges[b.id] = now(); ui.awards.push(b); } });
+  save();
+}
+function showAward(){
+  const b = ui.awards.shift(); if (!b) return;
+  const more = ui.awards.length;
+  const el = document.createElement('div'); el.className='award'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','バッジを獲得しました');
+  el.innerHTML = '<div class="award-card" data-exam="'+(b.exam||'')+'"><div class="medal">'+ic(b.icon)+'</div><div class="eyebrow">バッジを獲得しました</div><h3>'+esc(b.name)+'</h3><p>'+esc(b.desc)+(more? '<br>ほかに '+more+' 件':'' )+'</p><button class="btn btn-primary btn-block" data-act="closeAward">'+(more?'次へ':'閉じる')+'</button></div>';
+  document.body.appendChild(el);
+}
+
+/* ---------- 共通UI部品 ---------- */
+function ring(p, size, key, label, sub){
+  const C = 2*Math.PI*19; const to = C*(1-Math.max(0,Math.min(1,p)));
+  const from = key in ui.ringPrev ? ui.ringPrev[key] : C; ui.ringPrev[key] = to;
+  const sw = size==='lg' ? 3.6 : 4.2;
+  return '<div class="ring-wrap"><svg class="ring ring-'+size+'" viewBox="0 0 44 44" width="58" height="58" aria-hidden="true"><circle class="trk" cx="22" cy="22" r="19" stroke-width="'+sw+'"/><circle class="bar" cx="22" cy="22" r="19" stroke-width="'+sw+'" stroke-dasharray="'+C.toFixed(2)+'" style="stroke-dashoffset:'+from.toFixed(2)+'" data-to="'+to.toFixed(2)+'"/></svg><div class="ring-label"><b>'+label+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div></div>';
+}
+function animateRings(root){ requestAnimationFrame(() => requestAnimationFrame(() => root.querySelectorAll('.ring .bar[data-to]').forEach(c => c.style.strokeDashoffset = c.dataset.to))); }
+function bar(p){ return '<div class="track"><div class="fill" style="width:'+Math.max(0,Math.min(100,p*100)).toFixed(1)+'%"></div></div>'; }
+const STATUS = {passed:'合格済み', planned:'受験予定', none:'未受験'};
+function statusBtn(ex){ const s=S.status[ex]; return '<button class="status '+s+'" data-act="statusSheet" data-arg="'+ex+'" aria-label="合格状況を変更（現在：'+STATUS[s]+'）">'+STATUS[s]+ic('chevD','ic-xs')+'</button>'; }
+function modePill(){
+  const m = mode(); const auto = S.mode==='auto';
+  return '<button class="mode-pill" data-act="modeSheet" aria-label="表示モードを切り替え">'+ic(m==='commute'?'train':'sofa')+(m==='commute'?'通勤':'自宅')+(auto?'<small>自動</small>':'')+'</button>';
+}
+function topbar(){ return '<div class="topbar"><div class="brand">'+BRAND+'<span>DX Coach</span></div>'+modePill()+'</div>'; }
+function resolveFocus(){
+  if (S.focus!=='auto') return S.focus;
+  const planned = EX_ORDER.filter(e => S.status[e]==='planned');
+  return planned.length===1 ? planned[0] : 'all';
+}
+function examTitle(scope){ return scope==='all' ? '3資格' : EXAMS[scope].name; }
+
+/* ---------- 画面：ホーム ---------- */
+function vHome(){
+  const m = mode(); const focus = resolveFocus(); const n = m==='commute' ? 5 : 10;
+  const plan = ui.plan = buildToday(focus, n);
+  const est = examStats(focus);
+  let h = topbar();
+  const d = new Date();
+  h += '<h1 class="title">'+(d.getMonth()+1)+'月'+d.getDate()+'日（'+WD[(d.getDay()+6)%7]+'）</h1>';
+  h += '<p class="subtitle">'+(m==='commute' ? '片手で、5問から。途中でやめても続きから再開できます。' : '腰を据えて、理解の補強と振り返りを。')+'</p>';
+  if (S.session) h += resumeCard();
+  // hero
+  h += '<section class="card hero" data-exam="'+(focus==='all'?'':focus)+'">';
+  h += '<div class="eyebrow">'+(m==='commute'?'通勤モード':'自宅モード')+'・'+examTitle(focus)+'</div><h2>今日の演習</h2>';
+  h += '<p class="small muted">間違えた問題の復習・伸ばしたい分野・まだ解いていない問題を、およそ5：3：2で組み合わせます。</p>';
+  h += '<div class="mix"><span>'+ic('refresh')+'復習 '+plan.cnt.review+'</span><span>'+ic('target')+'弱点 '+plan.cnt.weak+'</span><span>'+ic('sparkle')+'新規 '+plan.cnt.new+'</span><span>'+ic('clock')+'約'+n+'分</span></div>';
+  h += '<div class="chips" role="group" aria-label="対象の資格">'+['all',...EX_ORDER].map(e => '<button class="chip" data-exam="'+(e==='all'?'':e)+'" aria-pressed="'+(focus===e)+'" data-act="focus" data-arg="'+e+'">'+(e==='all'?'':'<i class="dot"></i>')+(e==='all'?'すべて':EXAMS[e].name)+'</button>').join('')+'</div>';
+  h += '<button class="btn btn-primary btn-block" style="margin-top:14px" data-act="startToday" data-arg="'+focus+'">'+ic('play')+n+'問はじめる</button>';
+  h += '<button class="btn btn-quiet btn-block" style="margin-top:10px" data-act="startCards" data-arg="'+focus+'">'+ic('cards')+'用語カード<span class="small faint" style="font-weight:600">期限 '+est.cdue+'・新規 '+est.cnew+'</span></button>';
+  h += '</section>';
+  // week
+  h += weekBlock();
+  // exams
+  h += '<div class="section-h"><h2>資格</h2><span>タップで詳細</span></div><div class="stack">';
+  EX_ORDER.forEach(ex => h += examCard(ex, m));
+  h += '</div>';
+  if (m==='home') h += '<div class="section-h"><h2>自宅でじっくり</h2></div><div class="actions">'+EX_ORDER.map(ex => '<button class="card action" data-exam="'+ex+'" data-act="mockSheet" data-arg="'+ex+'">'+ic('timer')+'<b>'+EXAMS[ex].name+' 模試</b><span>'+EXAMS[ex].mock.mini.n+'問／'+EXAMS[ex].mock.full.n+'問・時間制限つき</span></button>').join('')+'<button class="card action" data-act="tab" data-arg="records">'+ic('award')+'<b>達成の記録</b><span>バッジと週の積み上がり</span></button></div>';
+  h += '<p class="legal">本アプリは非公式の学習支援アプリであり、各試験の主催団体とは関係ありません。問題・解説・用語説明はすべて独自に作成したものです。</p>';
+  return h;
+}
+function resumeCard(){
+  const s = S.session; let title, sub, exam='';
+  if (s.kind==='practice'){ title = s.title+'の続き'; sub = examTitle(s.scope)+'・'+(s.res.length)+' / '+s.ids.length+'問'; exam = s.scope==='all'?'':s.scope; }
+  else if (s.kind==='mock'){ title = EXAMS[s.exam].name+' 模試の続き'; sub = Object.keys(s.picks).length+' / '+s.ids.length+'問・残り '+fmtClock(s.limit-s.elapsed); exam = s.exam; }
+  else { title = '用語カードの続き'; sub = examTitle(s.scope)+'・'+s.i+' / '+s.ids.length+'枚'; exam = s.scope==='all'?'':s.scope; }
+  return '<button class="card resume" data-exam="'+exam+'" data-act="resume"><span class="badge-ic">'+ic(s.kind==='cards'?'cards':s.kind==='mock'?'timer':'play')+'</span><span class="grow"><b style="display:block;font-size:16px">'+esc(title)+'</b><span class="small muted">'+sub+'</span></span>'+ic('chevR','ic-sm')+'</button>';
+}
+function weekBlock(){
+  const ws = weekStart(); const w = weekSummary(ws); const today = dkey();
+  const max = Math.max(20, ...w.days.map(d => items(d.l)));
+  let h = '<div class="section-h"><h2>今週の積み上がり</h2><span>目標 週'+S.goalDays+'日</span></div><section class="card pad">';
+  h += '<div class="row" style="align-items:baseline"><div class="grow"><b style="font-size:22px" class="num">'+w.studied+'日</b><span class="muted small"> / '+S.goalDays+'日 学習</span></div>'+(w.met?'<span class="flag ok">'+ic('check','ic-xs')+'今週の目標達成</span>':'<span class="small faint">1日5問から数えます</span>')+'</div>';
+  h += '<div class="week" role="img" aria-label="今週の学習量（日別・資格別）">';
+  w.days.forEach((d,i) => {
+    const ex = (d.l&&d.l.ex)||{}; const tot = items(d.l);
+    const tip = WD[i]+' '+md(d.ts)+'：'+(tot? EX_ORDER.filter(e=>ex[e]).map(e=>EXAMS[e].name+' '+ex[e]).join('・') : '学習なし');
+    h += '<div class="wcol" title="'+esc(tip)+'">'+(tot>=DAY_MIN?'<i class="wday-done" aria-hidden="true"></i>':'')+'<div class="wbar'+(tot?'':' empty')+'">';
+    EX_ORDER.forEach(e => { if (ex[e]) h += '<i class="wseg" data-exam="'+e+'" style="height:'+(ex[e]/max*72).toFixed(1)+'px;background:var(--accent);animation-delay:'+(i*40)+'ms"></i>'; });
+    h += '</div><span class="wlab'+(d.k===today?' today':'')+'">'+WD[i]+'</span></div>';
+  });
+  h += '</div><div class="legend" style="margin-top:10px">'+EX_ORDER.map(e => '<span><i style="background:var(--'+e+')"></i>'+EXAMS[e].name+'</span>').join('')+'</div>';
+  h += '<p class="small muted" style="margin-top:10px">解答 '+w.q+'問・カード '+w.k+'枚・学習時間 '+fmtDur(w.s)+'</p></section>';
+  return h;
+}
+function examCard(ex, m){
+  const E = EXAMS[ex]; const st = examStats(ex);
+  let h = '<div class="card exam-card" data-exam="'+ex+'" role="button" tabindex="0" data-act="openExam" data-arg="'+ex+'" aria-label="'+E.name+'の詳細を開く">';
+  h += '<div class="exam-head">'+ring(st.m,'sm','home-'+ex, pct(st.m)+'<small style="font-size:10px">%</small>','')+'<div class="grow"><div class="exam-name">'+E.name+'</div><div class="exam-meta">習熟 '+pct(st.m)+'%・復習待ち '+st.due+'問・用語 期限'+st.cdue+'</div>'+statusBtn(ex)+'</div>'+ic('chevR','ic-sm')+'</div>';
+  if (m==='home'){
+    h += '<div class="dbars">'+E.domains.map(d => { const ds=domStats(d.id); return '<div class="dbar"><b>'+d.short+'</b>'+bar(ds.m)+'<span class="pct">'+pct(ds.m)+'%</span></div>'; }).join('')+'</div>';
+  }
+  return h+'</div>';
+}
+
+/* ---------- 画面：資格ページ ---------- */
+function vExam(){
+  const ex = ui.exam, E = EXAMS[ex], m = mode(), st = examStats(ex);
+  let h = topbar();
+  h += '<div class="seg" style="margin-top:14px" role="group" aria-label="資格を選ぶ">'+EX_ORDER.map(e => '<button aria-pressed="'+(e===ex)+'" data-act="examTab" data-arg="'+e+'">'+EXAMS[e].name+'</button>').join('')+'</div>';
+  h += '<div data-exam="'+ex+'">';
+  h += '<h1 class="title">'+E.name+'</h1><div class="row" style="margin-bottom:16px">'+statusBtn(ex)+'<span class="small faint">'+E.syllabus.split('（')[0]+' 対応</span></div>';
+  h += '<section class="card exam-hero">'+ring(st.m,'lg','exam-'+ex, pct(st.m)+'%','習熟度')+'<div class="kpis"><div class="kpi"><b>'+(st.n?pct(st.acc)+'%':'—')+'</b><span>正答率</span></div><div class="kpi"><b>'+st.ans+'<small style="font-size:13px;color:var(--text3)">/'+st.total+'</small></b><span>解いた問題</span></div><div class="kpi"><b>'+st.due+'</b><span>復習待ち</span></div><div class="kpi"><b>'+st.learned+'<small style="font-size:13px;color:var(--text3)">/'+st.tTotal+'</small></b><span>覚えた用語</span></div></div></section>';
+  const n = m==='commute' ? 5 : 10;
+  h += '<div class="actions"><button class="card action" data-act="startToday" data-arg="'+ex+'">'+ic('play')+'<b>今日の演習</b><span>'+n+'問・復習／弱点／新規</span></button><button class="card action" data-act="startCards" data-arg="'+ex+'">'+ic('cards')+'<b>用語カード</b><span>期限 '+st.cdue+'・新規 '+st.cnew+'</span></button>';
+  if (m==='home') h += '<button class="card action wide" data-act="mockSheet" data-arg="'+ex+'">'+ic('timer','ic-lg')+'<span class="grow"><b style="display:block">模試</b><span>ミニ'+E.mock.mini.n+'問・'+E.mock.mini.min+'分／'+E.mock.full.n+'問・'+E.mock.full.min+'分。最後に分野別の結果</span></span>'+ic('chevR','ic-sm')+'</button>';
+  h += '</div>';
+  if (m==='commute') h += '<div class="note" style="margin-top:12px">'+ic('sofa')+'<span>模試・分野の詳細分析・学習計画は自宅モードで表示します（右上で切り替え）。</span></div>';
+  // domains
+  h += '<div class="section-h"><h2>分野別</h2><span>タップで分野演習</span></div><section class="card">';
+  E.domains.forEach(d => {
+    const ds = domStats(d.id);
+    h += '<button class="drow" data-act="domSheet" data-arg="'+d.id+'"><span class="grow"><b>'+d.name+'</b>'+bar(ds.m)+'</span><span class="stat"><b>'+pct(ds.m)+'%</b>正答 '+accLabel(ds)+'</span></button>';
+    if (m==='home' && d.cats){
+      Object.entries(d.cats).forEach(([cid,cn]) => { const cs = catStats(cid); h += '<div class="drow" style="padding-left:30px;min-height:48px;border-top-style:dashed"><span class="grow small muted">'+cn+'</span><span class="stat">'+cs.ans+'/'+cs.total+'問・'+accLabel(cs)+'</span></div>'; });
+    }
+  });
+  h += '</section>';
+  if (m==='home'){
+    h += '<p class="small faint" style="margin:10px 4px 0">習熟度は「間隔を空けて続けて正解した回数」から算出（3回で満点）。正答率は解答3回以上で表示します。</p>';
+    h += planBlock(ex, st);
+    const ms = S.mocks.filter(x => x.exam===ex).slice(-5).reverse();
+    if (ms.length) h += '<div class="section-h"><h2>模試の履歴</h2></div><section class="card">'+ms.map(mockRow).join('')+'</section>';
+    h += '<div class="section-h"><h2>試験について</h2></div><section class="card pad small muted"><p><b style="color:var(--text)">'+E.full+'</b>（主催：'+E.org+'）</p><p style="margin-top:6px">'+E.format+'</p><p style="margin-top:6px">収録内容の対応版：'+E.syllabus+'</p>'+(ex==='ip'?'<p style="margin-top:6px">2027年度から新しい試験制度が予定されています（シラバス案公表済み・内容は変更の可能性あり）。</p>':'')+'<p style="margin-top:6px">日程や最新情報は公式サイトでご確認ください。</p></section>';
+  }
+  h += '</div>';
+  return h;
+}
+function planBlock(ex, st){
+  const s = S.status[ex]; let h = '<div class="section-h"><h2>計画の見直し</h2></div><section class="card">';
+  h += '<div class="set-row"><span class="grow">'+(s==='passed'?'合格日（任意）':'受験予定日')+'</span><input type="date" data-change="examDate" data-arg="'+ex+'" value="'+esc(S.examDate[ex]||'')+'" aria-label="受験予定日"></div>';
+  const remainQ = st.total - st.stable, remainT = st.tTotal - st.learned;
+  let msg;
+  if (s==='passed') msg = '合格済みの資格は「維持」が目的です。復習待ち（いま '+st.due+'問）を中心に、週に数回のペースで十分です。';
+  else if (S.examDate[ex]){
+    const days = Math.ceil((parseKey(S.examDate[ex]) - parseKey(dkey()))/DAY);
+    if (days<0) msg = '設定した日付は過ぎています。結果に合わせて合格状況を更新してください。';
+    else if (days===0) msg = '今日が試験日です。新しいことより、間違えた問題の見直しを。';
+    else { const studyDays = Math.max(1, Math.round(days*S.goalDays/7)); msg = '試験まで'+days+'日。まだ定着していない問題 '+remainQ+'問・用語 '+remainT+'語を、学習日（週'+S.goalDays+'日として約'+studyDays+'日）で割ると、1回あたり問題 約'+Math.max(1,Math.ceil(remainQ/studyDays))+'問・用語 約'+Math.max(1,Math.ceil(remainT/studyDays))+'語が目安です。本アプリの収録範囲は試験範囲の一部なので、公式の情報や教材と併用してください。'; }
+  } else msg = '受験予定日を入れると、残りの問題・用語から1回あたりの目安量を計算します。';
+  h += '<div class="set-col small muted">'+msg+'</div></section>';
+  return h;
+}
+function mockRow(m){
+  const d = new Date(m.ts);
+  return '<div class="drow" data-exam="'+m.exam+'"><span class="grow"><b>'+EXAMS[m.exam].name+'・'+m.n+'問</b><span class="small muted">'+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'・'+fmtDur(m.sec)+'</span></span><span class="stat"><b>'+pct(m.c/m.n)+'%</b>'+m.c+'/'+m.n+'</span></div>';
+}
+
+/* ---------- 画面：達成の記録 ---------- */
+function vRecords(){
+  let h = topbar(); h += '<h1 class="title">達成の記録</h1><p class="subtitle">続けてきたことの証拠です。順位やランダムな報酬はありません。</p>';
+  const all = examStats('all'); const totalAns = QS.reduce((a,q)=>a+(S.q[q.id]?S.q[q.id].n:0),0);
+  h += '<div class="stats">';
+  h += '<div class="card stat-tile"><b>'+fmtDur(S.totalSec)+'</b><span>累計学習時間</span></div>';
+  h += '<div class="card stat-tile"><b>'+totalAns+'</b><span>累計解答数（正答率 '+(all.n?pct(all.acc)+'%':'—')+'）</span></div>';
+  h += '<div class="card stat-tile"><b>'+all.stable+'<small style="font-size:14px;color:var(--text3)"> / '+all.total+'</small></b><span>定着した問題</span></div>';
+  h += '<div class="card stat-tile"><b>'+all.learned+'<small style="font-size:14px;color:var(--text3)"> / '+all.tTotal+'</small></b><span>覚えた用語</span></div>';
+  h += '</div>';
+  // weeks
+  const cur = weekStart(); const weeks = Array.from({length:8}, (_,i) => { const ws = addDays(cur, -7*(7-i)); return {ws, ...weekSummary(ws)}; });
+  const studiedWeeks = weeks.filter(w=>w.studied>0).length;
+  h += '<div class="section-h"><h2>週ごとの継続</h2><span>直近8週</span></div><section class="card pad">';
+  h += '<div class="row"><div class="grow"><b class="num" style="font-size:22px">'+weeksMet()+'週</b><span class="small muted"> 目標達成（累計）</span></div><span class="small muted">直近8週で学習した週 '+studiedWeeks+'</span></div>';
+  h += '<div class="weeks" role="img" aria-label="週ごとの学習日数">';
+  h += '<div class="goal-line" style="bottom:'+(22+S.goalDays/7*80).toFixed(0)+'px" aria-hidden="true"></div>';
+  weeks.forEach((w,i) => { h += '<div class="wk" title="'+md(w.ws)+'〜の週：'+w.studied+'日学習'+(w.met?'（目標達成）':'')+'"><i class="'+(w.met?'met':'')+'" style="height:'+Math.max(3, w.studied/7*80).toFixed(0)+'px;animation-delay:'+(i*50)+'ms"></i><small>'+(i===7?'今週':md(w.ws))+'</small></div>'; });
+  h += '</div><div class="legend" style="margin-top:10px"><span><i style="background:var(--text)"></i>目標達成した週</span><span><i style="background:var(--text3);opacity:.45"></i>学習した週</span><span>点線＝目標 週'+S.goalDays+'日</span></div></section>';
+  // badges
+  const got = BADGES.filter(b => S.badges[b.id]).length;
+  h += '<div class="section-h"><h2>バッジ</h2><span>'+got+' / '+BADGES.length+'</span></div><div class="badges">';
+  BADGES.forEach(b => { const t = S.badges[b.id]; h += '<div class="card bdg'+(t?' got':'')+'" data-exam="'+(b.exam||'')+'"><div class="medal">'+ic(b.icon)+'</div><b>'+esc(b.name)+'</b><span>'+(t? md(t)+' 獲得' : esc(b.desc))+'</span></div>'; });
+  h += '</div>';
+  if (S.mocks.length) h += '<div class="section-h"><h2>模試の履歴</h2></div><section class="card">'+S.mocks.slice(-8).reverse().map(mockRow).join('')+'</section>';
+  return h;
+}
+
+/* ---------- 画面：設定 ---------- */
+function vSettings(){
+  let h = topbar(); h += '<h1 class="title">設定</h1><p class="subtitle">記録はこの端末のブラウザ内にだけ保存されます。</p>';
+  h += '<div class="section-h"><h2>表示モード</h2></div><section class="card"><div class="set-col"><div class="seg">'+[['auto','自動'],['commute','通勤'],['home','自宅']].map(([k,l]) => '<button aria-pressed="'+(S.mode===k)+'" data-act="setMode" data-arg="'+k+'">'+l+'</button>').join('')+'</div><p class="small muted" style="margin-top:10px">自動：平日6〜10時と17〜22時は通勤モード、それ以外は自宅モード。通勤モードは5問・片手操作・要点先出し、自宅モードは10問・詳細解説・分野分析・模試。</p></div></section>';
+  h += '<div class="section-h"><h2>学習の目標</h2></div><section class="card"><div class="set-row"><span class="grow">週の学習日数</span><div class="stepper"><button data-act="goal" data-arg="-1" aria-label="減らす">−</button><output>'+S.goalDays+'日</output><button data-act="goal" data-arg="1" aria-label="増やす">＋</button></div></div><div class="set-col small muted">1日に問題とカードを合わせて5つ以上で「学習した日」になります。休んだ日があっても記録は消えません。</div></section>';
+  h += '<div class="section-h"><h2>合格状況</h2></div><section class="card">';
+  EX_ORDER.forEach(ex => { h += '<div class="set-col" data-exam="'+ex+'"><b><i class="dot" style="display:inline-block;margin-right:8px"></i>'+EXAMS[ex].name+'</b><div class="seg">'+['passed','planned','none'].map(k => '<button aria-pressed="'+(S.status[ex]===k)+'" data-act="setStatus" data-arg="'+ex+':'+k+'">'+STATUS[k]+'</button>').join('')+'</div></div>'; });
+  h += '</section>';
+  h += '<div class="section-h"><h2>演出</h2></div><section class="card"><div class="set-row"><label class="grow" for="motion">アニメーション</label><input id="motion" type="checkbox" class="switch" data-change="motion" '+(S.motion?'checked':'')+'></div><div class="set-col small muted">音は一切鳴りません。端末の「視差効果を減らす」設定にも従います。</div></section>';
+  h += '<div class="section-h"><h2>記録データ</h2></div><section class="card">';
+  h += '<button class="set-row" style="width:100%;text-align:left" data-act="export">'+ic('download')+'<span class="grow">書き出し（JSONファイル）</span>'+ic('chevR','ic-sm')+'</button>';
+  h += '<label class="set-row" style="cursor:pointer">'+ic('upload')+'<span class="grow">読み込み</span>'+ic('chevR','ic-sm')+'<input type="file" accept="application/json,.json" data-change="import" class="sr"></label>';
+  h += '<button class="set-row danger" style="width:100%;text-align:left" data-act="wipe">'+ic('trash')+'<span class="grow">すべての記録を消去</span></button></section>';
+  h += '<div class="section-h"><h2>このアプリについて</h2></div><section class="card pad small muted stack">';
+  h += '<p><b style="color:var(--text)">DX Qualifications Coach</b>　G検定・ITパスポート・DS検定 学習アプリ　v'+APP_VERSION+'</p>';
+  h += '<div class="note">'+ic('info')+'<span>本アプリは<b>非公式</b>の学習支援アプリであり、日本ディープラーニング協会（G検定）、情報処理推進機構（ITパスポート試験）、データサイエンティスト協会（DS検定）をはじめ、各試験の主催団体とは一切関係ありません。資格名・試験名は対象試験を示すためにのみ使用しています。</span></div>';
+  h += '<p>問題・選択肢・解説・用語説明はすべて本アプリのために独自に作成したもので、過去問・公式テキスト・公式例題・市販問題集などからの転載はありません。</p>';
+  h += '<p><b style="color:var(--text)">対応シラバス</b></p><ul style="margin:0;padding-left:1.2em">'+EX_ORDER.map(ex => '<li>'+EXAMS[ex].name+'：'+EXAMS[ex].syllabus+'</li>').join('')+'</ul>';
+  h += '<p>収録数：問題 '+QS.length+'問（'+EX_ORDER.map(ex=>EXAMS[ex].name+' '+QBY[ex].length).join('・')+'）、用語 '+TS.length+'語。模試の結果は学習の目安であり、合否を予測するものではありません。最新の試験情報は各公式サイトでご確認ください。</p>';
+  h += '<p>ホーム画面に追加すると全画面で使えます（Safariの共有ボタン→「ホーム画面に追加」）。</p></section>';
+  return h;
+}
+
+/* ---------- タブ・描画 ---------- */
+const TABS = [['home','ホーム','home'],['exam','資格','book'],['records','記録','award'],['settings','設定','sliders']];
+function renderTabs(){ $('#tabbar').innerHTML = '<nav aria-label="メイン">'+TABS.map(([k,l,i]) => '<button class="tab" data-act="tab" data-arg="'+k+'" '+(ui.tab===k?'aria-current="page"':'')+'>'+ic(i)+l+'</button>').join('')+'</nav>'; }
+function render(){
+  const app = $('#app');
+  const v = ui.tab==='home' ? vHome() : ui.tab==='exam' ? vExam() : ui.tab==='records' ? vRecords() : vSettings();
+  app.innerHTML = '<main class="view">'+v+'</main>';
+  renderTabs(); animateRings(app);
+}
+
+/* ---------- ステージ（演習・カード・模試） ---------- */
+function openStage(){ ui.stage = true; ui.lastAct = now(); renderStage(); }
+function closeStage(){ const el = $('#stage'); if (el) el.remove(); ui.stage = false; ui.result = null; document.body.style.overflow=''; render(); showAward(); }
+function renderStage(scrollTo){
+  let el = $('#stage');
+  if (!el){ el = document.createElement('div'); el.id='stage'; el.className='stage'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); document.body.appendChild(el); document.body.style.overflow='hidden'; }
+  const s = S.session; let html;
+  if (ui.result) html = ui.result.kind==='mock' ? rMockResult() : ui.result.kind==='cards' ? rCardsResult() : rPracticeResult();
+  else if (!s){ closeStage(); return; }
+  else if (s.kind==='practice') html = rPractice();
+  else if (s.kind==='mock') html = rMock();
+  else html = rCards();
+  el.innerHTML = '<div class="stage-in '+mode()+'">'+html+'</div>';
+  animateRings(el);
+  const body = el.querySelector('.stage-body');
+  if (body){ if (scrollTo){ const t = el.querySelector(scrollTo); if (t) body.scrollTo({top: Math.max(0, t.offsetTop - 80), behavior: S.motion ? 'smooth' : 'auto'}); } else body.scrollTop = 0; }
+}
+const BUCKET = {review:['復習','refresh'], weak:['弱点','target'], new:['新規','sparkle']};
+function qHead(q, extra){
+  return '<div class="q-meta"><span class="tag">'+DOMS[q.dom].name+'</span>'+(q.cat?'<span class="tag plain">'+CATS[q.cat].name+'</span>':'')+(extra||'')+'</div>';
+}
+function choiceList(q, perm, state){ // state: {pick, reveal, sel}
+  return '<div class="choices" role="list">'+perm.map((orig,k) => {
+    let cls = 'choice';
+    if (state.reveal){ if (orig===0) cls+=' right'; else if (orig===state.pick) cls+=' wrong'; else cls+=' dim'; }
+    else if (state.sel===orig) cls+=' sel';
+    return '<button class="'+cls+'" '+(state.reveal?'disabled aria-disabled="true"':'data-act="'+state.act+'" data-arg="'+k+'"')+' role="listitem"><span class="key">'+KEYS[k]+'</span><span class="ctext">'+esc(q.ch[orig])+'</span></button>';
+  }).join('')+'</div>';
+}
+function explanation(q, perm, pick, detailed){
+  const wrongs = perm.filter(o => o!==0).map(o => '<li><b>'+KEYS[perm.indexOf(o)]+'　'+esc(q.ch[o])+'</b><br>'+esc(q.why[o-1])+'</li>').join('');
+  let h = '<div class="exp-block"><h3>正解の理由</h3><p><b>'+KEYS[perm.indexOf(0)]+'　'+esc(q.ch[0])+'</b></p><p style="margin-top:6px">'+esc(q.exp)+'</p></div>';
+  const list = '<ul class="why">'+wrongs+'</ul>';
+  if (detailed) h += '<div class="exp-block"><h3>ほかの選択肢がちがう理由</h3>'+list+'</div>';
+  else h += '<details class="more exp-block" style="padding-top:6px;padding-bottom:6px"><summary>'+ic('chevR','ic-sm')+'ほかの選択肢がちがう理由</summary>'+list+'</details>';
+  h += '<p class="tiny faint" style="margin-top:10px">分野：'+EXAMS[q.exam].name+'／'+DOMS[q.dom].name+(q.cat?'／'+CATS[q.cat].name:'')+'　対応：'+EXAMS[q.exam].syllabus.split('（')[0]+'</p>';
+  return h;
+}
+function rPractice(){
+  const s = S.session, id = s.ids[s.i], q = QMAP[id], res = s.res[s.i], perm = s.perm[id], m = mode();
+  const b = BUCKET[s.buckets[id]];
+  let h = '<div class="stage-top" data-exam="'+q.exam+'"><button class="icon-btn" data-act="closeStage" aria-label="中断して閉じる">'+ic('x')+'</button><div class="progress" aria-hidden="true"><i style="width:'+((s.i+(res?1:0))/s.ids.length*100)+'%"></i></div><span class="counter">'+(s.i+1)+' / '+s.ids.length+'</span></div>';
+  h += '<div class="stage-body" data-exam="'+q.exam+'">'+qHead(q, b?'<span class="tag plain">'+ic(b[1],'ic-xs')+b[0]+'</span>':'');
+  h += '<p class="q-text">'+esc(q.q)+'</p>';
+  h += choiceList(q, perm, {pick: res?res.pick:null, reveal: !!res, act:'answer'});
+  if (res){
+    h += '<div class="exp" id="exp"><div class="verdict '+(res.ok?'ok':'ng')+'"><span class="vi">'+ic(res.ok?'check':'x')+'</span>'+(res.ok?'正解':(res.pick<0?'解説を確認しましょう':'不正解'))+'</div>';
+    if (!res.ok) h += '<p class="small muted" style="margin-bottom:4px">この問題は復習に入りました。次の演習で再び出題します。</p>';
+    h += explanation(q, perm, res.pick, m==='home')+'</div>';
+  }
+  h += '</div><div class="stage-foot" data-exam="'+q.exam+'">';
+  h += res ? '<button class="btn btn-primary btn-block" data-act="next">'+(s.i+1<s.ids.length?'次へ':'結果を見る')+ic('arrowR')+'</button>' : '<button class="btn btn-line btn-block" data-act="answer" data-arg="-1">わからない（解説を見る）</button>';
+  return h+'</div>';
+}
+function rPracticeResult(){
+  const r = ui.result; const ex = r.scope==='all' ? '' : r.scope;
+  let h = '<div class="stage-top" data-exam="'+ex+'"><button class="icon-btn" data-act="closeStage" aria-label="閉じる">'+ic('x')+'</button><div class="grow"></div></div><div class="stage-body" data-exam="'+ex+'">';
+  h += '<div class="result-hero">'+ring(r.ok/r.total,'lg','pr-'+r.t, r.ok+'/'+r.total,'正解')+'<h2 style="font-size:22px;font-weight:750">'+(r.ok===r.total?'全問正解です':'おつかれさまでした')+'</h2><p class="muted small" style="margin-top:6px">'+esc(r.title)+'・'+examTitle(r.scope)+'</p></div>';
+  h += '<section class="card">'+r.doms.map(([d,c,n]) => '<div class="field-row" data-exam="'+DOMS[d].exam+'"><span class="small"><b>'+DOMS[d].name+'</b></span><span class="small num">'+c+' / '+n+'</span></div>').join('')+'</section>';
+  h += '<div class="note" style="margin-top:12px">'+ic('refresh')+'<span>'+(r.total-r.ok ? '間違えた '+(r.total-r.ok)+'問は復習に入りました。時間を置いて再び出題します。' : '正解した問題は、1日後→3日後→1週間後…と間隔を広げて確認します。')+(r.reviewLeft? '　いまの復習待ち：'+r.reviewLeft+'問。' : '')+'</span></div>';
+  h += '</div><div class="stage-foot" data-exam="'+ex+'"><div class="btn-row"><button class="btn btn-quiet" data-act="closeStage">閉じる</button><button class="btn btn-primary" data-act="again" data-arg="'+r.scope+'">もう1セット</button></div></div>';
+  return h;
+}
+function finishPractice(){
+  const s = S.session; const ok = s.res.filter(r=>r&&r.ok).length; const by = {};
+  s.res.forEach(r => { const d = QMAP[r.id].dom; by[d] ||= [0,0]; by[d][1]++; if (r.ok) by[d][0]++; });
+  const reviewed = s.ids.filter(id => s.buckets[id]==='review').length;
+  const dueLeft = QS.filter(q => S.q[q.id] && S.q[q.id].due<=now()).length;
+  if (reviewed>=3 && dueLeft===0) S.flags.reviewClear = true;
+  ui.result = {kind:'practice', t:now(), title:s.title, scope:s.scope, total:s.res.length, ok, doms:Object.entries(by).map(([d,[c,n]])=>[d,c,n]), reviewLeft: dueLeft};
+  S.session = null; checkBadges(); renderStage();
+}
+
+/* 用語カード */
+function rCards(){
+  const s = S.session, id = s.ids[s.i], t = TMAP[id], r = S.c[id];
+  const nextOk = r ? (r.due>now() && r.n>0 ? '据え置き' : IV_LABEL[Math.min((r.s)+1,4)]) : IV_LABEL[0];
+  let h = '<div class="stage-top" data-exam="'+t.exam+'"><button class="icon-btn" data-act="closeStage" aria-label="中断して閉じる">'+ic('x')+'</button><div class="progress" aria-hidden="true"><i style="width:'+(s.i/s.ids.length*100)+'%"></i></div><span class="counter">'+(s.i+1)+' / '+s.ids.length+'</span></div>';
+  h += '<div class="stage-body" data-exam="'+t.exam+'"><div class="q-meta"><span class="tag">'+EXAMS[t.exam].name+'</span><span class="tag plain">'+DOMS[t.dom].short+'</span>'+(s.review?'<span class="tag plain">おさらい</span>':(!r?'<span class="tag plain">'+ic('sparkle','ic-xs')+'新規</span>':''))+'</div>';
+  h += '<div class="fc-area"><div class="fc'+(s.flipped?' flipped':'')+'" data-act="flip" role="button" tabindex="0" aria-label="カードをめくる">';
+  h += '<div class="fc-face fc-front"><p class="fc-term">'+esc(t.term)+'</p><p class="fc-hint">意味を思い出してから、タップしてめくる</p></div>';
+  h += '<div class="fc-face fc-back"><h3>'+esc(t.term)+'</h3><p>'+esc(t.mean)+'</p><div class="fc-point"><b>要点</b>'+esc(t.point)+'</div></div>';
+  h += '</div></div></div><div class="stage-foot" data-exam="'+t.exam+'">';
+  if (!s.flipped) h += '<button class="btn btn-primary btn-block" data-act="flip">意味を見る</button>';
+  else h += '<div class="grade"><button class="g-ng" data-act="rate" data-arg="ng">忘れた<small>もう一度</small></button><button class="g-mid" data-act="rate" data-arg="mid">あいまい<small>1日後</small></button><button class="g-ok" data-act="rate" data-arg="ok">覚えた<small>'+nextOk+'</small></button></div>';
+  return h+'</div>';
+}
+function rCardsResult(){
+  const r = ui.result; const ex = r.scope==='all' ? '' : r.scope;
+  let h = '<div class="stage-top" data-exam="'+ex+'"><button class="icon-btn" data-act="closeStage" aria-label="閉じる">'+ic('x')+'</button><div class="grow"></div></div><div class="stage-body" data-exam="'+ex+'">';
+  h += '<div class="result-hero">'+ring(r.mast,'lg','cr-'+r.t, pct(r.mast)+'%','用語の習熟')+'<h2 style="font-size:22px;font-weight:750">'+r.total+'枚 確認しました</h2><p class="muted small" style="margin-top:6px">覚えた '+r.tally.ok+'・あいまい '+r.tally.mid+'・忘れた '+r.tally.ng+'</p></div>';
+  h += '<div class="note">'+ic('calendar')+'<span>「覚えた」用語は1日→3日→1週間→2週間→1か月と間隔を広げて再確認します。「忘れた」用語はこのセット内でもう一度出しました。</span></div>';
+  h += '</div><div class="stage-foot" data-exam="'+ex+'"><button class="btn btn-primary btn-block" data-act="closeStage">閉じる</button></div>';
+  return h;
+}
+function finishCards(){
+  const s = S.session; const uniq = [...new Set(s.ids)];
+  const mast = uniq.reduce((a,id)=>a+cMast(id),0)/uniq.length;
+  ui.result = {kind:'cards', t:now(), scope:s.scope, total:uniq.length, tally:s.tally, mast: examStats(s.scope).cm};
+  S.session = null; checkBadges(); renderStage();
+}
+
+/* 模試 */
+function rMock(){
+  const s = S.session, id = s.ids[s.i], q = QMAP[id], perm = s.perm[id], left = s.limit - s.elapsed;
+  const answered = Object.keys(s.picks).length;
+  let h = '<div class="stage-top" data-exam="'+s.exam+'"><button class="icon-btn" data-act="closeStage" aria-label="中断して閉じる（タイマー停止）">'+ic('pause')+'</button><span id="timer" class="timer'+(left<=120?' low':'')+'" aria-label="残り時間">'+fmtClock(left)+'</span><div class="progress" aria-hidden="true"><i style="width:'+(answered/s.ids.length*100)+'%"></i></div><span class="counter">'+(s.i+1)+' / '+s.ids.length+'</span></div>';
+  h += '<div class="stage-body" data-exam="'+s.exam+'"><div class="q-meta"><span class="tag">'+EXAMS[s.exam].name+' 模試</span><span class="tag plain">解答済み '+answered+'</span></div>';
+  h += '<p class="q-text">'+esc(q.q)+'</p>'+choiceList(q, perm, {sel: s.picks[id], reveal:false, act:'mpick'});
+  if (ui.mockNav){
+    h += '<div class="card pad" style="margin-top:20px"><p class="small muted" style="margin-bottom:10px">問題を選んで移動</p><div class="qgrid">'+s.ids.map((x,k) => '<button class="'+(s.picks[x]!=null?'done':'')+(k===s.i?' cur':'')+'" data-act="mgo" data-arg="'+k+'" aria-label="問'+(k+1)+'">'+(k+1)+'</button>').join('')+'</div></div>';
+  }
+  h += '</div><div class="stage-foot" data-exam="'+s.exam+'"><div class="btn-row"><button class="btn btn-quiet" style="flex:0 0 56px;padding:0" data-act="mprev" aria-label="前の問題" '+(s.i===0?'disabled':'')+'>'+ic('chevL')+'</button><button class="btn btn-quiet" style="flex:0 0 56px;padding:0" data-act="mnav" aria-label="問題一覧">'+ic('grid')+'</button>';
+  h += s.i+1<s.ids.length ? '<button class="btn btn-primary" data-act="mnext">次へ'+ic('chevR','ic-sm')+'</button>' : '<button class="btn btn-accent" data-act="mfinish">採点する</button>';
+  return h+'</div></div>';
+}
+function finishMock(timeUp){
+  const s = S.session; const by = {}; const byCat = {}; let c = 0; const wrong = [];
+  s.ids.forEach(id => {
+    const q = QMAP[id]; const pick = s.picks[id]; const ok = pick===0;
+    by[q.dom] ||= [0,0]; by[q.dom][1]++; if (ok){ by[q.dom][0]++; c++; } else wrong.push({id, pick: pick==null?-1:pick});
+    if (q.cat){ byCat[q.cat] ||= [0,0]; byCat[q.cat][1]++; if (ok) byCat[q.cat][0]++; }
+    recordAnswer(id, ok);
+  });
+  const rec = {exam:s.exam, ts:now(), n:s.ids.length, c, sec:s.elapsed, by};
+  S.mocks.push(rec); if (S.mocks.length>60) S.mocks.shift();
+  ui.result = {kind:'mock', t:now(), rec, byCat, wrong, perm:s.perm, timeUp};
+  S.session = null; checkBadges(); renderStage();
+  if (timeUp) toast('時間になりました。採点しました');
+}
+function rMockResult(){
+  const r = ui.result, m = r.rec, E = EXAMS[m.exam], rate = m.c/m.n, st = examStats(m.exam);
+  let h = '<div class="stage-top" data-exam="'+m.exam+'"><button class="icon-btn" data-act="closeStage" aria-label="閉じる">'+ic('x')+'</button><div class="grow"></div><span class="counter">'+fmtDur(m.sec)+'</span></div><div class="stage-body" data-exam="'+m.exam+'">';
+  h += '<div class="result-hero">'+ring(rate,'lg','mr-'+r.t, pct(rate)+'%','正答率')+'<h2 style="font-size:22px;font-weight:750">'+E.name+' 模試の結果</h2><p class="muted small" style="margin-top:6px">'+m.n+'問中 '+m.c+'問 正解・所要 '+fmtDur(m.sec)+(r.timeUp?'（時間切れ）':'')+'</p></div>';
+  if (E.judge){
+    const fields = E.domains.map(d => { const x = m.by[d.id]||[0,0]; return {d, c:x[0], n:x[1], r: x[1]? x[0]/x[1] : 0}; });
+    const low = fields.filter(f => f.r < .3), thin = fields.filter(f => f.r>=.3 && f.r<.45);
+    let cls='ok', msg;
+    if (low.length){ cls='warn'; msg = low.map(f=>f.d.name).join('・')+'が3割未満です。ITパスポートは総合点が高くても、1分野でも基準（300点／1,000点）を下回ると不合格になります。この分野を優先しましょう。'; }
+    else if (rate < .6){ cls='warn'; msg = '総合の正答率が6割に届いていません。総合評価点600点以上の考え方に照らすと、全体の底上げが必要です。'; }
+    else if (thin.length){ cls='warn'; msg = '総合は6割以上ですが、'+thin.map(f=>f.d.name).join('・')+'に余裕がありません。分野バランスに注意しましょう。'; }
+    else msg = '総合6割以上・全分野3割以上の目安を上回っています。分野バランスも良好です。';
+    h += '<div class="note '+(cls==='warn'?'warn':'')+'">'+ic(cls==='warn'?'flag':'check')+'<span><b>分野バランス</b><br>'+msg+'</span></div>';
+    h += '<p class="tiny faint" style="margin:8px 4px 0">本試験はIRT（項目応答理論）で評価点を算出するため、正答率の単純換算とは一致しません。目安としてご覧ください。縦線は3割の位置です。</p>';
+    h += '<section class="card" style="margin-top:12px">'+fields.map(f => '<div class="field-row"><span><b>'+f.d.name+'</b>　<span class="flag '+(f.r<.3?'ng':f.r<.45?'warn':'ok')+'">'+(f.r<.3?'3割未満':f.r<.45?'余裕少':'目安クリア')+'</span></span><span class="num small">'+f.c+'/'+f.n+'（'+pct(f.r)+'%）</span><div class="track mark30"><div class="fill" style="width:'+pct(f.r)+'%"></div></div></div>'+Object.entries(f.d.cats).map(([cid,cn]) => { const x=r.byCat[cid]; return x? '<div class="field-row" style="padding-left:28px;border-top-style:dashed"><span class="small muted">'+cn+'</span><span class="num small muted">'+x[0]+'/'+x[1]+'</span></div>' : ''; }).join('')).join('')+'</section>';
+  } else {
+    h += '<div class="note">'+ic('info')+'<span>'+E.name+'は合格ラインが公表されていないため、合否の判定は行いません。正答率と習熟度で現在の到達度を示します。</span></div>';
+    h += '<section class="card" style="margin-top:12px"><div class="field-row"><span><b>'+E.name+' 全体の習熟度</b></span><span class="num small">'+pct(st.m)+'%</span>'+bar(st.m)+'</div>'+E.domains.map(d => { const x=m.by[d.id]; if (!x) return ''; return '<div class="field-row"><span class="small"><b>'+d.name+'</b></span><span class="num small">'+x[0]+'/'+x[1]+'（'+pct(x[0]/x[1])+'%）</span>'+bar(x[0]/x[1])+'</div>'; }).join('')+'</section>';
+  }
+  if (r.wrong.length){
+    h += '<div class="section-h"><h2>間違えた問題・未解答</h2><span>'+r.wrong.length+'問</span></div><div class="stack">';
+    r.wrong.forEach(w => { const q = QMAP[w.id], perm = r.perm[w.id];
+      h += '<details class="card more" style="padding:4px 16px 12px"><summary style="align-items:flex-start;padding-top:10px;color:var(--text)">'+ic('chevR','ic-sm')+'<span class="small" style="font-weight:600;line-height:1.6">'+esc(q.q.length>54?q.q.slice(0,54)+'…':q.q)+'</span></summary>';
+      h += '<p class="small" style="margin-top:6px">あなたの解答：'+(w.pick<0?'未解答':KEYS[perm.indexOf(w.pick)]+'　'+esc(q.ch[w.pick]))+'</p>'+explanation(q, perm, w.pick, true)+'</details>'; });
+    h += '</div>';
+  }
+  h += '</div><div class="stage-foot" data-exam="'+m.exam+'"><div class="btn-row"><button class="btn btn-quiet" data-act="closeStage">閉じる</button>'+(r.wrong.length?'<button class="btn btn-primary" data-act="drillWrong">間違いを演習</button>':'')+'</div></div>';
+  return h;
+}
+
+/* ---------- シート・トースト ---------- */
+function openSheet(html){ closeSheet(); const l = $('#layer'); l.innerHTML = '<div class="scrim" data-act="closeSheet"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grabber"></div>'+html+'</div>'; }
+function closeSheet(){ $('#layer').innerHTML = ''; }
+let toastT;
+function toast(msg){ let el = $('#toast'); if (!el){ el = document.createElement('div'); el.id='toast'; el.className='toast'; el.setAttribute('role','status'); document.body.appendChild(el); } el.textContent = msg; el.style.display='block'; el.style.animation='none'; void el.offsetWidth; el.style.animation=''; clearTimeout(toastT); toastT = setTimeout(()=>{ el.style.display='none'; }, 2800); }
+
+function statusSheet(ex){
+  openSheet('<div data-exam="'+ex+'"><h3>'+EXAMS[ex].name+' の合格状況</h3><p class="small muted">表示と計画の目安に使います。いつでも変更できます。</p><div class="opts">'+
+    [['passed','合格済み','維持のための復習を中心に'],['planned','受験予定','受験予定日から1回の目安量を計算'],['none','未受験','まずは全体をひととおり']].map(([k,l,d]) => '<button class="opt" aria-pressed="'+(S.status[ex]===k)+'" data-act="setStatus" data-arg="'+ex+':'+k+'"><span class="grow">'+l+'<small>'+d+'</small></span>'+(S.status[ex]===k?ic('check'):'')+'</button>').join('')+'</div></div>');
+}
+function modeSheet(){
+  const am = autoMode();
+  openSheet('<h3>表示モード</h3><p class="small muted">自動にすると、平日6〜10時・17〜22時は通勤モード、それ以外は自宅モードになります（いまは'+(am==='commute'?'通勤':'自宅')+'の時間帯）。</p><div class="opts">'+
+    [['auto','自動','時間帯で切り替え','clock'],['commute','通勤モード','5問・片手操作・要点を先に','train'],['home','自宅モード','10問・詳細解説・分野分析・模試','sofa']].map(([k,l,d,i]) => '<button class="opt" aria-pressed="'+(S.mode===k)+'" data-act="setMode" data-arg="'+k+'">'+ic(i)+'<span class="grow">'+l+'<small>'+d+'</small></span>'+(S.mode===k?ic('check'):'')+'</button>').join('')+'</div>');
+}
+function domSheet(dom){
+  const d = DOMS[dom], total = QBD[dom].length, ds = domStats(dom);
+  const opts = [...new Set([5, 10, total].filter(n => n<=total))];
+  openSheet('<div data-exam="'+d.exam+'"><div class="eyebrow">'+EXAMS[d.exam].name+'・分野演習</div><h3>'+d.name+'</h3><p class="small muted">収録 '+total+'問・解いた '+ds.ans+'問・正答率 '+accLabel(ds)+'。復習待ちと未解答を優先して出題します。</p><div class="opts">'+opts.map(n => '<button class="opt" data-act="startDomain" data-arg="'+dom+':'+n+'">'+ic('play')+'<span class="grow">'+(n===total?'全'+n+'問':n+'問')+'<small>約'+n+'分</small></span></button>').join('')+'</div></div>');
+}
+function mockSheet(ex){
+  const E = EXAMS[ex];
+  openSheet('<div data-exam="'+ex+'"><div class="eyebrow">自宅モード・模試</div><h3>'+E.name+' 模試</h3><p class="small muted">本番の出題比率に近づけて分野ごとに出題します。途中で解答の変更・見直しができ、中断しても続きから再開できます（中断中はタイマー停止）。'+(E.judge?'結果では分野別の到達度と分野バランスの警告を表示します。':'合格ラインは非公表のため、合否判定は行いません。')+'</p><div class="opts">'+
+    [['mini','ミニ模試'],['full','模試']].map(([k,l]) => '<button class="opt" data-act="startMock" data-arg="'+ex+':'+k+'">'+ic('timer')+'<span class="grow">'+l+' '+E.mock[k].n+'問<small>制限時間 '+E.mock[k].min+'分</small></span></button>').join('')+'</div><p class="tiny faint">本番は'+E.format.split('。')[0]+'。収録問題数の都合で、本番と同じ問題数の模試はありません。</p></div>');
+}
+
+/* ---------- データ入出力 ---------- */
+function doExport(){
+  const data = JSON.stringify({app:'dx-qualifications', key:KEY, version:APP_VERSION, exportedAt:new Date().toISOString(), data:S}, null, 1);
+  const blob = new Blob([data], {type:'application/json'}); const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'dx-coach-backup-'+dkey().replace(/-/g,'')+'.json';
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast('記録を書き出しました');
+}
+function doImport(file){
+  if (!file) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    try {
+      const j = JSON.parse(fr.result); const d = j && j.data ? j.data : j;
+      if (!d || d.v!==1 || typeof d.q!=='object') throw new Error('format');
+      if (!confirm('現在の記録を、読み込んだファイルの内容で置き換えます。よろしいですか？')) return;
+      S = normalize(d); save(); ui.ringPrev = {}; render(); toast('記録を読み込みました');
+    } catch(e){ toast('読み込めませんでした。このアプリで書き出したファイルか確認してください'); }
+  };
+  fr.readAsText(file);
+}
+function doWipe(){
+  if (!confirm('すべての学習記録・バッジ・設定を消去します。元に戻せません。')) return;
+  if (!confirm('本当に消去しますか？（必要なら先に「書き出し」で保存してください）')) return;
+  localStorage.removeItem(KEY); S = defaults(); ui.ringPrev = {}; save(); render(); toast('記録を消去しました');
+}
+
+/* ---------- イベント ---------- */
+const ACTS = {
+  tab: a => { ui.tab = a; closeSheet(); render(); window.scrollTo(0,0); },
+  openExam: a => { ui.exam = a; ui.tab = 'exam'; render(); window.scrollTo(0,0); },
+  examTab: a => { ui.exam = a; render(); },
+  focus: a => { S.focus = a; save(); render(); },
+  statusSheet: a => statusSheet(a),
+  setStatus: a => { const [ex,k] = a.split(':'); S.status[ex] = k; save(); closeSheet(); render(); },
+  modeSheet: () => modeSheet(),
+  setMode: a => { S.mode = a; save(); closeSheet(); render(); toast(a==='auto'?'時間帯で自動切り替えします':a==='commute'?'通勤モードにしました':'自宅モードにしました'); },
+  goal: a => { S.goalDays = Math.max(1, Math.min(7, S.goalDays + Number(a))); save(); render(); },
+  startToday: a => startToday(a),
+  startCards: a => startCards(a),
+  domSheet: a => domSheet(a),
+  startDomain: a => { closeSheet(); const [d,n] = a.split(':'); startDomain(d, Number(n)); },
+  mockSheet: a => mockSheet(a),
+  startMock: a => { closeSheet(); const [ex,k] = a.split(':'); startMock(ex, k); },
+  closeSheet: () => closeSheet(),
+  resume: () => { ui.result = null; openStage(); },
+  closeStage: () => {
+    const s = S.session; save();
+    if (s && !ui.result) toast(s.kind==='mock' ? '模試を中断しました（タイマー停止中）。ホームから再開できます' : '中断しました。ホームの「続きから」で再開できます');
+    closeStage();
+  },
+  answer: a => {
+    const s = S.session; if (!s || s.res[s.i]) return;
+    const k = Number(a); const id = s.ids[s.i]; const pick = k<0 ? -1 : s.perm[id][k]; const ok = pick===0;
+    s.res[s.i] = {id, pick, ok}; recordAnswer(id, ok); save(); renderStage('#exp');
+  },
+  next: () => { const s = S.session; s.i++; if (s.i >= s.ids.length) finishPractice(); else { save(); renderStage(); } },
+  again: a => { closeStage(); startToday(a); },
+  flip: () => { const s = S.session; if (!s || s.kind!=='cards') return; s.flipped = !s.flipped; const fc = $('#stage .fc'); if (fc){ fc.classList.toggle('flipped', s.flipped); const foot = $('#stage .stage-foot'); const tmp = document.createElement('div'); tmp.innerHTML = rCards(); foot.innerHTML = tmp.querySelector('.stage-foot').innerHTML; } save(); },
+  rate: a => {
+    const s = S.session; const id = s.ids[s.i]; rateCard(id, a); s.tally[a]++;
+    if (a==='ng' && !s.again[id]){ s.again[id] = 1; s.ids.push(id); }
+    s.i++; s.flipped = false;
+    if (s.i >= s.ids.length) finishCards(); else { save(); renderStage(); }
+  },
+  mpick: a => { const s = S.session; const id = s.ids[s.i]; s.picks[id] = s.perm[id][Number(a)]; save(); renderStage(); },
+  mprev: () => { const s = S.session; if (s.i>0){ s.i--; save(); renderStage(); } },
+  mnext: () => { const s = S.session; if (s.i<s.ids.length-1){ s.i++; save(); renderStage(); } },
+  mgo: a => { const s = S.session; s.i = Number(a); ui.mockNav = false; save(); renderStage(); },
+  mnav: () => { ui.mockNav = !ui.mockNav; renderStage(ui.mockNav ? '.qgrid' : null); },
+  mfinish: () => { const s = S.session; const un = s.ids.length - Object.keys(s.picks).length; if (confirm(un ? '未解答が'+un+'問あります。採点しますか？' : '採点しますか？')) finishMock(false); },
+  drillWrong: () => { const ids = ui.result.wrong.map(w=>w.id); const ex = ui.result.rec.exam; closeStage(); startPractice({scope:ex, title:'模試の復習', ids: shuffle(ids.slice()), buckets:Object.fromEntries(ids.map(i=>[i,'review']))}); },
+  closeAward: (a, el) => { el.closest('.award').remove(); showAward(); },
+  export: () => doExport(),
+  wipe: () => doWipe()
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const f = ACTS[t.dataset.act]; if (!f) return;
+  e.preventDefault(); e.stopPropagation(); f(t.dataset.arg, t);
+});
+document.addEventListener('keydown', e => {
+  if ((e.key==='Enter'||e.key===' ') && e.target.matches('[role="button"][data-act]')){ e.preventDefault(); e.target.click(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target; const k = t.dataset.change; if (!k) return;
+  if (k==='examDate'){ S.examDate[t.dataset.arg] = t.value; save(); render(); }
+  if (k==='motion'){ S.motion = t.checked; save(); applyMotion(); }
+  if (k==='import'){ doImport(t.files[0]); t.value=''; }
+});
+document.addEventListener('pointerdown', () => { ui.lastAct = now(); }, {passive:true});
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else if (!ui.stage) render(); });
+window.addEventListener('pagehide', save);
+function applyMotion(){ document.documentElement.classList.toggle('reduce', !S.motion); }
+
+/* 1秒ごと：学習時間（操作が2分以上ないと加算しない）と模試タイマー */
+setInterval(() => {
+  if (!ui.stage || document.hidden) return;
+  const s = S.session;
+  if (s && s.kind==='mock' && !ui.result){
+    s.elapsed++; const el = $('#timer'); const left = s.limit - s.elapsed;
+    if (el){ el.textContent = fmtClock(left); el.classList.toggle('low', left<=120); }
+    if (left <= 0){ finishMock(true); return; }
+  }
+  if (now() - ui.lastAct < 120000){ S.totalSec++; dayLog().s++; }
+  if (++ui.tick % 15 === 0) save();
+}, 1000);
+
+/* ホーム画面用アイコン（PNG）を生成 */
+function makeTouchIcon(){
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 180; const x = c.getContext('2d');
+    x.fillStyle = '#16171B'; x.fillRect(0,0,180,180);
+    x.lineWidth = 18; x.lineCap = 'round';
+    x.strokeStyle = 'rgba(255,255,255,.14)'; x.beginPath(); x.arc(90,90,50,0,Math.PI*2); x.stroke();
+    const seg = (col,a0,a1) => { x.strokeStyle = col; x.beginPath(); x.arc(90,90,50,a0,a1); x.stroke(); };
+    const d = Math.PI/180;
+    seg('#7B7BEA',-90*d,10*d); seg('#22AFA0',35*d,125*d); seg('#E07A3C',150*d,240*d);
+    $('#touchIcon').href = c.toDataURL('image/png');
+  } catch(e){}
+}
+
+/* 起動 */
+applyMotion(); makeTouchIcon(); render();
+</script>
+</body>
+</html>

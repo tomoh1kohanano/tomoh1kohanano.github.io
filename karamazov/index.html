@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Karamazov Guide">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#F5F0E6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15120F" media="(prefers-color-scheme: dark)">
+<meta name="description" content="『カラマーゾフの兄弟』（新潮文庫・原卓也訳）を読み進めるための章ごとの解説と図解">
+<title>The Brothers Karamazov Guide｜カラマーゾフの兄弟 解説</title>
+<link rel="apple-touch-icon" id="touch-icon" href="data:,">
+<style>
+:root{
+  --bg:#F5F0E6; --surface:#FFFCF6; --surface2:#EFE8DA; --ink:#29241F; --ink2:#5A5148; --ink3:#8A8074;
+  --line:#E2D8C7; --line2:#C8BBA6; --accent:#7B2332; --accent-ink:#FFFFFF; --accent-soft:#F4E5E2;
+  --shadow:0 1px 2px rgba(70,45,20,.05),0 6px 20px rgba(70,45,20,.05);
+  --sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;
+  --serif:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho",YuMincho,"Noto Serif JP","Noto Serif CJK JP",serif;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+  --tab-h:58px; --measure:34em;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#15120F; --surface:#1E1A16; --surface2:#29231D; --ink:#ECE4D6; --ink2:#BBB0A0; --ink3:#8C8274;
+    --line:#352E27; --line2:#4E453B; --accent:#DE8C92; --accent-ink:#1A1412; --accent-soft:#3A2326;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.9;
+  letter-spacing:.02em;font-feature-settings:"palt" 0;-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(var(--tab-h) + var(--safe-b) + 24px);line-break:strict;overflow-wrap:anywhere}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+h1,h2,h3,h4{margin:0;font-weight:600}
+p{margin:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+/* ---------- 共通レイアウト ---------- */
+#app{max-width:640px;margin:0 auto;padding:0 20px}
+.appbar{position:sticky;top:0;z-index:20;margin:0 -20px;padding:calc(var(--safe-t) + 4px) 8px 4px;
+  display:flex;align-items:center;gap:4px;min-height:calc(52px + var(--safe-t));
+  background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);
+  border-bottom:1px solid transparent;transition:border-color .2s}
+.appbar.scrolled{border-bottom-color:var(--line)}
+.back{display:inline-flex;align-items:center;gap:2px;min-height:44px;min-width:44px;padding:0 10px 0 6px;border-radius:12px;color:var(--accent);font-size:16px}
+.back svg{width:22px;height:22px}
+.appbar-title{flex:1;text-align:center;font-size:15px;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:52px}
+.top-space{height:calc(var(--safe-t) + 20px)}
+
+.eyebrow{font-size:13px;letter-spacing:.12em;color:var(--ink3)}
+.page-head{padding:12px 0 22px}
+.page-head h1{font-family:var(--serif);font-size:30px;line-height:1.4;letter-spacing:.06em}
+.page-head .lead{margin-top:10px;color:var(--ink2);font-size:15px;line-height:1.8}
+.section-title{font-size:13px;letter-spacing:.14em;color:var(--ink3);font-weight:600;margin:34px 0 12px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.prose{max-width:var(--measure)}
+.prose p+p{margin-top:1em}
+.badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:12px;line-height:1;letter-spacing:.06em;font-weight:600;
+  background:var(--surface2);color:var(--ink2);white-space:nowrap}
+.badge.vol{background:transparent;border:1px solid var(--line2)}
+.badge.accent{background:var(--accent-soft);color:var(--accent)}
+
+/* ---------- タブバー ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;
+  padding-bottom:var(--safe-b);background:color-mix(in srgb,var(--surface) 88%,transparent);
+  -webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px);border-top:1px solid var(--line)}
+.tabbar-inner{display:flex;width:100%;max-width:640px}
+.tab{flex:1;height:var(--tab-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink3);font-size:11px;letter-spacing:.08em;font-weight:600}
+.tab svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-current="page"]{color:var(--accent)}
+
+/* ---------- ホーム ---------- */
+.hero{padding:calc(var(--safe-t) + 36px) 0 26px}
+.hero h1{font-family:var(--serif);font-size:34px;line-height:1.35;letter-spacing:.08em;font-weight:600;margin-top:6px}
+.hero .sub{margin-top:6px;color:var(--ink2);font-size:15px;letter-spacing:.1em}
+.bm{background:var(--surface);border-radius:20px;padding:20px 20px 18px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.bm-label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--accent);font-weight:600;letter-spacing:.12em}
+.bm-label svg{width:14px;height:16px;fill:var(--accent)}
+.bm-pos{margin-top:8px;font-family:var(--serif);font-size:21px;line-height:1.5;letter-spacing:.04em}
+.bm-pos small{display:block;font-family:var(--sans);font-size:14px;color:var(--ink2);letter-spacing:.04em;margin-top:2px}
+.volbar{display:flex;gap:4px;margin:18px 0 6px}
+.volbar .seg{position:relative;height:6px;border-radius:3px;background:var(--surface2);overflow:hidden}
+.volbar .seg i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:3px}
+.vollabels{display:flex;gap:4px;font-size:12px;color:var(--ink3);letter-spacing:.06em}
+.vollabels span{text-align:left}
+.btn-primary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;min-height:54px;padding:10px 16px 10px 18px;
+  border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:16px;line-height:1.45}
+.btn-primary small{display:block;font-weight:500;font-size:13px;opacity:.85}
+.btn-primary svg{flex:none;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.bm-hint{margin-top:12px;font-size:13px;color:var(--ink3);line-height:1.7}
+
+.part{margin-top:30px}
+.part-head{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.part-head h2{font-family:var(--serif);font-size:15px;letter-spacing:.16em;color:var(--ink2);font-weight:600}
+.part-head span{font-size:12px;color:var(--ink3)}
+.books{list-style:none;margin:0;padding:0;position:relative}
+.books::before{content:"";position:absolute;left:21px;top:28px;bottom:28px;width:1px;background:var(--line2)}
+.book-row{position:relative;display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 4px 10px 0;border-radius:14px}
+.book-row:active{background:var(--surface2)}
+.b-no{position:relative;z-index:1;flex:none;width:43px;height:43px;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--serif);font-size:17px;background:var(--bg);border:1.5px solid var(--line2);color:var(--ink2)}
+.b-no.done{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.b-no.now{border:2px solid var(--accent);color:var(--accent);background:var(--surface)}
+.b-no.small{font-size:12px;letter-spacing:0}
+.b-main{flex:1;min-width:0}
+.b-title{display:block;font-family:var(--serif);font-size:18px;line-height:1.45;letter-spacing:.04em}
+.b-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;font-size:12.5px;color:var(--ink3);line-height:1.4}
+.chev{flex:none;width:18px;height:18px;stroke:var(--ink3);fill:none;stroke-width:2}
+.b-state{font-size:12px;color:var(--accent);font-weight:600;white-space:nowrap}
+
+/* ---------- 編のページ ---------- */
+.book-head{padding:8px 0 8px}
+.book-head .num{font-family:var(--serif);color:var(--accent);font-size:15px;letter-spacing:.2em}
+.book-head h1{font-family:var(--serif);font-size:30px;line-height:1.4;letter-spacing:.06em;margin-top:2px}
+.book-head .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.intro{margin-top:22px;padding:20px 20px;background:var(--surface);border-radius:18px;border:1px solid var(--line)}
+.intro h2{font-size:13px;letter-spacing:.14em;color:var(--accent);margin-bottom:8px}
+.intro .prose{font-size:17px}
+.points{list-style:none;margin:14px 0 0;padding:0}
+.points li{position:relative;padding-left:20px;margin-top:10px}
+.points li::before{content:"";position:absolute;left:3px;top:.8em;width:7px;height:7px;border-radius:50%;background:var(--accent);opacity:.8}
+
+.toc{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.toc li{display:flex;align-items:center;border-bottom:1px solid var(--line);scroll-margin-top:calc(var(--safe-t) + 64px)}
+.toc a,.toc .toc-t{flex:1;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 2px;line-height:1.5;font-size:16px}
+.toc .n{flex:none;width:44px;font-family:var(--serif);color:var(--ink3);font-size:14px;letter-spacing:.04em}
+.toc .read .n{color:var(--accent)}
+.toc .t{flex:1;font-family:var(--serif)}
+.toc .vol-tag{font-size:11px;color:var(--ink3);border:1px solid var(--line2);border-radius:4px;padding:1px 5px;margin-left:6px;font-family:var(--sans);vertical-align:2px}
+.mark-mini{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--ink3)}
+.mark-mini svg{width:16px;height:19px;stroke:currentColor;stroke-width:1.6;fill:none}
+.mark-mini.on{color:var(--accent)}
+.mark-mini.on svg{fill:currentColor}
+.mark-mini.past{color:var(--accent);opacity:.55}
+
+.ch{margin-top:18px;background:var(--surface);border-radius:20px;border:1px solid var(--line);padding:22px 20px 16px;scroll-margin-top:calc(var(--safe-t) + 64px)}
+.ch-head .ch-no{font-family:var(--serif);font-size:14px;color:var(--accent);letter-spacing:.18em}
+.ch-head h3{font-family:var(--serif);font-size:22px;line-height:1.55;letter-spacing:.04em;margin-top:2px;font-weight:600}
+.ch-head .note{margin-top:6px;font-size:12.5px;color:var(--ink3);line-height:1.6}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:16px;background:var(--surface2);font-size:13.5px;color:var(--ink2);letter-spacing:.02em}
+a.chip{position:relative}
+a.chip::after{content:"";position:absolute;inset:-6px -2px}
+.chip.plain{background:transparent;border:1px dashed var(--line2);color:var(--ink3)}
+.blk{margin-top:18px}
+.blk h4{font-size:12.5px;letter-spacing:.16em;color:var(--ink3);margin-bottom:6px;font-weight:600}
+.blk.read{padding:16px 16px 16px 18px;background:var(--bg);border-radius:14px;border-left:3px solid var(--accent)}
+.blk.read h4{color:var(--accent)}
+.subs{margin-top:18px;border-top:1px solid var(--line)}
+.sub{padding:16px 0 14px;border-bottom:1px solid var(--line)}
+.sub h5{margin:0 0 6px;font-family:var(--serif);font-size:17px;font-weight:600;line-height:1.6}
+.sub h5 .k{display:inline-grid;place-items:center;width:28px;height:28px;margin-right:8px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-family:var(--sans);font-size:13px;vertical-align:1px}
+.ch-foot{display:flex;justify-content:flex-end;margin-top:14px}
+.mark{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line2);font-size:14.5px;color:var(--ink2);font-weight:600}
+.mark svg{width:14px;height:17px;stroke:currentColor;stroke-width:1.8;fill:none}
+.mark.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mark.on svg{fill:currentColor}
+.mark.past{border-color:transparent;color:var(--accent)}
+
+.reveal{display:flex;width:100%;align-items:center;gap:14px;margin-top:14px;min-height:64px;padding:12px 16px;border-radius:14px;
+  border:1px dashed var(--line2);background:repeating-linear-gradient(-45deg,transparent 0 8px,color-mix(in srgb,var(--surface2) 55%,transparent) 8px 9px);text-align:left;line-height:1.5}
+.reveal svg{flex:none;width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:1.7}
+.reveal b{display:block;font-size:15px;color:var(--ink)}
+.reveal small{display:block;font-size:12.5px;color:var(--ink3)}
+.reveal.inline{margin-top:10px;min-height:52px}
+
+.empty-note{margin-top:14px;font-size:14px;color:var(--ink3);line-height:1.8}
+
+/* ---------- 図解 ---------- */
+.dg{margin:22px 0 0;background:var(--surface);border-radius:20px;border:1px solid var(--line);overflow:hidden}
+.dg-cap{padding:20px 20px 4px}
+.dg-cap .eyebrow{color:var(--accent)}
+.dg-cap h3{font-family:var(--serif);font-size:21px;line-height:1.5;letter-spacing:.04em;margin-top:2px}
+.dg-cap p{margin-top:8px;font-size:15px;line-height:1.85;color:var(--ink2)}
+.dg-svg{padding:14px 8px 8px}
+.dg-svg svg{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;font-family:var(--sans)}
+.dg-foot{padding:4px 20px 18px;font-size:13px;color:var(--ink3);line-height:1.7}
+.dg-foot .reveal{margin-top:10px}
+.dg-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 20px;border-top:1px solid var(--line);color:var(--accent);font-size:15px;font-weight:600}
+.dg-link svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.dg-index{list-style:none;margin:0;padding:0}
+.dg-index li+li{margin-top:12px}
+.dg-card{display:flex;gap:14px;align-items:center;padding:16px 14px 16px 16px;min-height:88px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.dg-card:active{background:var(--surface2)}
+.dg-card .ic{flex:none;width:52px;height:52px;border-radius:14px;background:var(--accent-soft);display:grid;place-items:center}
+.dg-card .ic svg{width:30px;height:30px;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dg-card h3{font-family:var(--serif);font-size:18px;line-height:1.45;letter-spacing:.03em}
+.dg-card p{font-size:13.5px;color:var(--ink3);line-height:1.6;margin-top:3px}
+.dg-card .lock{font-size:12px;color:var(--accent);margin-top:4px;font-weight:600}
+
+/* SVG 内のスタイル */
+.sv-l{font-size:14px;font-weight:600;fill:var(--ink)}
+.sv-lb{font-size:15px;font-weight:700;fill:var(--ink)}
+.sv-s{font-size:12px;fill:var(--ink2)}
+.sv-t{font-size:12.5px;fill:var(--ink)}
+.sv-t12{font-size:12px;fill:var(--ink)}
+.sv-l13{font-size:13px;font-weight:600;fill:var(--ink)}
+.sv-lock{font-size:12px;fill:var(--ink3);font-style:italic}
+.sv-acc{fill:var(--accent);font-weight:700}
+.sv-cap{font-size:12px;fill:var(--ink3);font-weight:600;letter-spacing:.1em}
+.sv-lbl{font-size:12px;fill:var(--ink2);paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}
+.sv-lbl.hot{fill:var(--accent);font-weight:600}
+.sv-box{fill:var(--surface);stroke:var(--line2);stroke-width:1.2}
+.sv-box.key{stroke:var(--accent);stroke-width:1.6}
+.sv-box.fill{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2}
+.sv-box.mute{fill:var(--bg);stroke:var(--line2);stroke-dasharray:4 4}
+.sv-box.soft{fill:var(--bg);stroke:none}
+.sv-ln{stroke:var(--ink3);stroke-width:1.5;fill:none}
+.sv-ln.hot{stroke:var(--accent);stroke-width:2.2}
+.sv-ln.dash{stroke-dasharray:6 5}
+.sv-ln.dot{stroke-dasharray:1.5 4;stroke-linecap:round;stroke-width:2}
+.sv-rule{stroke:var(--line);stroke-width:1}
+.sv-band{fill:var(--bg)}
+.sv-strip{fill:var(--accent-soft)}
+.sv-dotm{fill:var(--accent)}
+.sv-dotg{fill:var(--ink3)}
+.sv-arrow{fill:var(--ink3)}
+.sv-arrow.hot{fill:var(--accent)}
+
+/* ---------- 人物 ---------- */
+.people-list{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.people-list li+li{border-top:1px solid var(--line)}
+.person-row{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 14px 12px 16px}
+.person-row:active{background:var(--surface2)}
+.avatar{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:19px;
+  background:var(--surface2);color:var(--ink2)}
+.avatar.fam{background:var(--accent-soft);color:var(--accent)}
+.p-main{flex:1;min-width:0}
+.p-name{display:block;font-family:var(--serif);font-size:17.5px;line-height:1.45;letter-spacing:.03em}
+.p-tag{display:block;font-size:13px;color:var(--ink3);line-height:1.5;margin-top:2px}
+.person-head{display:flex;gap:16px;align-items:center;padding:10px 0 4px}
+.person-head .avatar{width:64px;height:64px;font-size:28px}
+.person-head h1{font-family:var(--serif);font-size:26px;line-height:1.4;letter-spacing:.04em}
+.person-head .full{font-size:13px;color:var(--ink3);line-height:1.6;margin-top:2px}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.pblk{margin-top:24px}
+.pblk h2{font-size:13px;letter-spacing:.14em;color:var(--accent);margin-bottom:6px}
+.note-list{list-style:none;margin:0;padding:0}
+.note-list li{margin-top:10px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.note-list .at{display:block;font-size:12.5px;color:var(--accent);font-weight:600;letter-spacing:.06em;margin-bottom:2px}
+.rel-list{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.rel-list li+li{border-top:1px solid var(--line)}
+.rel-list a{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px}
+.rel-list .avatar{width:36px;height:36px;font-size:15px}
+.rel-list .r-name{font-family:var(--serif);font-size:16px;line-height:1.4}
+.rel-list .r-lbl{display:block;font-size:13px;color:var(--ink3);line-height:1.5}
+.book-links{display:flex;flex-wrap:wrap;gap:8px}
+.book-links a{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:12px;border:1px solid var(--line2);font-size:14px;font-family:var(--serif)}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--tab-h) + var(--safe-b) + 14px);transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:var(--ink);color:var(--bg);font-size:14px;padding:10px 18px;border-radius:22px;transition:.25s;z-index:40;white-space:nowrap;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.foot-note{margin-top:40px;font-size:12.5px;color:var(--ink3);line-height:1.8}
+.foot-note button{color:var(--accent);min-height:44px;text-decoration:underline;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (min-width:600px){body{font-size:17.5px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="tabbar" aria-label="メインメニュー">
+  <div class="tabbar-inner">
+    <a class="tab" href="#/" data-tab="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3-1.2 6-1.2 9 .8 3-2 6-2 9-.8V19c-3-1.2-6-1.2-9 .8-3-2-6-2-9-.8z"/><path d="M12 6.3v13.5"/></svg>
+      <span>読む</span></a>
+    <a class="tab" href="#/people" data-tab="people">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.3 2.8-5.2 5.5-5.2s4.9 1.9 5.5 5.2"/><circle cx="16.8" cy="9.5" r="2.6"/><path d="M15.4 14.2c2.6-.4 4.6 1.2 5.1 4.3"/></svg>
+      <span>人物</span></a>
+    <a class="tab" href="#/diagrams" data-tab="diagrams">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3.5" width="7" height="5" rx="1.5"/><rect x="14" y="3.5" width="7" height="5" rx="1.5"/><rect x="8.5" y="15.5" width="7" height="5" rx="1.5"/><path d="M6.5 8.5v3.5h11V8.5M12 12v3.5"/></svg>
+      <span>図解</span></a>
+  </div>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   コンテンツデータ
+   - BOOKS: 編・章。章に d（詳細解説）があれば章カードとして表示。
+     下巻の詳細解説を追加するときは、該当章に d:{sum,read,people,others} を足し、
+     編の mode を 'detail' にするだけでよい。
+   - 解説文はすべてオリジナルの書き起こし。章題・編題は目次としての表記。
+   ===================================================================== */
+
+const DEFAULT_PROGRESS = '5-5'; // 上巻読了（第5編第5章「大審問官」まで）
+
+const PARTS = [
+  {no:0, title:'序', sub:''},
+  {no:1, title:'第一部', sub:'第一〜三編'},
+  {no:2, title:'第二部', sub:'第四〜六編'},
+  {no:3, title:'第三部', sub:'第七〜九編'},
+  {no:4, title:'第四部', sub:'第十〜十二編・エピローグ'},
+];
+
+const BOOKS = [
+{
+  no:0, part:0, title:'作者の言葉', vol:'上', mode:'review',
+  intro:'本編に入る前の短い前置き。語り手は、これから語るのはアレクセイ・カラマーゾフという青年の伝記だと宣言し、彼が目立つ英雄ではないことを先回りして弁明する。',
+  points:[
+    '語り手は事件のあった町の住人で、出来事を後から振り返って語る立場にいる。全知の作者ではなく、噂や伝聞も交えて語る「町の記録者」という距離感を最初に押さえておくと読みやすい。',
+    '主人公はアリョーシャだと明言される。だが上巻を読み終えた今ふり返ると、物語の多くは彼の周りの人々の激しいドラマで占められている。主人公が「見る人・聞く人」であることの意味は、中巻でいっそう明らかになる。',
+    'この小説は二部構想の前半にあたり、本当に重要なのは続く第二の物語だと予告される。その続編は書かれずに終わった。'
+  ],
+  chapters:[{n:1, t:'作者の言葉'}]
+},
+{
+  no:1, part:1, title:'ある家族の歴史', vol:'上', mode:'review',
+  intro:'物語の土台をつくる編。語り手が皮肉まじりに、カラマーゾフ家の来歴を順番に整理していく。事件らしい事件はまだ起きないが、後のすべての対立の根がここに埋められている。',
+  points:[
+    'フョードルは二度結婚し、最初の妻アデライーダとの間に長男ドミートリイを、二度目の妻ソフィヤとの間にイワンとアレクセイをもうけた。だが父は子どもたちを顧みず、三人はそれぞれ他人の手で、ばらばらに育てられた。',
+    '幼い兄弟の面倒を最初に見たのは、召使のグリゴーリイだった。この老召使の存在は、のちの出来事で思いがけない重みを持つ。',
+    '成人した長男は母の遺産の取り分をめぐって父と揉めている。次男イワンは評論で名を知られる知識人となり、三男アリョーシャは修道院でゾシマ長老に師事している。',
+    '遺産争いを収めるため、長老の庵で一家が顔を合わせる段取りがつく。',
+    '語り手は人物を一面的に裁かない。フョードルの道化ぶりの奥にある卑屈さや寂しさ、アリョーシャの「人を裁かない」性質など、短所と美点を並べて描く書き方に注目しておきたい。'
+  ],
+  diagrams:['family'],
+  chapters:[
+    {n:1, t:'フョードル・パーヴロヴィチ・カラマーゾフ'},
+    {n:2, t:'遠ざけられた長男'},
+    {n:3, t:'二度目の結婚と二人の子供'},
+    {n:4, t:'三男アリョーシャ'},
+    {n:5, t:'長老'}
+  ]
+},
+{
+  no:2, part:1, title:'場違いな会合', vol:'上', mode:'review',
+  intro:'修道院を舞台にした一日。一家の会合が大失敗に終わるまでの騒動の中に、作品全体を貫く二つの「種」がまかれる。長老の不可解な拝礼と、イワンの「すべては許される」という考えである。',
+  points:[
+    '一家と親戚ミウーソフらが修道院に集まるが、フョードルは場をわきまえない道化を演じ続け、会合をかき回す。',
+    'ゾシマ長老は、子を亡くした農婦や、信仰の揺らぐ貴婦人ホフラコワ夫人と面会する。夫人には、口先の愛ではなく日々の「実行的な愛」を説く。',
+    'イワンの教会と国家をめぐる論文が話題になり、「不死への信仰がなければ、すべては許される」という彼の考えが紹介される。',
+    '遅れて来たドミートリイと父が激しく罵り合う。その最中、長老はドミートリイの前に深く身をかがめ、一同を驚かせる。神学生ラキーチンはこの仕草を「一家に事件が起きる予感」と冷笑的に読み解いてみせる。',
+    'フョードルは修道院長の食事の席にまで乗り込んで騒ぎを起こし、会合は完全に決裂する。'
+  ],
+  diagrams:['relation'],
+  chapters:[
+    {n:1, t:'修道院に到着'},
+    {n:2, t:'年とった道化'},
+    {n:3, t:'信者の農婦たち'},
+    {n:4, t:'信仰のうすい貴婦人'},
+    {n:5, t:'アーメン、アーメン'},
+    {n:6, t:'こんな男がなぜ生きているんだ！'},
+    {n:7, t:'出世主義者の神学生'},
+    {n:8, t:'恥さらしな騒ぎ'}
+  ]
+},
+{
+  no:3, part:1, title:'好色な男たち', vol:'上', mode:'review',
+  intro:'カラマーゾフ家の「血」を正面から描く編。召使たちの来歴、ドミートリイの長い告白、父の家での乱闘と、情念の物語が一気に動き出す。金の問題（3千ルーブル）が初めて具体的な形をとるのもこの編である。',
+  points:[
+    '召使グリゴーリイ夫妻と、町の聖痴愚リザヴェータがカラマーゾフ家の風呂場で産み落とした子スメルジャコフの来歴が語られる。彼はフョードルの子だと噂されている。',
+    'ドミートリイは庭のあずまやでアリョーシャに三段階の告白をする。カチェリーナとの出会い（父の公金の穴を埋める金を彼が渡した一件）、その後の婚約、そして彼女から預かった3千ルーブルを使い込んでしまった恥。',
+    'さらに彼は、父がグルーシェンカのために3千ルーブル入りの封筒を用意していると打ち明ける。父の家の食卓では、スメルジャコフが信仰を茶化す屁理屈を披露し、フョードルは息子たちに神と不死はあるかと問う。',
+    'グルーシェンカが来ていると思い込んだドミートリイが父の家に乱入し、父を殴り倒す。',
+    'カチェリーナの家で、カチェリーナとグルーシェンカが対面する。和解に見えた場面は、グルーシェンカの残酷な翻意で決裂する。',
+    '帰り道、ドミートリイは胸を叩いて、そこに耐えがたい「恥」を抱えていると謎めいたことを言う。アリョーシャはリーザから恋文を受け取る。'
+  ],
+  diagrams:['family','money'],
+  chapters:[
+    {n:1, t:'召使部屋で'},
+    {n:2, t:'リザヴェータ・スメルジャーシチャヤ'},
+    {n:3, t:'熱烈な心の告白―詩によせて'},
+    {n:4, t:'熱烈な心の告白―異常な事件によせて'},
+    {n:5, t:'熱烈な心の告白―≪まっさかさま≫'},
+    {n:6, t:'スメルジャコフ'},
+    {n:7, t:'論争'},
+    {n:8, t:'コニャックを飲みながら'},
+    {n:9, t:'好色な男たち'},
+    {n:10, t:'二人の女が同時に'},
+    {n:11, t:'もう一つ、台なしになった評判'}
+  ]
+},
+{
+  no:4, part:2, title:'病的な興奮', vol:'上', mode:'review',
+  intro:'題名どおり、登場人物のほぼ全員が「張りつめすぎた」状態にある編。アリョーシャが町を一日中駆け回るうちに、のちに下巻の中心となる貧しい一家と出会う。',
+  points:[
+    '死期の迫った長老の周りで、苦行者フェラポント神父の偏狭な信仰が描かれる。長老制に反感をもつ修道僧たちの存在が示される。',
+    'アリョーシャは父の家で、長男への恐れと猜疑に揺れるフョードルを見る。',
+    '道端で小学生たちの石の投げ合いに出くわし、一人で多勢に立ち向かう少年に石を投げつけられ、指を噛まれる。',
+    'ホフラコワ夫人の客間では、カチェリーナがドミートリイに一生尽くすと宣言し、イワンはそれを聞いて町を去ると告げる。アリョーシャは二人が本当は惹かれ合っていると口走ってしまう。',
+    'カチェリーナに頼まれた見舞金200ルーブルを届けにスネギリョフの小屋を訪ねると、指を噛んだ少年イリューシャの父こそ、ドミートリイに髭をつかまれ人前で引きずられた退役大尉だった。大尉は一度は金を受け取りかけるが、誇りから踏みにじって走り去る。'
+  ],
+  diagrams:['relation'],
+  chapters:[
+    {n:1, t:'フェラポント神父'},
+    {n:2, t:'父のところで'},
+    {n:3, t:'中学生たちとの結びつき'},
+    {n:4, t:'ホフラコワ夫人の家で'},
+    {n:5, t:'客間での病的な興奮'},
+    {n:6, t:'小屋での病的な興奮'},
+    {n:7, t:'すがすがしい大気のなかでも'}
+  ]
+},
+{
+  no:5, part:2, title:'プロとコントラ', vol:'上・中', mode:'mixed',
+  intro:'「賛成と反対」を意味する題のとおり、信仰をめぐる最大の論争が置かれた編。上巻は第5章「大審問官」で終わり、中巻は第6章から始まる。思想の対決のあとに、事件へ向かう不穏な段取りが静かに組み上がっていく構成に注目。',
+  reviewUntil:5,
+  points:[
+    '第1〜2章：アリョーシャはリーザと将来の結婚を約束する。一方、スメルジャコフが隣家の娘を相手にギターを弾きながら、自分がドミートリイの「見張り役」を頼まれていることを漏らすのを、アリョーシャは偶然耳にする。',
+    '第3章：料亭でイワンとアリョーシャが初めて腰を据えて語り合う。イワンは、生きることへの渇望を「粘っこい若葉」への愛として語る。',
+    '第4章「反逆」：イワンは、罪のない子どもたちが虐待される実例を次々に挙げ、そうした涙を代価にして成り立つ「最後の調和」なら、その入場券は謹んでお返しする、と語る。神を否定するのではなく、神の創った世界を受け入れないという立場である。',
+    '第5章「大審問官」：イワンの創作した物語詩。16世紀のセビリアに再臨したキリストを、老いた大審問官が捕らえ、人間に重すぎる自由を与えたことを一晩かけて責める。キリストは一言も答えず、老人に口づけする。聞き終えたアリョーシャもまた、兄に口づけする。'
+  ],
+  diagrams:['ideas'],
+  diagramsAfter:{7:['timeline']},
+  chapters:[
+    {n:1, t:'密約'},
+    {n:2, t:'ギターを持つスメルジャコフ'},
+    {n:3, t:'兄弟、近づきになる'},
+    {n:4, t:'反逆'},
+    {n:5, t:'大審問官'},
+    {n:6, t:'今のところ、まだきわめて曖昧なものだが', vol:'中', d:{
+      people:['ivan','smerdyakov','fyodor','dmitri','grigory'],
+      sum:'アリョーシャと別れて父の家へ戻るイワンは、理由のわからない重苦しい嫌悪に襲われる。その正体は、門のそばのベンチに座っていたスメルジャコフだった。スメルジャコフは、父とドミートリイの板挟みで怯えていると訴えながら、明日は自分が発作を起こしそうなこと、グリゴーリイ夫妻は持病の治療で深く寝入るはずであること、グルーシェンカの来訪を知らせる「合図」をドミートリイも知っていることを、順に並べてみせる。そして、イワンはモスクワよりチェルマーシニャへ行くのがよいとすすめる。',
+      read:'この会話は、読み返すと「その夜に必要な条件」の一覧になっている。スメルジャコフは何ひとつ提案していない。ただ材料を並べ、相手がどう受け取るかを試している。イワンが怒鳴りつけもせず、奇妙な笑いで応じてしまったことが、二人の間に言葉にならない「了解」が生まれたかのような影を落とす。章題の「曖昧なもの」は、イワン自身がまだ名づけられない感情のこと。発作、合図、寝入る召使、家を離れる次男——ここで並べられた要素は、第8〜9編で一つずつ現実になっていく。'
+    }},
+    {n:7, t:'『賢い人とはちょっと話してもおもしろい』', vol:'中', d:{
+      people:['ivan','fyodor','smerdyakov','grigory'],
+      sum:'その夜イワンは眠れず、階下で女を待つ父の気配に何度も耳を澄ます。翌朝モスクワへ発つと告げると、父は森の売買の件でチェルマーシニャに寄ってくれと頼み込み、イワンは承知する。見送るスメルジャコフに「チェルマーシニャへ行く」と告げると、彼は章題の言葉を返す。だがイワンは途中の駅で行き先をモスクワに変え、車中で自分を卑劣漢だと呟く。同じ日、スメルジャコフは地下室の階段から落ちて発作を起こし、グリゴーリイも腰を痛めて寝込む。',
+      read:'父がイワンを引き留める場面には、子を育てなかった男の不器用な寂しさが滲む。そこから去るイワンの「チェルマーシニャへ」という一言を、スメルジャコフはまるで合図を受け取ったかのように受けとめる。予告どおりの発作、寝込む召使、ひとりで女を待つ父。前章の「曖昧なもの」が着々と形をとっていく。第5編はここで閉じ、物語はいったん修道院へ戻る。この章の出来事は、図解「事件当夜のタイムライン」の起点になる。'
+    }}
+  ]
+},
+{
+  no:6, part:2, title:'ロシアの修道僧', vol:'中', mode:'detail',
+  intro:'第5編のイワンの思想に、作品の中でもっともまとまった形で応える編。筋の進行はほぼ止まり、死を目前にしたゾシマ長老の生涯と教えが、アリョーシャがまとめた手記という形で語られる。語り口ががらりと変わるので戸惑うかもしれないが、ここに置かれた考え——「すべての人がすべての人に対して罪がある」、謙虚な愛、大地への口づけ——は、すぐ次の第7編でアリョーシャ自身の体験として生き直される。長老はイワンを論破しようとはしない。差し出されるのは理屈ではなく、生き方の実例である。',
+  diagrams:['ideas'],
+  chapters:[
+    {n:1, t:'ゾシマ長老と客人たち', d:{
+      people:['zosima','alyosha','dmitri'],
+      others:'パイーシイ神父ら、長老に近い修道僧たち',
+      sum:'死期の迫ったゾシマは、最後の力をふりしぼって親しい修道僧たちと語り合う。戻ってきたアリョーシャに、長老は長兄に会えたかと尋ね、あの日ドミートリイの前に身をかがめたのは、彼の行く手に大きな苦しみが見えたからだと明かす。さらに、アリョーシャをそばに置いてきたのは、若くして死んだ自分の兄によく似ていたからだと打ち明ける。',
+      read:'第2編の不可解な拝礼に、ここで本人の口から説明が与えられる。「苦しみ」が罰ではなく、これから担うべきものとして語られている点に注意したい。アリョーシャはこの日、長兄を探し当てられなかった。明日こそ必ず会いに行けという長老の言葉は、後から読み返すと切実に響く。亡き兄マルケルの面影という告白は、師が弟子に何を託そうとしているかを示し、続く手記への入口になっている。'
+    }},
+    {n:2, t:'今は亡き司祭スヒマ僧ゾシマ長老の生涯より。長老自身の言葉からアレクセイ・カラマーゾフが編纂', d:{
+      people:['zosima','alyosha'],
+      others:'兄マルケル、従卒アファナーシイ、「神秘的な客」ミハイル',
+      sum:'長老が晩年に語った思い出を、アリョーシャが書き留めて編んだという形の伝記部分。四つの小見出しで、少年時代から修道生活に入るまでが語られる。',
+      read:'会話の記録ではなく「弟子が編んだ」形をとることで、語りに聖者伝のような響きが加わる。四つの話はどれも、頑なだった人が一瞬で変わる「転回」の物語である。死を前にした兄、跪いて詫びる若い将校、罪を告白する客。この型は、すぐ次の第7編でアリョーシャ自身に起きることの予告になっている。',
+      subs:[
+        {k:'A', t:'ゾシマ長老の若い兄', s:'長老の八つ年上の兄マルケルは、神を笑う青年だったが、肺病で十七歳の若さで死に向かう中で一変する。召使に仕えられることを詫び、「誰もがすべての人に対して罪がある」「人生はそのまま楽園だ」と語り、小鳥にまで赦しを乞うて亡くなる。この兄の言葉が長老の生涯の出発点になる。'},
+        {k:'B', t:'ゾシマ長老の人生における聖書', s:'幼い日、母に連れられた教会で聞いたヨブ記の朗読が、信仰の原体験として語られる。すべてを奪われてもなお神を讃えたヨブの物語を、長老は生涯読み返した。あわせて、民衆に聖書の物語を語り聞かせることの大切さが説かれる。'},
+        {k:'C', t:'俗界にあったゾシマ長老の青年時代と青春の思い出。決闘', s:'士官学校を出て粗暴な将校となった青年時代。思いを寄せた娘が別の男と結婚したことを恨んで決闘を申し込むが、前夜に従卒アファナーシイを殴ったことが朝になって胸を刺し、彼に頭を下げて詫びる。決闘では相手に先に撃たせ、自分は撃たずに謝罪して、軍を去る決意をする。'},
+        {k:'D', t:'神秘的な客', s:'決闘の一件のあと、町の名士ミハイルが毎晩のように訪ねてくる。彼は十四年前に女性を殺し、その罪を着せられた召使が先に死んだという秘密を抱えていた。長老に背を押されて公の場で告白するが誰にも信じてもらえず、病に倒れて世を去る。死の前に、告白をためらったある夜、長老を殺すつもりで引き返してきたと打ち明ける。'}
+      ]
+    }},
+    {n:3, t:'ゾシマ長老の法話と説教から', d:{
+      people:['zosima','alyosha'],
+      sum:'長老の言葉を主題ごとにまとめた部分。五つの小見出しのあと、長老の最期が短く記される。説教の言葉を語り終えた長老は、椅子から床へ身を下ろし、大地に口づけするようにして静かに息を引き取る。',
+      read:'ここに並ぶ教えは、イワンの論点に驚くほど正確に向き合っている。子どもの苦しみを前に「世界を受け入れない」と言ったイワンに対し、長老は「自分も含めて皆に罪がある」と、苦しみを引き受ける側に立つ。大審問官が人間を「自由に耐えられない弱いもの」と見たのに対し、長老は一人ひとりの愛の力を信じる。どちらが正しいかを作者は決着させず、二つを並べて読者に預けている（図解「思想の対置図」）。最期の大地への口づけは、次の編で弟子が繰り返す身ぶりの予告である。',
+      subs:[
+        {k:'E', t:'ロシアの修道僧と、考えられうるその意義についての数言', s:'修道僧は世を捨てた怠け者と見られがちだが、謙虚さと孤独の中でキリストの姿を損なわずに守り、いつか民衆の救いのために働く、と語られる。'},
+        {k:'F', t:'主人と召使について', s:'主人と召使の隔たりは、魂の上では何の意味ももたない。仕えることを恥とせず、互いに仕え合う世の到来が夢見られる。決闘前夜に殴った従卒と、年月を経て再会した話もここに置かれている。'},
+        {k:'G', t:'祈りと、愛と、他の世界との接触について', s:'毎日死んでいく見知らぬ人々のために祈ること。動物や子ども、草の一本まで、神の創ったすべてを愛すること。人は自分だけでなく、すべての人の罪を引き受けうること。この世のものの根は「他の世界」に通じているという、神秘的な見方も語られる。'},
+        {k:'H', t:'人は同胞の審判者たりうるか？最後まで信ずること', s:'人は他人を裁けない。裁こうとするなら、まず自分がその罪の共犯者であることを知らなければならない。そして、たとえ皆が道を外れても、信じることを最後まで手放すな、と説く。'},
+        {k:'I', t:'地獄と地獄の火について。神秘的な考察', s:'地獄とは「もはや愛することができない」苦しみである、という長老の定義が示される。自ら命を絶った者のためにさえ、ひそかに祈ってよいと語られる。'}
+      ]
+    }}
+  ]
+},
+{
+  no:7, part:3, title:'アリョーシャ', vol:'中', mode:'detail',
+  intro:'中巻の転回点であり、アリョーシャ自身が主役となる唯一の編。師の死の直後に起きた「つまずき」と、そこからの回復が、わずか一昼夜のうちに描かれる。奇跡を期待した人々の失望、ラキーチンの誘い、グルーシェンカとの出会い、そして夢。奇跡が起きないことが、かえって本物の転回につながるという逆説が読みどころ。なお、この編の夜は、第8編のドミートリイの運命の夜と同じ夜である。',
+  diagrams:['relation'],
+  chapters:[
+    {n:1, t:'腐臭', d:{
+      people:['zosima','alyosha'],
+      others:'パイーシイ神父、フェラポント神父',
+      sum:'聖者の遺体は腐らない——そんな奇跡を期待して人々が集まる中、長老の遺体からは思いのほか早く腐臭が立ちはじめる。長老制に反感を抱いていた者たちは勢いづき、苦行者フェラポント神父が乗り込んで悪魔払いのような真似をする。パイーシイ神父はこれをたしなめるが、修道院の動揺は収まらず、アリョーシャも黙ってその場を離れる。',
+      read:'描かれているのは腐臭そのものより、人々がそれをどう「解釈」したかである。生前の徳を手のひらを返したように言い立てる集団の姿は、大審問官の言った「人は奇跡を求める」の生々しい実例になっている。語り手が、本当はこの騒ぎを書きたくなかったとでも言うように筆を進める姿勢もおもしろい。去っていくアリョーシャの背中を、パイーシイ神父が見送る短い場面を覚えておきたい。'
+    }},
+    {n:2, t:'そんな一瞬', d:{
+      people:['alyosha','rakitin','ivan'],
+      sum:'修道院の木立で地面に突っ伏しているアリョーシャを、ラキーチンが見つける。アリョーシャを打ちのめしていたのは信仰の喪失ではなく、最も正しい人が辱められたという「正義」への憤りだった。彼は「神に反逆はしない、ただ神の世界を受け入れないだけだ」とイワンの言葉をなぞり、ラキーチンにすすめられるまま、精進の掟を破ってソーセージとウオツカを口にし、グルーシェンカの家へ行くことを承知する。',
+      read:'「そんな一瞬」とは、清らかな青年が崩れかける一瞬のこと。第5編のイワンの言葉が弟の口から出てくることで、あの議論がアリョーシャの内側に深く入り込んでいたことがわかる。ラキーチンの親切には裏の動機があり、それは次章で明かされる。語り手は、この夜を若者が通り抜けなければならなかった危機として、どこか温かく見守っている。'
+    }},
+    {n:3, t:'一本の葱', d:{
+      people:['grushenka','alyosha','rakitin','dmitri'],
+      sum:'グルーシェンカは、五年前に自分を捨てた「以前の男」——ポーランド人の将校——からの知らせを待ち、着飾って落ち着かない。彼女はふざけてアリョーシャの膝に座るが、長老が亡くなったと聞くと十字を切って身を離す。アリョーシャに「姉さん」と呼ばれた彼女は、生涯にただ一本の葱を施しただけの意地悪な老婆の民話を語り、自分こそその老婆だと泣く。ラキーチンが彼女から金を約束されてアリョーシャを連れてきたことも暴露される。やがて迎えの知らせが届き、彼女はモークロエへ発つ。',
+      read:'堕落させる側とされる側のはずの二人が、互いに一本ずつ「葱」を差し出し合う。誘惑の場面が救いの場面へ反転する構成が見事だ。葱の話の要点は、救いの綱を自分だけのものにしようとした瞬間に、それが切れてしまうこと。去り際にグルーシェンカがドミートリイへ残す短い伝言は、第8編の彼の行動と重ねて読みたい。ラキーチンは苛立ちを隠さずアリョーシャと別れる。'
+    }},
+    {n:4, t:'ガリラヤのカナ', d:{
+      people:['alyosha','zosima'],
+      others:'パイーシイ神父',
+      sum:'夜更けに庵へ戻ったアリョーシャは、棺のそばでパイーシイ神父が読むヨハネ福音書の「カナの婚礼」——キリストが水をぶどう酒に変えた最初の奇跡——を聞くうちにまどろむ。夢の中で長老が婚礼の客として現れ、自分も一本の葱を施したのだと語り、おまえの仕事を始めよと促す。目覚めたアリョーシャは星空の下へ出て大地に身を投げ、泣きながら口づけし、生涯を貫く確信を得る。三日後、彼は長老の言葉どおり修道院を出る。',
+      read:'起きなかった「聖者の奇跡」の代わりに置かれているのは、福音書の、それも人々の喜びのために行われた奇跡である。前章の葱が夢の中で長老の言葉と結びつき、第6編の教え（大地への口づけ、すべてを愛すること）が、ここで弟子の身体を通して実現する。「誰かが自分の魂を訪れた」という感覚は、論理ではなく体験としての信仰を示している。同じ夜、町では長兄がまったく別の一夜を過ごしている。'
+    }}
+  ]
+},
+{
+  no:8, part:3, title:'ミーチャ', vol:'中', mode:'detail',
+  intro:'時間を少し巻き戻し、運命の夜に至るまでのドミートリイの二日間を追う編。「3千ルーブルを返せば、潔白な人間としてグルーシェンカと新しい人生を始められる」——その一念で町じゅうを駆け回る姿は、喜劇と悲劇が紙一重である。最大の読みどころは第4章。語り手は、肝心の瞬間を語らずに飛ばす。何が書かれ、何が書かれていないかに注意して読みたい。',
+  diagramsAfter:{5:['timeline'], 8:['money']},
+  chapters:[
+    {n:1, t:'クジマ・サムソーノフ', d:{
+      people:['dmitri','grushenka','katerina'],
+      others:'老商人サムソーノフ',
+      sum:'グルーシェンカが自分を選ぶかもしれない——その希望に取りつかれたドミートリイは、まずカチェリーナに3千ルーブルを返して身ぎれいになろうと考える。頼った先は、グルーシェンカの後ろ盾である老商人サムソーノフ。父と争っているチェルマーシニャの土地の権利を譲るから金を出してくれと持ちかけるが、老人は内心であざ笑い、父と森の売買を交渉している商人を訪ねてみろと、からかい半分の助言をする。',
+      read:'ドミートリイは、金の問題を名誉の問題として抱えている。「返済」へのこの異様なこだわりは、第9編で明かされる彼の秘密と深く結びついているので、覚えておきたい。サムソーノフの冷たい悪意と、それに気づかず感謝して帰るドミートリイの人の好さとの落差が痛々しい。'
+    }},
+    {n:2, t:'セッター', d:{
+      people:['dmitri'],
+      others:'森の商人ゴルストキン',
+      sum:'時計を質に入れて旅費を作り、ドミートリイは郊外の村へ、猟犬にちなんだあだ名で呼ばれる商人ゴルストキンを訪ねる。ところが相手は泥酔して眠りこけていた。夜通し待つうちに小屋に炭のガスがこもり、彼は倒れかけて、眠る商人まで介抱するはめになる。朝になると商人はまた酔っていて話にならず、彼はまる一日を棒に振ったことを悟る。',
+      read:'第5編第7章で、父がイワンに会いに行ってくれと頼んだのと同じ商人である。父と息子たちの用件が、同じ酔いどれ商人のもとで交差している。ガスで意識を失いかける場面は、時間切れが迫っていることを身体で示しているかのようだ。この夜、修道院では長老が息を引き取っている。'
+    }},
+    {n:3, t:'金鉱', d:{
+      people:['dmitri','grushenka'],
+      others:'ホフラコワ夫人、グルーシェンカの家の女中',
+      sum:'町に戻ったドミートリイは、グルーシェンカをサムソーノフの家まで送り届けたあと、最後の望みをかけてホフラコワ夫人を訪ねる。夫人は熱っぽく「金鉱へお行きなさい」と勧め、小さな聖像まで首にかけてくれるが、金は一銭も出さない。絶望して通りへ出た彼は、グルーシェンカがサムソーノフの家にほとんど留まらなかったと知り、彼女の家へ駆けつける。女中たちは怯えて口を割らない。彼は台所にあった真鍮の杵をつかんで走り出す。',
+      read:'ホフラコワ夫人の場面は喜劇として書かれているが、「金鉱へ」という浮世離れした助言は、誰も彼の切迫を本気で受けとめていないことの表れでもある。そして章の終わりの「杵」は、この編で最も重い小道具だ。誰が、いつ、何のためにそれを手にしたのか——第9編の予審で繰り返し問われることになる。'
+    }},
+    {n:4, t:'闇の中で', d:{
+      people:['dmitri','fyodor','grigory'],
+      sum:'グルーシェンカが父のもとへ行ったと思い込んだドミートリイは、塀を乗り越えて父の家の庭に忍び込む。明かりのついた窓から見えたのは、身なりを整えて一人で女を待つ父の姿だった。彼が「グルーシェンカが来た」という合図を窓に叩くと、父は窓から身を乗り出す。激しい憎しみがこみ上げ、彼はポケットの杵を取り出す——語りはここで途切れる。次の場面で彼は塀の上にいて、足にしがみついた老召使グリゴーリイを杵で殴り倒し、ハンカチで血を拭ってやろうとしたあと、逃げ去る。',
+      read:'作品全体の要となる「空白」。語り手は、窓辺の場面と塀の場面のあいだを意図的に書かない。この空白を誰がどう埋めるのかが、第9編以降の「裁き」のテーマそのものになる。また、倒れたグリゴーリイのもとへ飛び降り、血を拭おうとする一瞬を見落とさないでほしい。人を殺しに来た男の動作としては奇妙なこの優しさに、ドミートリイという人物の核心がある。'
+    }},
+    {n:5, t:'突然の決心', d:{
+      people:['dmitri','grushenka'],
+      others:'官吏ペルホーチン、女中フェーニャ',
+      sum:'グルーシェンカの家に戻ったドミートリイは、彼女が「以前の男」に会いにモークロエへ発ったことを知る。血に汚れた手に分厚い札束を握った彼は、質に入れていた拳銃を受け出しに官吏ペルホーチンを訪ね、さらに商店で酒やご馳走を大量に買い込む。彼の決心は、最後にひと目だけ彼女に会い、夜明けに自分の頭を撃ち抜くことだった。',
+      read:'数時間前まで数ルーブルの金にも困っていた男が、なぜ今は大金を持っているのか——ペルホーチンも店の者も、そして読者も同じことを思う。語り手は答えを伏せたまま、周りの人々の目に映った異様さだけを丁寧に描き込む。ここで目撃された「金額」は、第9編の証言で大きな意味をもつ。身を引いて死ぬという決心には、ロマンチックな自己犠牲と、自分への罰の気持ちとが入り混じっている。'
+    }},
+    {n:6, t:'みずから乗りこむぞ！', d:{
+      people:['dmitri'],
+      others:'御者アンドレイ、宿の主人トリフォン',
+      sum:'三頭立ての馬車でモークロエへ向かう夜道、ドミートリイは御者アンドレイに「おれは地獄へ落ちるだろうか」と問いかける。御者は、キリストが地獄へ降りて罪人たちを解き放ったという言い伝えを引き、あなたは子どものような人だから赦されるでしょうと答える。ドミートリイは神に祈りながら村に着き、グルーシェンカが二人のポーランド人と一緒にいると聞かされる。',
+      read:'学問のない御者の素朴な言葉が、ゾシマ長老の教えとどこかで響き合っている。救いは知識からではなく、素朴な心から来るのかもしれない。死を覚悟した男が、なお神に祈り、なお彼女の幸せを願うという矛盾も、ドミートリイらしい。疾走するトロイカのイメージは、下巻で別の意味を帯びて再び現れる。'
+    }},
+    {n:7, t:'まぎれもない以前の男', d:{
+      people:['dmitri','grushenka'],
+      others:'ポーランド人の「以前の男」とその連れ、青年カルガーノフ、老人マクシーモフ',
+      sum:'宿の一室で、グルーシェンカは「以前の男」であるポーランド人とその連れ、それに地主の青年カルガーノフ、居候の老人マクシーモフと一緒にいた。ドミートリイは場違いな陽気さで加わり、カード賭博が始まるが、ポーランド人たちのいかさまが露見する。ドミートリイが男に金を渡して身を引かせようとすると、相手は額をつり上げようとする。五年間思い続けた男の卑小さを目の当たりにして、グルーシェンカの心は決まる。',
+      read:'「以前の男」の正体は、グルーシェンカの長年の傷が幻想に支えられていたことを暴いてしまう。尊大な言葉づかいと小金への執着の落差は、ほとんど滑稽だ。ドミートリイが金で問題を片づけようとする癖がここでも出ていること、そしてこのとき動いた金の額が、のちの予審で証言の材料になることに注意。'
+    }},
+    {n:8, t:'悪夢', note:'章題について：基礎資料では原卓也訳の目次転記に基づき「悪夢」としているが、文庫現物との最終照合は未確認。', d:{
+      people:['dmitri','grushenka','fyodor'],
+      others:'郡警察署長、検事、予審判事',
+      sum:'村の娘たちの歌と踊り、酒宴が夜通し続く。酔ったグルーシェンカはドミートリイに、愛しているのはあなただけだと告げ、二人はどこか遠くで働きながら新しく生きようと語り合う。だが幸福の絶頂にあっても、ドミートリイの胸には塀のそばで倒れた老人の血のことが重くのしかかっている。夜明け近く、扉が開いて郡警察署長、検事、予審判事らが入ってくる。告げられた容疑は、父殺しだった。',
+      read:'歓喜と恐怖が同時に頂点に達する、第8編の締めくくり。愛を告げられた男が、同じ瞬間に自分を人殺しだと思い込んでいる（ただし彼の頭にあるのはグリゴーリイのことだ）という二重性が、場面を引き裂いている。ここで初めて、読者も父が殺されたことを知る。第4章の空白は、まだ埋まっていない。'
+    }}
+  ]
+},
+{
+  no:9, part:3, title:'予審', vol:'中', mode:'detail',
+  intro:'視点はふたたび町の人々へ。事件がどのように発覚し、役人たちがどう動いたかを順に示したあと、モークロエの宿で夜を徹した取り調べが描かれる。ドミートリイは「魂の苦難の遍歴」を三段階で味わい、ついに最も恥ずかしい秘密を明かす。法と証拠の論理が、一人の人間の内面とどれほど噛み合わないか——それがこの編の主題である。取り調べる側の検事や予審判事も戯画ではなく、職務に忠実な人間として描かれている点に注目したい。',
+  diagramsAfter:{2:['timeline'], 7:['money']},
+  chapters:[
+    {n:1, t:'官吏ペルホーチンの出世の糸口', d:{
+      people:['dmitri'],
+      others:'官吏ペルホーチン、ホフラコワ夫人',
+      sum:'ドミートリイの異様な様子が気にかかった若い官吏ペルホーチンは、深夜にグルーシェンカの家の女中を訪ね、彼が杵を持って出て行ったことを聞き出す。金の出どころを確かめにホフラコワ夫人を叩き起こすと、夫人は3千ルーブルなど貸していないと断言する。警察署長の家へ向かうと、そこには検事らが集まっており、ちょうどフョードルの家で起きた惨事の知らせが届いたところだった。',
+      read:'一人の若い官吏の好奇心と几帳面さが、事件を動かしていく。章題の「出世の糸口」が示すように、語り手はこの騒ぎが誰かにとっては幸運の始まりでもあったことを、皮肉まじりに書き添える。ホフラコワ夫人の否定は、ドミートリイの札束の出どころをいっそう怪しくする決定的な一言になる。'
+    }},
+    {n:2, t:'大騒ぎ', d:{
+      people:['grigory','fyodor','smerdyakov'],
+      others:'グリゴーリイの妻マルファ',
+      sum:'時間を戻して、事件の発覚が語られる。夜中、スメルジャコフの発作の叫び声で目を覚ましたマルファは、夫の姿がないことに気づき、庭で血まみれになって倒れているグリゴーリイを見つける。助けを呼んで主人の部屋を確かめると、フョードルは頭を割られて死んでいた。床には破られて空になった封筒が落ちていた。役人たちは現場を調べ、モークロエへ急行する。',
+      read:'発覚の経緯は手短に語られるが、のちの裁きにかかわる材料が一度に出そろう章である。空の封筒（金を持ち去った者がいる）、重傷を負った召使（犯人と接触した証人）、そして発作で寝込んでいたスメルジャコフ（容疑の外にいる人物）。この三つは一度メモしておくとよい。図解「事件当夜のタイムライン」「3千ルーブルの金の流れ」もあわせて見てほしい。'
+    }},
+    {n:3, t:'魂の苦難の遍歴―第一の苦難', d:{
+      people:['dmitri','grigory'],
+      others:'予審判事、検事',
+      sum:'モークロエの宿で取り調べが始まる。父の死を知って動揺するドミートリイは、グリゴーリイが生きていると聞いた瞬間、歓喜に震える。彼は父を憎んでいたこと、殺してやると口走ったことまで包み隠さず話したうえで、父の血については自分は潔白だと主張する。',
+      read:'予審判事と検事の前で彼がまず見せるのは、驚くほどの率直さだ。だが、自分に不利なことまで進んで語る正直さは、法の場では一つ一つ「供述」として記録されていく。グリゴーリイ生存の知らせへの喜びは、第8編から背負ってきた重荷——自分は人を殺したかもしれない——が下りた瞬間であり、その本心は読者にだけは確かに伝わっている。'
+    }},
+    {n:4, t:'魂の苦難の遍歴―第二の苦難', d:{
+      people:['dmitri'],
+      others:'予審判事、検事',
+      sum:'取り調べは、当日の行動の細部へ進む。サムソーノフ、森の商人、ホフラコワ夫人への金策、そして杵を持ち出した理由。ドミートリイは、自分の名誉にかかわることには答えないと言い張り、取り調べる側との間に溝が深まっていく。',
+      read:'ドミートリイにとって大切なのは「何をしたか」より「どんな気持ちだったか」だが、調書が記録するのは事実だけである。杵を「なんとなく」つかんだという説明が、どれほど不利に響くか、本人だけが気づいていない。二つの言葉——心の言葉と調書の言葉——のすれ違いを味わう章。'
+    }},
+    {n:5, t:'魂の苦難の遍歴―第三の苦難', d:{
+      people:['dmitri','smerdyakov','fyodor'],
+      others:'予審判事、検事',
+      sum:'話は父の家の庭での出来事に及ぶ。ドミートリイは、窓を叩く合図を知っていたのは自分とスメルジャコフだけだと認め、窓辺の父の顔を見て憎しみがこみ上げたこと、しかしその場から逃げたことを語る。だが、あの夜の大金をどこで得たのかについては、頑として口を閉ざす。',
+      read:'合図を知っていたという事実は、彼に不利な状況証拠を一つ増やす。と同時に、それを知る人物がもう一人いたことが、さりげなく調書に残される。取り調べの中でスメルジャコフの名が出ても、ドミートリイはあの臆病者にできるはずがないと退ける。この場面を覚えておくと、のちの展開が立体的に見えてくる。'
+    }},
+    {n:6, t:'検事、ミーチャの尻尾をつかむ', d:{
+      people:['dmitri','grigory'],
+      others:'予審判事、検事',
+      sum:'ドミートリイは服を脱がされ、身体と衣服を調べられる。汚れた下着や靴下を人前にさらす屈辱に、彼は深く傷つく。続いて検事は、意識を取り戻したグリゴーリイが「庭から家へ通じる戸が開いていた」と証言していることを告げる。ドミートリイは、戸は閉まっていたと言い張る。',
+      read:'身体の屈辱と、論理上の追い込みが同じ章で起こる。裸にされた彼は、もはや「名誉」を盾にすることができない。開いていた戸の証言は、自分は窓の外にいただけだという彼の主張と真っ向からぶつかる。どちらが真実かは、まだ誰にもわからない。だが調書は、すでに一つの筋書きに沿って書かれはじめている。'
+    }},
+    {n:7, t:'ミーチャの大きな秘密―一笑に付される', d:{
+      people:['dmitri','katerina'],
+      others:'予審判事、検事',
+      sum:'追い詰められたドミートリイは、ついに金の出どころを明かす。カチェリーナから預かった3千ルーブルのうち、使ったのは実は半分の1500ほどで、残りは布にくるんで縫い込み、一か月のあいだ首から下げていた。半分でも返せば、卑劣漢ではあっても泥棒にはならない——その最後の一線を守るためだった。そして今夜、その袋を引き裂いて使ったのだ、と。検事と予審判事は、この告白をほとんど信じない。',
+      read:'第3編の終わりでドミートリイが胸を叩いて語った「恥」の正体が、ここで明かされる。彼にとって半分を手もとに残していたことは、泥棒にならないためのぎりぎりの誇りであり、それを使ってしまったことこそが何よりの恥だった。だが周囲には、苦しまぎれの作り話にしか聞こえない。彼の道徳の物差しと世間の物差しのずれが、最も鮮やかに表れる章である（図解「3千ルーブルの金の流れ」）。'
+    }},
+    {n:8, t:'証人たちの供述。童', d:{
+      people:['dmitri','grushenka'],
+      others:'宿の主人トリフォン、御者アンドレイ、カルガーノフ、ポーランド人たち',
+      sum:'宿の主人、御者、カルガーノフ、ポーランド人たちの供述が次々にとられる。その多くは、ドミートリイが前回も今回も「3千ルーブル」を使ったと口をそろえる。グルーシェンカも呼ばれ、彼をかばう。疲れ果てたドミートリイは眠り込み、焼け出された村で、痩せた母親の腕の中で泣く赤ん坊（童）の夢を見る。目覚めると、誰かが頭の下に枕を差し入れてくれていた。',
+      read:'証言の積み重ねで「3千ルーブル」が既成事実になっていく過程と、夢の場面との対比が鮮やかだ。なぜ童は貧しいのか、もう誰も泣かずにすむように何かしたい——この問いは、第5編でイワンが掲げた「子どもの苦しみ」と対をなしながら、まったく逆の方向へ向かう。ドミートリイは世界を拒むのではなく、苦しみを引き受けたいと感じる。名も知れぬ誰かの枕の親切が、彼の胸に深く沁みる。'
+    }},
+    {n:9, t:'ミーチャ連行さる', d:{
+      people:['dmitri','grushenka'],
+      others:'カルガーノフ',
+      sum:'調書に署名したドミートリイは、正式に身柄を拘束されることを告げられる。彼は、父を殺してはいないが殺したいと願った自分を、この苦しみによって清めたいと語る。連れて行かれる前にグルーシェンカと別れを交わし、彼女はどこまでもついていくと約束する。カルガーノフは陰で泣き、人間とはいったい何なのかとつぶやく。',
+      read:'「罪は犯していないが、罪を望んだことは引き受ける」——ここでドミートリイは、ゾシマ長老の教え（誰もがすべての人に対して罪がある）に、自分なりの言葉でたどり着いている。長老が第2編で身をかがめた「大きな苦しみ」は、ここから始まる。中巻はこの場面で幕を閉じる。'
+    }}
+  ]
+},
+{
+  no:10, part:4, title:'少年たち', vol:'下', mode:'outline',
+  intro:'舞台は町の少年たちへ移る。第4編で出会ったイリューシャとその級友たち、そして新しく登場する早熟な少年コーリャを軸に、修道院を出たアリョーシャの「世の中での務め」が描かれる。',
+  chapters:[
+    {n:1, t:'コーリャ・クラソートキン'},{n:2, t:'子供たち'},{n:3, t:'生徒'},{n:4, t:'ジューチカ'},
+    {n:5, t:'イリューシャの枕もとで'},{n:6, t:'早熟'},{n:7, t:'イリューシャ'}
+  ]
+},
+{
+  no:11, part:4, title:'兄イワン', vol:'下', mode:'outline',
+  intro:'焦点は次男イワンへ。第5編で彼が語った思想が、どのような形で彼自身に返ってくるのかが問われる編。',
+  chapters:[
+    {n:1, t:'グルーシェンカの家で'},{n:2, t:'病める足'},{n:3, t:'小悪魔'},{n:4, t:'聖歌と秘密'},
+    {n:5, t:'兄さんじゃない、兄さんじゃない！'},{n:6, t:'スメルジャコーフとの最初の面談'},{n:7, t:'二度めの訪問'},
+    {n:8, t:'三度めの、最後の面談'},{n:9, t:'悪魔。イワンの悪夢'},{n:10, t:'『それはあいつが言っていたことだ！』'}
+  ]
+},
+{
+  no:12, part:4, title:'誤審', vol:'下', mode:'outline',
+  intro:'ドミートリイの公判を描く法廷劇。検事と弁護士がそれぞれの「物語」を組み立てて競い合う中で、事実と真実の距離が問われる。',
+  chapters:[
+    {n:1, t:'運命の日'},{n:2, t:'危険な証人たち'},{n:3, t:'医学鑑定と一フントのクルミ'},{n:4, t:'幸運、ミーチャにほほえむ'},
+    {n:5, t:'思いがけぬ破局'},{n:6, t:'検事の論告。性格論'},{n:7, t:'犯行の経緯の概観'},{n:8, t:'スメルジャコーフ論'},
+    {n:9, t:'全速力の心理解剖。疾駆するトロイカ。検事の論告の結末'},{n:10, t:'弁護士の弁論。双刃の刀'},
+    {n:11, t:'金はなかった。強盗もなかった'},{n:12, t:'それに殺人もなかった'},{n:13, t:'売文評論家たち'},{n:14, t:'百姓たち我を張る'}
+  ]
+},
+{
+  no:13, part:4, title:'エピローグ', vol:'下', mode:'outline',
+  intro:'裁判のあとの人々と、少年たちとの場面で、長い物語が閉じられる。「作者の言葉」で予告された続編は書かれなかったが、この結びには続く物語への手がかりがいくつも残されている。',
+  chapters:[
+    {n:1, t:'ミーチャ救出計画'},{n:2, t:'一瞬間嘘がまこととなる'},{n:3, t:'イリューシャの葬式。石のそばでの演説'}
+  ]
+}
+];
+
+/* ---------- 人物（13名）---------- */
+const PEOPLE = [
+{ id:'fyodor', group:'family', short:'フョードル', initial:'フ', full:'フョードル・パーヴロヴィチ・カラマーゾフ', tag:'父・家長', facts:['55歳','地主'],
+  position:'小地主から身を起こし、金貸しや居酒屋の経営で財を成した成り上がり。二度結婚し、三人の息子をもうけたが、どの子も自分では育てなかった。',
+  character:'好色で強欲。人前ではわざと道化を演じて場をかき乱す。一方で、自分が軽蔑されていることをよく知っていて、その屈辱を先回りして笑いに変えている節がある。三男アリョーシャにだけは、珍しく素直な情を見せる。',
+  role:'「カラマーゾフ的なもの」——欲望をどこまでも肯定する生き方——の体現者。グルーシェンカをめぐって長男と争い、物語の中心となる事件の当事者になる。',
+  notes:[
+    {at:'8-4', text:'運命の夜、グルーシェンカの来訪を待って一人窓辺にいる姿が、塀を越えたドミートリイの目に映る。'},
+    {at:'9-2', text:'頭を割られて死んでいるのが発見される。床には、グルーシェンカ宛ての封筒が破られて空のまま落ちていた。'}
+  ],
+  rel:[['dmitri','長男。遺産とグルーシェンカをめぐって激しく対立'],['ivan','次男'],['alyosha','三男。唯一心を許す相手'],['smerdyakov','料理人。私生児だと噂される'],['grushenka','執着の相手。3千ルーブルの封筒を用意'],['grigory','長年仕える召使']],
+  books:[1,2,3,4,5,8,9]
+},
+{ id:'dmitri', group:'family', short:'ドミートリイ', alias:'ミーチャ', initial:'ド', full:'ドミートリイ・フョードロヴィチ・カラマーゾフ', tag:'長男', facts:['28歳','退役将校','愛称ミーチャ'],
+  position:'フョードルと最初の妻アデライーダの子。母方の親族のあいだを転々として育ち、軍に入って将校となったが、退役した。母の遺産の取り分をめぐって父と争っている。カチェリーナの婚約者。',
+  character:'激情家で浪費家、かっとなるとすぐ手が出る。だが恥を知り、自分の卑しさに誰よりも苦しむ人間でもある。高い理想と低い欲望を同時に抱えて引き裂かれている自分を、彼自身がよく知っている。',
+  role:'兄弟の中で最も「生」そのものに近い人物。父との対立が頂点に達し、事件の嫌疑を一身に受ける。中巻後半（第8〜9編）の主人公。',
+  notes:[
+    {at:'8-1', text:'カチェリーナに3千ルーブルを返すため、サムソーノフ、森の商人、ホフラコワ夫人と金策に奔走し、すべて失敗する。'},
+    {at:'8-8', text:'モークロエでグルーシェンカから愛を告げられた直後、父殺しの容疑で取り押さえられる。'},
+    {at:'9-7', text:'予審で、預かった金の半分を胸の袋に縫い込んで持ち歩いていた「秘密」を明かすが、信じてもらえない。'},
+    {at:'9-9', text:'殺してはいないが殺したいと願った自分を、苦しみによって清めたいと語り、連行される。'}
+  ],
+  rel:[['fyodor','父。金と女をめぐる対立'],['katerina','婚約者。恩と負い目で結ばれる'],['grushenka','激しく恋する相手'],['ivan','弟。婚約者の心を奪われつつある'],['alyosha','弟。何でも打ち明ける相手'],['ilyusha','その父を人前で辱めた'],['grigory','幼い日に面倒を見てくれた召使']],
+  books:[1,2,3,8,9]
+},
+{ id:'ivan', group:'family', short:'イワン', initial:'イ', full:'イワン・フョードロヴィチ・カラマーゾフ', tag:'次男', facts:['24歳','評論家'],
+  position:'フョードルと二度目の妻ソフィヤの子。少年時代から優秀で、大学を出て評論で名を知られるようになった。遺産問題のさなか、なぜか父の家に滞在している。',
+  character:'冷静で理知的、他人に心を閉ざしがち。だがその内側には、生きることへの激しい渇望と、子どもの苦しみに対する鋭い痛みを抱えている。',
+  role:'「不死がなければすべては許される」という考えと、物語詩「大審問官」の作者として、作品の思想の一方の極を担う。スメルジャコフは彼の言葉を独自のやり方で受け取っている。カチェリーナとは互いに惹かれ合いながら、素直になれない。',
+  notes:[
+    {at:'5-6', text:'門前でスメルジャコフから、発作、合図、寝込む召使夫妻の話を聞かされ、チェルマーシニャ行きをすすめられる。'},
+    {at:'5-7', text:'父にチェルマーシニャ行きを承知しながら、途中で行き先をモスクワに変える。車中で自分を卑劣漢だと呟く。'}
+  ],
+  rel:[['alyosha','弟。「反逆」と「大審問官」の聞き手'],['katerina','惹かれ合いながら素直になれない'],['smerdyakov','一方的に心酔される'],['dmitri','兄'],['fyodor','父'],['zosima','思想上の対極に立つ人']],
+  books:[1,2,3,4,5]
+},
+{ id:'alyosha', group:'family', short:'アリョーシャ', alias:'アレクセイ', initial:'ア', full:'アレクセイ・フョードロヴィチ・カラマーゾフ', tag:'三男・主人公', facts:['20歳','見習い修道僧'],
+  position:'フョードルと二度目の妻ソフィヤの子。幼くして母を亡くした。修道院でゾシマ長老に師事する見習い修道僧。語り手が「主人公」と呼ぶ人物。',
+  character:'人を裁かず、誰からも自然に愛される。純朴だが愚かではなく、カラマーゾフの血——激しい情熱——が自分の中にも流れていることを感じている。',
+  role:'兄たち、女性たち、少年たちのあいだを行き来する「つなぎ手」。誰もが彼に本音を語るため、読者は彼の目と耳を通して他の人物の内面を知ることになる。',
+  notes:[
+    {at:'7-2', text:'師の遺体の腐臭をめぐる騒ぎに打ちのめされ、ラキーチンに誘われるままグルーシェンカの家へ向かう。'},
+    {at:'7-4', text:'「ガリラヤのカナ」の夢のあと、大地に口づけして確信を取り戻し、三日後に修道院を出る。'}
+  ],
+  rel:[['zosima','師'],['ivan','兄。思想の対話の相手'],['dmitri','兄。告白の聞き手'],['lisa','将来の結婚を約束'],['rakitin','同窓。嫉妬を向けられる'],['grushenka','兄の想い人。第7編で心を通わせる'],['ilyusha','石を投げられ、指を噛まれた少年'],['kolya','下巻で出会う少年']],
+  books:[0,1,2,3,4,5,6,7]
+},
+{ id:'smerdyakov', group:'family', short:'スメルジャコフ', initial:'ス', full:'パーヴェル・フョードロヴィチ・スメルジャコフ', tag:'料理人', facts:['てんかんの持病'],
+  position:'町の聖痴愚リザヴェータがカラマーゾフ家の風呂場で産み落とした子。母はそのまま亡くなり、召使のグリゴーリイ夫妻に育てられた。フョードルの子だと噂されている。モスクワで料理を学び、家の料理人を務める。',
+  character:'無口で潔癖、人を見下したような態度をとる。幼い頃から陰湿なところがあり、信仰を屁理屈でからかう。てんかんの発作を持病としている。',
+  role:'イワンに心酔し、その思想を自分なりに受け取る、影のような存在。父とドミートリイの双方に通じる立場にあり、家の内情を最もよく知る人物でもある。',
+  notes:[
+    {at:'5-6', text:'イワンに、明日は発作を起こしそうだ、合図はドミートリイも知っている、と意味ありげに語る。'},
+    {at:'5-7', text:'イワンの出発の日、地下室へ落ちて発作を起こし、寝込む。'},
+    {at:'9-2', text:'事件の夜は発作が続き、離れの寝床にいたとされている。'}
+  ],
+  rel:[['fyodor','主人。父だと噂される'],['grigory','育ての親'],['ivan','心酔する相手'],['dmitri','見張り役をさせられ、怯えている']],
+  books:[3,5,9]
+},
+{ id:'grushenka', group:'center', short:'グルーシェンカ', initial:'グ', full:'アグラフェーナ・アレクサンドロヴナ・スヴェトロワ', tag:'父と長男が争う女性', facts:['22歳'],
+  position:'十七歳のとき将校に捨てられ、その後、老商人サムソーノフの庇護のもとで金を貯めてきた女性。町では男を手玉にとる「悪女」として知られている。',
+  character:'気まぐれで誇り高く、男たちを翻弄しているように見える。だが捨てられた傷を抱え続けており、根は情が深い。善と悪のあいだで激しく揺れる。',
+  role:'フョードルとドミートリイの争いの火種。第7編ではアリョーシャを救う側にまわり、第8編で自分の心を決める。',
+  notes:[
+    {at:'7-3', text:'アリョーシャに「一本の葱」の話を語る。彼に「姉さん」と呼ばれ、互いに救われる。'},
+    {at:'8-7', text:'五年ぶりに会った「以前の男」の卑小さを知る。'},
+    {at:'8-8', text:'ドミートリイに、愛しているのはあなただけだと告げる。'}
+  ],
+  rel:[['dmitri','激しく愛される相手'],['fyodor','金で誘われる'],['katerina','対面し、決裂した'],['alyosha','「姉さん」と呼んでくれた相手'],['rakitin','親戚']],
+  books:[3,7,8,9]
+},
+{ id:'katerina', group:'center', short:'カチェリーナ', alias:'カーチャ', initial:'カ', full:'カチェリーナ・イワーノヴナ・ヴェルホフツェワ', tag:'ドミートリイの婚約者', facts:['中佐の娘'],
+  position:'中佐の娘。父が公金に穴をあけた窮地を、ドミートリイが金を渡して救った。のちに裕福な親類の遺産を得て、彼と婚約した。',
+  character:'誇り高く気丈。恩義と自尊心が絡み合い、愛と義務の区別がつかなくなっている。人前で自己犠牲を宣言してしまう激しさがある。',
+  role:'ドミートリイの婚約者でありながら、イワンと惹かれ合っている。彼女がドミートリイに託した3千ルーブルが、事件の金の謎の出発点になる。',
+  notes:[],
+  rel:[['dmitri','婚約者。恩と負い目の関係'],['ivan','惹かれ合う相手'],['grushenka','恋敵。対面し決裂'],['alyosha','相談相手'],['ilyusha','その父に見舞金を託した']],
+  books:[3,4,8,9]
+},
+{ id:'zosima', group:'center', short:'ゾシマ長老', initial:'ゾ', full:'ゾシマ長老（俗名ジノーヴィー）', tag:'修道院の長老', facts:['スヒマ僧','アリョーシャの師'],
+  position:'町の修道院で人々の崇敬を集める長老。悩みを抱えた人々が遠方からも訪ねてくる。',
+  character:'温かく快活で、人の心を一目で見抜く。厳しい苦行よりも、喜びと愛を重んじる。',
+  role:'作品の信仰の柱。アリョーシャを「世の中へ」送り出す師であり、第6編では、イワンの思想と向き合う教えを残す。',
+  notes:[
+    {at:'6-1', text:'ドミートリイの前に身をかがめたのは、彼の行く手に大きな苦しみが見えたからだと明かす。'},
+    {at:'6-3', text:'教えを語り終え、大地に口づけするようにして息を引き取る。'},
+    {at:'7-1', text:'遺体から早くも腐臭が立ち、奇跡を期待した人々の信仰が揺らぐ。'}
+  ],
+  rel:[['alyosha','愛弟子'],['dmitri','その前に深く身をかがめた'],['ivan','思想上の対極']],
+  books:[1,2,4,6,7]
+},
+{ id:'lisa', group:'center', short:'リーザ', initial:'リ', full:'リザヴェータ・ホフラコワ', tag:'アリョーシャの婚約者', facts:['14歳','ホフラコワ夫人の娘'],
+  position:'裕福な未亡人ホフラコワ夫人の娘。足が不自由で、車椅子で暮らしている。',
+  character:'早熟でいたずら好き、気分の振れ幅が大きい。アリョーシャをからかいながら、本気で頼りにしている。',
+  role:'アリョーシャに恋文を書き、将来の結婚を約束する。修道院を出る彼の「世の中での生活」の行方を占う人物。',
+  notes:[],
+  rel:[['alyosha','将来の結婚を約束した相手']],
+  books:[2,3,4,5]
+},
+{ id:'rakitin', group:'center', short:'ラキーチン', initial:'ラ', full:'ミハイル・ラキーチン', tag:'神学生', facts:['アリョーシャの友人'],
+  position:'修道院に出入りする神学生で、アリョーシャの友人。グルーシェンカとは親戚にあたる。',
+  character:'皮肉屋で野心家。進歩的な考えを口にするが、実際は損得勘定と嫉妬に動かされている。',
+  role:'人の動機を何でも下世話に解釈してみせる「世俗の目」。長老の拝礼を事件の予兆と読み解いたのも彼だった。',
+  notes:[
+    {at:'7-3', text:'グルーシェンカから金を約束され、アリョーシャを彼女の家へ連れて行っていたことが暴かれる。'}
+  ],
+  rel:[['alyosha','友人。内心では嫉妬している'],['grushenka','親戚']],
+  books:[2,7]
+},
+{ id:'grigory', group:'center', short:'グリゴーリイ', initial:'グ', full:'グリゴーリイ・ワシーリエヴィチ', tag:'老召使', facts:['妻マルファ'],
+  position:'カラマーゾフ家に長年仕える召使。妻マルファとともに、母を亡くしたスメルジャコフを引き取って育てた。放っておかれた幼い三兄弟の世話をしたのも彼だった。',
+  character:'頑固で信心深く、主人に対しても筋を通す忠義者。口数は少ないが義理堅い。',
+  role:'カラマーゾフ家の「古い秩序」を体現する人物。事件の夜には、ある決定的な場面に居合わせることになる。',
+  notes:[
+    {at:'5-7', text:'イワンの出発の日、持病の腰痛で寝込む。'},
+    {at:'8-4', text:'塀を越えて逃げるドミートリイの足にしがみつき、杵で殴り倒される。'},
+    {at:'9-6', text:'庭から家へ通じる戸が開いていたと証言する。'}
+  ],
+  rel:[['fyodor','主人'],['smerdyakov','育て子'],['dmitri','幼い日に世話をした長男']],
+  books:[1,3,5,8,9]
+},
+{ id:'ilyusha', group:'center', short:'イリューシャ', initial:'イ', full:'イリューシャ・スネギリョフ', tag:'少年', facts:['9歳','退役大尉スネギリョフの息子'],
+  position:'貧しい退役二等大尉スネギリョフの息子。病気の母や姉たちとともに、粗末な小屋で暮らしている。',
+  character:'体は小さいが誇り高く、父の名誉のためなら大勢の級友にも一人で立ち向かう。',
+  role:'ドミートリイが父を酒場から引きずり出して辱めた場面を目の当たりにし、深く傷ついている。アリョーシャに石を投げ、指を噛んだのもその悲しみの表れだった。下巻で物語の中心の一つになる。',
+  notes:[],
+  rel:[['dmitri','父を辱めた相手'],['alyosha','石を投げ、指を噛んだ相手'],['kolya','級友'],['katerina','父に見舞金を送った人']],
+  books:[4]
+},
+{ id:'kolya', group:'center', short:'コーリャ', initial:'コ', full:'コーリャ・クラソートキン', tag:'少年たちのリーダー', facts:['イリューシャの級友'],
+  position:'イリューシャの級友で、少年たちのリーダー格。',
+  character:'大人びた口をききたがる、早熟で利発な少年。',
+  role:'中巻までは表立った出番がほとんどなく、第10編で本格的に登場する。アリョーシャと少年たちを結ぶ人物になる。',
+  notes:[],
+  rel:[['ilyusha','級友'],['alyosha','第10編で出会う']],
+  books:[10]
+}
+];
+
+/* ---------- 図解メタ ---------- */
+const DIAGRAMS = [
+  {id:'family', title:'家系図', eyebrow:'第1・3編', icon:'<path d="M12 3v5M5 13V9.5h14V13M5 13v3M19 13v3"/><rect x="8.5" y="1.5" width="7" height="4" rx="1"/><circle cx="5" cy="18.5" r="2.3"/><circle cx="12" cy="18.5" r="2.3"/><circle cx="19" cy="18.5" r="2.3"/><path d="M12 9.5v6.7"/>',
+    desc:'カラマーゾフ家の血縁と養育の関係。',
+    how:'いちばん上がフョードル。二段目が母親たち、三段目が子どもたち。実線は婚姻と親子、破線は「噂される」血縁、点線は育てた関係を表す。三兄弟の母が二人に分かれていること、スメルジャコフだけが別の線で家につながっていることに注目。'},
+  {id:'relation', title:'人物相関図', eyebrow:'上巻〜中巻', icon:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="13" r="2.5"/><circle cx="6" cy="20" r="2"/><circle cx="18" cy="20" r="2"/><path d="M8.5 6h7M7.8 7.8l2.4 3.4M16.2 7.8l-2.4 3.4M10.6 15l-3.2 3.4M13.4 15l3.2 3.4"/>',
+    desc:'愛憎の線と、家族・師弟の線。',
+    how:'臙脂の太線は愛憎や対立、細い線は家族や師弟などのつながり、破線はほのめかしやこれからの出会い。上段がグルーシェンカをめぐる父子の対立、中段がカチェリーナ・ドミートリイ・イワンの三角形、下段がアリョーシャを中心とするつながりと少年たち。'},
+  {id:'timeline', title:'事件当夜のタイムライン', eyebrow:'第5編第6章〜第9編', icon:'<path d="M4 4v16M12 4v16M20 4v16"/><circle cx="4" cy="8" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="20" cy="16" r="1.6"/><path d="M2 20h20"/>',
+    desc:'三人がその夜どこで何をしていたか。',
+    how:'縦に時間が流れ、三つの列がドミートリイ、イワン、スメルジャコフ。同じ高さの出来事が、ほぼ同じ時間帯に起きている。臙脂の帯は三人の列をまたぐ出来事。中巻で読者に示される情報だけで組んでいるので、「とされる」と書いた部分は、あくまでその時点での公式の見方である。'},
+  {id:'money', title:'3千ルーブルの金の流れ', eyebrow:'第3編・第8〜9編', icon:'<circle cx="12" cy="5" r="2.5"/><path d="M12 7.5v4M12 11.5l-6 5M12 11.5l6 5"/><rect x="2.5" y="16.5" width="7" height="4" rx="1"/><rect x="14.5" y="16.5" width="7" height="4" rx="1"/>',
+    desc:'二つの「3千ルーブル」を混同しないために。',
+    how:'作中には「3千ルーブル」が二つある。上はカチェリーナがドミートリイに託した金、下はフョードルがグルーシェンカのために用意した封筒の金。事件の夜、ドミートリイが握っていた札束がどちらから来たのかが、予審の焦点になる。'},
+  {id:'ideas', title:'思想の対置図', eyebrow:'第5編・第6編', icon:'<path d="M12 3v18M5 7h14"/><path d="M5 7l-3 7h6zM19 7l-3 7h6z"/><path d="M8 21h8"/>',
+    desc:'イワンの問いと、ゾシマの応答。大審問官の三つの力。',
+    how:'上半分は、イワン（第5編）とゾシマ（第6編）の考えを、同じ主題ごとに左右に並べたもの。どちらかが論破するのではなく、同じ問いに別の答え方をしていることが見えてくる。下半分は「大審問官」の論理の図式。キリストが退けた三つの誘惑と、大審問官が人間を治めるために拾い直した三つの力。'}
+];
+
+/* =====================================================================
+   状態とユーティリティ
+   ===================================================================== */
+const STORE_KEY = 'karamazov-companion-v1';
+const ORDER = []; const ORDER_IDX = {}; const CH_MAP = {};
+BOOKS.forEach(b => b.chapters.forEach(c => {
+  const key = b.no + '-' + c.n; c.key = key; c.book = b;
+  ORDER_IDX[key] = ORDER.length; ORDER.push(key); CH_MAP[key] = c;
+}));
+const PEOPLE_MAP = Object.fromEntries(PEOPLE.map(p => [p.id, p]));
+const BOOK_MAP = Object.fromEntries(BOOKS.map(b => [b.no, b]));
+const DG_MAP = Object.fromEntries(DIAGRAMS.map(d => [d.id, d]));
+
+function loadState(){
+  try { const s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (s && ORDER_IDX[s.progress] !== undefined) return s; } catch(e){}
+  return {v:1, progress:DEFAULT_PROGRESS, updated:null};
+}
+let state = loadState();
+function saveState(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){} }
+const P = () => ORDER_IDX[state.progress];
+const ord = key => ORDER_IDX[key];
+const isRead = key => ord(key) <= P();
+
+// 一時的に開いた「先の内容」（セッション内のみ）
+const opened = new Set();
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function kn(n){ const d='〇一二三四五六七八九'; if (n<=10) return n===10?'十':d[n]; if (n<20) return '十'+d[n-10]; return d[Math.floor(n/10)]+'十'+(n%10?d[n%10]:''); }
+function bookLabel(b){ if (b.no===0) return '序'; if (b.no===13) return 'エピローグ'; return '第' + kn(b.no) + '編'; }
+function bookShort(no){ if (no===0) return '序'; if (no===13) return 'エピローグ'; return '第' + no + '編'; }
+function chLabel(c){ if (c.book.no===0) return ''; return '第' + kn(c.n) + '章'; }
+function posLabel(key){ const c = CH_MAP[key]; const b = c.book; if (b.no===0) return '作者の言葉'; return bookLabel(b) + '　' + chLabel(c); }
+function posShort(key){ const c = CH_MAP[key]; if (c.book.no===0) return '作者の言葉'; return '第' + c.book.no + '編第' + c.n + '章'; }
+function volOf(c){ return c.vol || (c.book.vol.length===1 ? c.book.vol : '上'); }
+
+function bookStatus(b){
+  const first = ord(b.chapters[0].key), last = ord(b.chapters[b.chapters.length-1].key), p = P();
+  if (p >= last) return 'done'; if (p >= first) return 'now'; return 'todo';
+}
+
+const ICON = {
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  chev:'<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  arrow:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  bm:'<svg viewBox="0 0 14 17" aria-hidden="true"><path d="M1.5 1.5h11v14l-5.5-4-5.5 4z" stroke-linejoin="round"/></svg>',
+  bmFill:'<svg viewBox="0 0 14 17" aria-hidden="true"><path d="M1 1h12v15l-6-4.3L1 16z"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>'
+};
+
+function revealBtn(id, title, inline){
+  return `<button class="reveal${inline?' inline':''}" data-reveal="${esc(id)}" aria-expanded="false">${ICON.eye}<span><b>${esc(title || '先の内容を含みます')}</b><small>しおりより先の内容です。タップすると開きます</small></span></button>`;
+}
+
+/* =====================================================================
+   SVG 図解
+   ===================================================================== */
+let svgSeq = 0;
+function wrap(str, n){
+  // 文字数で折り返す。行頭禁則は追い出し（前行の末尾を次行へ送る）で処理し、n文字を超えない
+  const noStart = '、。，．」』）〉》】・ー…！？ぁぃぅぇぉっゃゅょァィゥェォッャュョ';
+  const noEnd = '「『（〈《【';
+  const out = []; let line = [];
+  const cost = a => a.reduce((t,c) => t + (c.charCodeAt(0) < 0x2000 ? 0.58 : 1), 0);
+  for (const ch of str){
+    if (ch === '\n'){ out.push(line.join('')); line = []; continue; }
+    if (cost(line) + (ch.charCodeAt(0) < 0x2000 ? 0.58 : 1) > n + 0.01){
+      let carry = [];
+      if (noStart.includes(ch)){ while (line.length > 1 && (carry.length === 0 || noStart.includes(carry[0]))) carry.unshift(line.pop()); }
+      while (line.length > 1 && noEnd.includes(line[line.length-1])) carry.unshift(line.pop());
+      out.push(line.join('')); line = carry;
+    }
+    line.push(ch);
+  }
+  if (line.length) out.push(line.join(''));
+  return out;
+}
+function T(x, y, lines, cls, anchor, lh){
+  if (typeof lines === 'string') lines = [lines];
+  anchor = anchor || 'middle'; lh = lh || 17;
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls||''}">` + lines.map((l,i)=>`<tspan x="${x}" dy="${i?lh:0}">${esc(l)}</tspan>`).join('') + '</text>';
+}
+// 中央揃えのボックス（高さ自動）。{svg,h}
+function B(cx, y, w, label, sub, o){
+  o = o || {};
+  const lfs = o.lfs || 14, sfs = 12;
+  const ln = label ? wrap(label, Math.max(2, (w-4)/lfs)) : [];
+  const sn = sub ? wrap(sub, Math.max(2, (w-8)/sfs)) : [];
+  const h = o.h || (10 + ln.length*19 + (sn.length ? sn.length*16 + 3 : 0) + 9);
+  let s = `<rect x="${cx-w/2}" y="${y}" width="${w}" height="${h}" rx="${o.rx||10}" class="sv-box ${o.cls||''}"/>`;
+  let ty = y + 10 + 14;
+  if (o.h){ const content = ln.length*19 + (sn.length? sn.length*16+3:0); ty = y + (h-content)/2 + 14; }
+  if (ln.length){ s += T(cx, ty, ln, o.lcls || (lfs>=15?'sv-lb':'sv-l'), 'middle', 19).replace('<text ', `<text style="font-size:${lfs}px" `); ty += (ln.length-1)*19 + 19; }
+  if (sn.length){ s += T(cx, ty - 2, sn, o.scls || 'sv-s', 'middle', 16); }
+  return {svg:s, h};
+}
+function arrowDefs(id){
+  return `<defs><marker id="${id}a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="sv-arrow"/></marker>`+
+         `<marker id="${id}h" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="sv-arrow hot"/></marker></defs>`;
+}
+function svgWrap(h, inner, label){
+  return `<svg viewBox="0 0 360 ${Math.ceil(h)}" role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+}
+function lockText(at){ const c = CH_MAP[at]; return '（' + bookShort(c.book.no) + 'で明らかに）'; }
+
+/* 1. 家系図 */
+function dgFamily(){
+  const id = 'f' + (++svgSeq); let s = arrowDefs(id);
+  // 線
+  s += `<path d="M180 66V86M50 86H180M50 86V106M182 86V106" class="sv-ln"/>`;
+  s += `<path d="M182 86H314V106" class="sv-ln dash"/>`;
+  s += T(250, 80, '父と噂', 'sv-lbl hot');
+  s += `<path d="M50 156V196M182 156V178M134 178H216M134 178V196M216 178V196M314 156V196" class="sv-ln"/>`;
+  // 箱
+  s += B(180, 16, 160, 'フョードル', '家長・地主　55歳', {cls:'key', lfs:15, h:50}).svg;
+  s += B(50, 106, 92, 'アデライーダ', '最初の妻', {h:50}).svg;
+  s += B(182, 106, 112, 'ソフィヤ', '二度目の妻', {h:50}).svg;
+  s += B(314, 106, 92, 'リザヴェータ', '町の聖痴愚', {cls:'mute', h:50}).svg;
+  s += B(50, 196, 92, 'ドミートリイ', '長男28歳', {cls:'fill', h:50}).svg;
+  s += B(134, 196, 64, 'イワン', '次男24歳', {cls:'fill', h:50}).svg;
+  s += B(216, 196, 92, 'アリョーシャ', '三男20歳', {cls:'fill', h:50}).svg;
+  s += B(314, 196, 92, 'スメルジャコフ', '料理人', {h:50, lfs:12.5}).svg;
+  // 三兄弟の括弧
+  s += `<path d="M6 254v6H262v-6" class="sv-ln"/>`;
+  s += T(134, 278, 'カラマーゾフの三兄弟', 'sv-cap');
+  // 召使夫妻
+  s += `<path d="M314 300V252" class="sv-ln dot" marker-end="url(#${id}a)"/>`;
+  s += T(314, 282, '育ての親', 'sv-lbl');
+  s += `<path d="M150 327H50V266" class="sv-ln dot" marker-end="url(#${id}a)"/>`;
+  s += T(98, 348, '幼い兄弟の世話も', 'sv-lbl');
+  s += B(250, 300, 200, 'グリゴーリイとマルファ', '長年仕える老召使夫妻', {h:54}).svg;
+  // 凡例
+  const ly = 390;
+  s += `<path d="M14 ${ly}h26" class="sv-ln"/>` + T(46, ly+4, '婚姻・親子', 'sv-s', 'start');
+  s += `<path d="M128 ${ly}h26" class="sv-ln dash"/>` + T(160, ly+4, '噂される血縁', 'sv-s', 'start');
+  s += `<path d="M252 ${ly}h26" class="sv-ln dot"/>` + T(284, ly+4, '育てた', 'sv-s', 'start');
+  return {svg: svgWrap(404, s, '家系図'), locked:0};
+}
+
+/* 2. 人物相関図 */
+function dgRelation(){
+  const id = 'r' + (++svgSeq);
+  const N = {
+    fyodor:[60,50], grushenka:[300,50], dmitri:[180,140], katerina:[300,230], grigory:[60,190],
+    smerdyakov:[54,300], ivan:[180,300], rakitin:[300,315], zosima:[60,400], alyosha:[180,400], lisa:[300,400],
+    ilyusha:[105,492], kolya:[268,492]
+  };
+  const E = [ // a, b, label, style, label position (省略時は中点)
+    ['fyodor','grushenka','金で誘う','hot'],
+    ['dmitri','grushenka','恋','hot'],
+    ['fyodor','dmitri','父子の対立','hot'],
+    ['grushenka','katerina','対面で決裂','hot',[300,140]],
+    ['dmitri','katerina','婚約・負い目','hot'],
+    ['katerina','ivan','惹かれ合う','hot'],
+    ['dmitri','ivan','兄弟','',[180,214]],
+    ['fyodor','grigory','仕える',''],
+    ['grigory','smerdyakov','育ての親',''],
+    ['ivan','smerdyakov','心酔','dash',[124,300]],
+    ['ivan','alyosha','兄弟',''],
+    ['zosima','alyosha','師弟','',[115,400]],
+    ['alyosha','lisa','約束','',[245,400]],
+    ['rakitin','alyosha','嫉妬',''],
+    ['alyosha','ilyusha','石と指の傷','',[132,446]],
+    ['alyosha','kolya','第10編で','dash',[236,446]],
+    ['ilyusha','kolya','級友','']
+  ];
+  let lines = '', labels = '';
+  E.forEach(([a,b,l,st,pos]) => {
+    const [x1,y1] = N[a], [x2,y2] = N[b];
+    lines += `<path d="M${x1} ${y1}L${x2} ${y2}" class="sv-ln ${st==='hot'?'hot':''} ${st==='dash'?'dash':''}"/>`;
+    const [lx,ly] = pos || [(x1+x2)/2, (y1+y2)/2];
+    labels += T(lx, ly+4, l, 'sv-lbl' + (st==='hot'?' hot':''));
+  });
+  const fam = ['fyodor','dmitri','ivan','alyosha','smerdyakov'];
+  let nodes = '';
+  Object.entries(N).forEach(([k,[x,y]]) => {
+    const p = PEOPLE_MAP[k];
+    if (k === 'ilyusha'){
+      nodes += `<rect x="${x-58}" y="${y-22}" width="116" height="44" rx="14" class="sv-box"/>` + T(x, y-3, 'イリューシャ', 'sv-l') + T(x, y+14, '父を辱められた', 'sv-s');
+      return;
+    }
+    const name = p.short.replace('長老',''); const w = Math.max(84, [...name].length*14 + ([...name].length>=7 ? 10 : 18));
+    nodes += `<rect x="${x-w/2}" y="${y-16}" width="${w}" height="32" rx="16" class="sv-box ${fam.includes(k)?'fill':''}"/>`;
+    nodes += T(x, y+5, name, 'sv-l');
+  });
+  let s = arrowDefs(id) + lines + nodes + labels;
+  const ly = 548;
+  s += `<path d="M10 ${ly}h24" class="sv-ln hot"/>` + T(40, ly+4, '愛憎・対立', 'sv-s', 'start');
+  s += `<path d="M120 ${ly}h24" class="sv-ln"/>` + T(150, ly+4, 'つながり', 'sv-s', 'start');
+  s += `<path d="M216 ${ly}h24" class="sv-ln dash"/>` + T(246, ly+4, '暗示・これから', 'sv-s', 'start');
+  s += `<rect x="10" y="${ly+14}" width="14" height="10" rx="3" class="sv-box fill"/>` + T(30, ly+23, 'カラマーゾフ家', 'sv-s', 'start');
+  return {svg: svgWrap(ly+32, s, '人物相関図'), locked:0};
+}
+
+/* 3. 事件当夜のタイムライン */
+const TIMELINE = {
+  cols:[['ドミートリイ',40,116],['イワン',160,90],['スメルジャコフ',254,104]],
+  bands:[
+    {label:['前日'], cells:[
+      [['8-1','老商人サムソーノフに金を頼むが、からかわれる'],['8-2','森の商人を訪ねて郊外の村へ。小屋で炭のガスに倒れかける']],
+      [['5-5','料亭でアリョーシャに「大審問官」を語る'],['5-6','門前でスメルジャコフと話す']],
+      [['5-6','「明日は発作が起きそう」と予言し、チェルマーシニャ行きをすすめる']]
+    ], events:[['6-3','この夜、修道院でゾシマ長老が亡くなる']]},
+    {label:['当日','朝'], cells:[
+      [['8-2','商人は泥酔したまま。金策は失敗し、町へ戻る']],
+      [['5-7','父に出発を告げ、チェルマーシニャ行きを承知する']],
+      [['5-7','「賢い人とは…」と見送る'],['5-7','地下室に落ちて発作。以後寝込む']]
+    ]},
+    {label:['昼','〜夕'], cells:[
+      [['8-3','グルーシェンカを送り届ける'],['8-3','ホフラコワ夫人に「金鉱へ」と勧められる'],['8-3','彼女の不在を知り、杵をつかんで走る']],
+      [['5-7','途中の駅で行き先をモスクワに変え、汽車に乗る']],
+      [['5-7','離れの寝床に伏せている']]
+    ], events:[['7-3','グルーシェンカはモークロエへ発つ']]},
+    {label:['当夜'], cells:[
+      [['8-4','父の窓に合図を叩く'],['8-4','（語りの空白）','gap'],['8-4','塀でグリゴーリイを殴り倒す'],['8-5','血の付いた手に札束。拳銃を受け出し、モークロエへ']],
+      [['5-7','モスクワへ向かう車中']],
+      [['9-2','発作が続き、寝床にいたとされる']]
+    ], events:[['8-8','この夜、フョードルが殺される'],['9-2','床には破られた空の封筒'],['9-6','グリゴーリイ「庭の戸が開いていた」'],['7-4','同じ夜、アリョーシャは「ガリラヤのカナ」の夢を見る']]},
+    {label:['未明'], cells:[
+      [['8-8','酒宴。グルーシェンカが愛を告げる'],['8-8','夜明け前に役人たちが現れる'],['9-3','宿でそのまま予審が始まる']],
+      [['5-7','車中で自分を「卑劣漢」と呼ぶ。事件はまだ知らない']],
+      [['9-2','発作のまま。医師も容体を危ぶむ']]
+    ]}
+  ]
+};
+function dgTimeline(p, all){
+  const id = 't' + (++svgSeq); const fs = 12, lh = 16.5; const g = 'sv-t12'; let locked = 0;
+  let s = arrowDefs(id);
+  // 列見出し
+  TIMELINE.cols.forEach(([name,x,w]) => {
+    s += `<rect x="${x}" y="4" width="${w}" height="28" rx="8" class="sv-box fill"/>` + T(x+w/2, 23, name, 'sv-l13', 'middle');
+  });
+  let y = 42; let body = '';
+  TIMELINE.bands.forEach((band, bi) => {
+    const top = y; let maxH = 0; let cellsSvg = '';
+    band.cells.forEach((items, ci) => {
+      const [, x, w] = TIMELINE.cols[ci]; const n = Math.floor((w - 14) / fs);
+      let yy = 12;
+      items.forEach(([at, text, kind]) => {
+        const vis = all || ord(at) <= p;
+        if (!vis) locked++;
+        const t = vis ? text : lockText(at);
+        const ln = wrap(t, n);
+        const cls = !vis ? 'sv-lock' : (kind==='gap' ? g + ' sv-acc' : g);
+        cellsSvg += `<circle cx="${x+5}" cy="${top+yy+8}" r="2.6" class="${vis?(kind==='gap'?'sv-dotm':'sv-dotg'):'sv-dotg'}"/>`;
+        cellsSvg += T(x+13, top+yy+12, ln, cls, 'start', lh);
+        yy += ln.length*lh + 8;
+      });
+      maxH = Math.max(maxH, yy);
+    });
+    let evSvg = ''; let ey = top + maxH + 2;
+    (band.events || []).forEach(([at, text]) => {
+      const vis = all || ord(at) <= p; if (!vis) locked++;
+      const t = vis ? text : lockText(at);
+      const ln = wrap(t, 23);
+      const h = ln.length*lh + 12;
+      evSvg += `<rect x="40" y="${ey}" width="318" height="${h}" rx="8" class="${vis?'sv-strip':'sv-band'}"/>`;
+      evSvg += T(52, ey+18, ln, vis ? g + ' sv-acc' : 'sv-lock', 'start', lh);
+      ey += h + 5;
+    });
+    const bottom = Math.max(top + maxH, ey) + 8;
+    if (bi % 2 === 0) body += `<rect x="0" y="${top}" width="360" height="${bottom-top}" class="sv-band"/>`;
+    [157, 251].forEach(x => body += `<path d="M${x} ${top+6}V${top+maxH}" class="sv-rule"/>`);
+    body += T(19, top+22, band.label, 'sv-l13', 'middle', 18);
+    body += cellsSvg + evSvg;
+    y = bottom;
+  });
+  // 列の区切り線
+  s += body;
+  s += `<path d="M20 ${y+6}V${y+20}" class="sv-ln" marker-end="url(#${id}a)"/>` + T(32, y+18, '時間の流れ', 'sv-s', 'start');
+  return {svg: svgWrap(y+28, s, '事件当夜のタイムライン'), locked};
+}
+
+/* 4. 3千ルーブルの金の流れ */
+function dgMoney(p, all){
+  const id = 'm' + (++svgSeq); let locked = 0;
+  const V = at => { const v = all || ord(at) <= p; if (!v) locked++; return v; };
+  let s = arrowDefs(id); let y = 6;
+  const down = (x, y1, y2, hot) => `<path d="M${x} ${y1}V${y2}" class="sv-ln ${hot?'hot':''}" marker-end="url(#${id}${hot?'h':'a'})"/>`;
+  // ---- セクション1
+  s += T(10, y+14, 'Ⅰ　カチェリーナの3千ルーブル', 'sv-cap', 'start'); y += 26;
+  let b = B(180, y, 330, 'かつて：ミーチャ→カーチャへ5千ルーブル', '彼女の父の公金の穴を埋めるため。この恩が婚約のきっかけに（第3編）', {cls:'soft'});
+  s += b.svg; y += b.h;
+  s += down(180, y+2, y+24); y += 28;
+  b = B(180, y, 230, 'カチェリーナ', '「モスクワの姉に送ってほしい」と託す', {cls:'key'});
+  s += b.svg; y += b.h;
+  s += down(180, y+2, y+34, true); s += T(192, y+22, '3千ルーブル', 'sv-lbl hot', 'start'); y += 38;
+  b = B(180, y, 230, 'ドミートリイ', '送金せず、手もとに置く（約1か月前）', {cls:'fill'});
+  s += b.svg; y += b.h;
+  if (V('9-7')){
+    s += `<path d="M150 ${y+2}L92 ${y+30}M210 ${y+2}L268 ${y+30}" class="sv-ln hot" />`;
+    s += `<path d="M92 ${y+30}v2M268 ${y+30}v2" class="sv-ln hot" marker-end="url(#${id}h)"/>`;
+    y += 36;
+    const hh = Math.max(B(92, y, 166, '約1500', 'グルーシェンカとモークロエで豪遊。町では「3千使った」と噂される', {lfs:15}).h, B(268, y, 166, '約1500', '布にくるんで縫い込み、首から下げる。これが「秘密」', {lfs:15}).h);
+    s += B(92, y, 166, '約1500', 'グルーシェンカとモークロエで豪遊。町では「3千使った」と噂される', {lfs:15, h:hh}).svg;
+    s += B(268, y, 166, '約1500', '布にくるんで縫い込み、首から下げる。これが「秘密」', {lfs:15, cls:'key', h:hh}).svg;
+    y += hh;
+    s += down(268, y+2, y+22); y += 26;
+    b = B(268, y, 166, '事件の夜、袋を裂いて使う', '（第9編第7章の告白）', {lfs:13});
+    s += b.svg;
+    s += T(10, y+18, ['半分でも返せば', '「泥棒」ではない', '——彼の最後の一線'], 'sv-t sv-acc', 'start', 17);
+    y += Math.max(b.h, 56);
+  } else {
+    s += down(180, y+2, y+22); y += 26;
+    b = B(180, y, 300, '使い込んでしまった、と本人は告白', '胸に抱える「恥」の中身は、第9編で明らかになる', {cls:'mute'});
+    s += b.svg; y += b.h;
+  }
+  // ---- セクション2
+  y += 18; s += `<path d="M10 ${y}H350" class="sv-rule"/>`; y += 8;
+  s += T(10, y+14, 'Ⅱ　フョードルの封筒の3千ルーブル', 'sv-cap', 'start'); y += 26;
+  b = B(180, y, 300, 'フョードルの封筒', '3千ルーブル。リボンで結び「わが天使グルーシェンカへ」と書かれる。ミーチャは「本来おれの金だ」と考えている', {cls:'key'});
+  s += b.svg; y += b.h;
+  s += down(180, y+2, y+22); y += 26;
+  if (V('9-2')){
+    b = B(180, y, 300, '事件後、破られて空のまま床に', '（第9編第2章）', {cls:'fill'});
+    s += b.svg; y += b.h;
+    s += down(180, y+2, y+22); y += 26;
+    s += `<circle cx="180" cy="${y+22}" r="22" class="sv-box key"/>` + T(180, y+30, '？', 'sv-lb sv-acc');
+    s += T(180, y+62, ['中身の行方は、中巻の終わりの時点では', 'まだ誰にも分かっていない'], 'sv-s', 'middle', 16);
+    y += 96;
+  } else {
+    b = B(180, y, 300, '', 'この封筒のその後' + lockText('9-2'), {cls:'mute', scls:'sv-lock'});
+    s += b.svg; y += b.h + 8;
+  }
+  // ---- セクション3
+  y += 12; s += `<path d="M10 ${y}H350" class="sv-rule"/>`; y += 8;
+  s += T(10, y+14, 'Ⅲ　ミーチャの手の札束', 'sv-cap', 'start'); y += 26;
+  if (V('8-5')){
+    b = B(180, y, 300, '血の付いた手に、分厚い札束', '数時間前まで数ルーブルにも困っていたのに（第8編第5章）', {cls:'fill'});
+    s += b.svg; y += b.h;
+    s += `<path d="M140 ${y+2}L92 ${y+26}M220 ${y+2}L268 ${y+26}" class="sv-ln" marker-end="url(#${id}a)"/>`;
+    y += 30;
+    const lv = V('9-8'), rv = V('9-7');
+    const lt = lv ? ['証人たち', '「3千ルーブルだ」。前回も3千使ったと口をそろえる'] : ['', '証人たちの見立て' + lockText('9-8')];
+    const rt = rv ? ['本人', '「1500だ。胸の袋の金だ」。封筒の金ではないと主張'] : ['', '本人の説明' + lockText('9-7')];
+    const l0 = B(92, y, 166, lt[0], lt[1]), r0 = B(268, y, 166, rt[0], rt[1]);
+    const hh = Math.max(l0.h, r0.h);
+    s += B(92, y, 166, lt[0], lt[1], {h:hh, cls: lv?'':'mute', scls: lv?'sv-s':'sv-lock'}).svg;
+    s += B(268, y, 166, rt[0], rt[1], {h:hh, cls: rv?'key':'mute', scls: rv?'sv-s':'sv-lock'}).svg;
+    y += hh + 10;
+    if (lv && rv){
+      s += T(180, y+14, ['二つの「3千」が一つに見えてしまう', '——それが予審の構図'], 'sv-t sv-acc', 'middle', 17); y += 44;
+    }
+  } else {
+    b = B(180, y, 300, '', 'ミーチャの金策の結末' + lockText('8-5'), {cls:'mute', scls:'sv-lock'});
+    s += b.svg; y += b.h + 4;
+  }
+  return {svg: svgWrap(y+10, s, '3千ルーブルの金の流れ'), locked};
+}
+
+/* 5. 思想の対置図 */
+const IDEAS = [
+  {theme:'苦しみをどう受けとめるか', l:'罪のない子どもが苦しむ世界を、どうして受け入れられるのか', r:'兄マルケルの言葉「誰もがすべての人に対して罪がある」', at:'6-2'},
+  {theme:'世界への態度', l:'調和の代価が子の涙なら、入場券は返す。神は否定せず、世界を拒む', r:'自分も罪を負う者として、赦しを乞い、赦す側に立つ', at:'6-3'},
+  {theme:'人間をどう見るか', l:'人は自由に耐えられない弱い存在。パンと引き換えに自由を差し出す', r:'人は一瞬で変わりうる（決闘の朝、神秘的な客の告白）', at:'6-2'},
+  {theme:'救いのかたち', l:'奇跡・神秘・権威によって、少数の者が多数を導く', r:'謙虚な愛。すべてを愛し、他人を裁かない', at:'6-3'},
+  {theme:'言葉の果てに', l:'大審問官の長い弁舌に、キリストは無言の口づけで応える', r:'長老は教えを語り終え、大地に口づけして息を引き取る', at:'6-3'}
+];
+function dgIdeas(p, all){
+  const id = 'i' + (++svgSeq); let locked = 0;
+  let s = arrowDefs(id); let y = 4;
+  s += `<rect x="8" y="${y}" width="160" height="46" rx="10" class="sv-box fill"/>` + T(88, y+20, 'イワン', 'sv-lb') + T(88, y+38, '第5編「反逆」「大審問官」', 'sv-s');
+  s += `<rect x="192" y="${y}" width="160" height="46" rx="10" class="sv-box key"/>` + T(272, y+20, 'ゾシマ', 'sv-lb') + T(272, y+38, '第6編 生涯と教え', 'sv-s');
+  y += 58;
+  IDEAS.forEach(row => {
+    const vis = all || ord(row.at) <= p; if (!vis) locked++;
+    s += T(180, y+12, row.theme, 'sv-cap'); y += 20;
+    const lt = row.l, rt = vis ? row.r : lockText(row.at);
+    const l0 = B(88, y, 160, '', lt), r0 = B(272, y, 160, '', rt);
+    const hh = Math.max(l0.h, r0.h);
+    s += B(88, y, 160, '', lt, {h:hh, scls:'sv-t'}).svg;
+    s += B(272, y, 160, '', rt, {h:hh, cls: vis?'':'mute', scls: vis?'sv-t':'sv-lock'}).svg;
+    s += `<circle cx="180" cy="${y+hh/2}" r="9" class="sv-box fill"/>` + T(180, y+hh/2+4, '⇔', 'sv-s sv-acc');
+    y += hh + 14;
+  });
+  // ---- 大審問官
+  y += 8; s += `<path d="M10 ${y}H350" class="sv-rule"/>`; y += 10;
+  s += T(180, y+14, '「大審問官」の論理', 'sv-l'); y += 28;
+  s += T(180, y+10, '荒野の三つの誘惑——キリストは退けた', 'sv-cap'); y += 18;
+  const tem = ['石をパンに変えよ', '神殿の屋根から飛び降りよ', '地上の王国をおまえに'];
+  let hh = 0; tem.forEach((t,i)=>{ hh = Math.max(hh, B(64+i*116, y, 108, '', t).h); });
+  tem.forEach((t,i)=>{ s += B(64+i*116, y, 108, '', t, {h:hh, scls:'sv-t'}).svg; });
+  y += hh;
+  s += `<path d="M180 ${y+4}V${y+30}" class="sv-ln" marker-end="url(#${id}a)"/>` + T(190, y+22, '自由な信仰を求めたから', 'sv-lbl', 'start'); y += 34;
+  s += `<rect x="80" y="${y}" width="200" height="48" rx="24" class="sv-box fill"/>` + T(180, y+21, '自由', 'sv-lb sv-acc') + T(180, y+38, 'キリストが人に与えたもの', 'sv-s');
+  y += 48;
+  s += `<path d="M180 ${y+4}V${y+30}" class="sv-ln hot" marker-end="url(#${id}h)"/>` + T(190, y+22, '人はその重さに耐えられない', 'sv-lbl hot', 'start'); y += 34;
+  s += T(180, y+10, '大審問官が拾い直した三つの力', 'sv-cap'); y += 18;
+  const pw = [['奇跡','目に見える証しで、心をつかむ'],['神秘','分からないものに従わせ、良心を預からせる'],['権威','教会と剣で、一つの群れに束ねる']];
+  hh = 0; pw.forEach(([a,b2],i)=>{ hh = Math.max(hh, B(64+i*116, y, 108, a, b2, {lfs:16}).h); });
+  pw.forEach(([a,b2],i)=>{ s += B(64+i*116, y, 108, a, b2, {h:hh, lfs:16, cls:'key'}).svg; });
+  y += hh;
+  s += `<path d="M64 ${y+4}V${y+16}H296V${y+4}M180 ${y+16}V${y+32}" class="sv-ln"/>`;
+  s += `<path d="M180 ${y+30}v2" class="sv-ln" marker-end="url(#${id}a)"/>`; y += 38;
+  const fb = B(180, y, 300, '群衆の「幸福」', 'パンと安心と引き換えに、自由を手放す。少数の者だけが真実の重荷を背負う');
+  s += fb.svg; y += fb.h + 10;
+  s += T(180, y+12, ['最後にキリストは何も答えず、', '老審問官に口づけする'], 'sv-t sv-acc', 'middle', 17); y += 40;
+  return {svg: svgWrap(y, s, '思想の対置図'), locked};
+}
+
+const DG_FN = {family:dgFamily, relation:dgRelation, timeline:dgTimeline, money:dgMoney, ideas:dgIdeas};
+const showAllDg = new Set();
+
+function diagramFigure(id, opts){
+  opts = opts || {};
+  const d = DG_MAP[id]; const all = showAllDg.has(id);
+  const r = DG_FN[id](P(), all);
+  let foot = '';
+  if (r.locked > 0){
+    foot = `<div class="dg-foot">しおり（${esc(posShort(state.progress))}）より先の内容は伏せています。読み進めると図が埋まっていきます。` +
+      `<button class="reveal inline" data-showdg="${id}">${ICON.eye}<span><b>伏せた内容も表示する</b><small>先の内容を含みます</small></span></button></div>`;
+  } else if (all){
+    foot = `<div class="dg-foot">先の内容も表示しています。</div>`;
+  }
+  return `<figure class="dg" id="dg-${id}">
+    <figcaption class="dg-cap"><div class="eyebrow">図解・${esc(d.eyebrow)}</div><h3>${esc(d.title)}</h3><p>${esc(d.how)}</p></figcaption>
+    <div class="dg-svg">${r.svg}</div>${foot}
+    ${opts.link ? `<a class="dg-link" href="#/diagrams/${id}">図解のページで見る${ICON.arrow}</a>` : ''}
+  </figure>`;
+}
+
+/* =====================================================================
+   画面
+   ===================================================================== */
+const app = document.getElementById('app');
+
+function appbar(backHref, backLabel, title){
+  return `<div class="appbar"><a class="back" href="${backHref}" aria-label="${esc(backLabel)}に戻る">${ICON.back}<span>${esc(backLabel)}</span></a><div class="appbar-title">${esc(title||'')}</div></div>`;
+}
+
+function nextKey(){ const i = P(); return ORDER[Math.min(i+1, ORDER.length-1)]; }
+
+function renderHome(){
+  const p = P(); const cur = CH_MAP[state.progress]; const nk = nextKey(); const nc = CH_MAP[nk];
+  const finished = p === ORDER.length - 1;
+  // 巻ごとの進捗
+  const vols = {'上':[], '中':[], '下':[]};
+  ORDER.forEach(k => vols[volOf(CH_MAP[k])].push(k));
+  const volbar = ['上','中','下'].map(v => {
+    const ks = vols[v]; const done = ks.filter(k => ord(k) <= p).length;
+    return `<div class="seg" style="flex:${ks.length}"><i style="width:${(done/ks.length*100).toFixed(1)}%"></i></div>`;
+  }).join('');
+  const vlabels = ['上','中','下'].map(v => `<span style="flex:${vols[v].length}">${v}巻</span>`).join('');
+  const curTitle = cur.book.no===0 ? '' : `「${cur.t}」`;
+  let html = `<header class="hero"><div class="eyebrow">新潮文庫・原卓也訳で読む</div><h1>The Brothers Karamazov Guide</h1><div class="sub">「カラマーゾフの兄弟」解説・読書ガイド</div></header>
+  <section class="bm" aria-label="しおり">
+    <div class="bm-label">${ICON.bmFill}しおり</div>
+    <div class="bm-pos">${esc(posLabel(state.progress))}${curTitle?`<small>${esc(curTitle)}まで読んだ</small>`:'<small>まで読んだ</small>'}</div>
+    <div class="volbar" aria-hidden="true">${volbar}</div><div class="vollabels" aria-hidden="true">${vlabels}</div>
+    ${finished ? '<p class="bm-hint">最後まで読み終えました。</p>' :
+      `<a class="btn-primary" href="#/book/${nc.book.no}?c=${nk}"><span><small>続きから読む</small>${esc(posLabel(nk))}${nc.book.no===0?'':'「'+esc(nc.t)+'」'}</span>${ICON.arrow}</a>`}
+    <p class="bm-hint">しおりは、各章の「ここまで読んだ」で動かせます。しおりより先の解説は、最初は折りたたまれています。</p>
+  </section>`;
+  PARTS.forEach(part => {
+    const books = BOOKS.filter(b => b.part === part.no);
+    html += `<section class="part"><div class="part-head"><h2>${esc(part.title)}</h2><span>${esc(part.sub)}</span></div><ul class="books">`;
+    books.forEach(b => {
+      const st = bookStatus(b);
+      const readN = b.chapters.filter(c => ord(c.key) <= p).length;
+      const modeLabel = {review:'振り返り', detail:'詳細解説', mixed:'振り返り＋詳細解説', outline:'導入のみ'}[b.mode];
+      const numTxt = b.no===0 ? '序' : b.no===13 ? '結' : kn(b.no);
+      const stateTxt = st==='done' ? '読了' : st==='now' ? `${readN}/${b.chapters.length}章` : '';
+      html += `<li><a class="book-row" href="#/book/${b.no}">
+        <span class="b-no ${st==='done'?'done':st==='now'?'now':''}">${numTxt}</span>
+        <span class="b-main"><span class="b-title">${esc(b.title)}</span>
+          <span class="b-meta"><span class="badge vol">${esc(b.vol)}巻</span>${b.no===0?'':`<span>${b.chapters.length}章</span><span aria-hidden="true">·</span>`}<span>${modeLabel}</span></span></span>
+        ${stateTxt?`<span class="b-state">${stateTxt}</span>`:''}${ICON.chev}</a></li>`;
+    });
+    html += `</ul></section>`;
+  });
+  html += `<div class="foot-note">解説文はこのアプリのための書き下ろしで、訳文の引用は含みません。章題・編題は新潮文庫（原卓也訳）の目次の表記によります。<br>
+    <button data-reset>しおりを最初の状態（上巻読了）に戻す</button></div>`;
+  app.innerHTML = html;
+}
+
+function chapterCard(c){
+  const d = c.d; const key = c.key; const ahead = ord(key) > P(); const open = !ahead || opened.has('c:'+key);
+  const markState = key === state.progress ? 'on' : (ord(key) < P() ? 'past' : '');
+  const markTxt = markState==='on' ? 'しおり：ここまで読んだ' : markState==='past' ? '読了' : 'ここまで読んだ';
+  let h = `<article class="ch" id="ch-${key}"><header class="ch-head"><div class="ch-no">${chLabel(c)}</div><h3>${esc(c.t)}</h3>${c.note?`<p class="note">${esc(c.note)}</p>`:''}</header>`;
+  if (!open){
+    h += revealBtn('c:'+key);
+  } else {
+    h += `<div class="chips">` + d.people.map(id => `<a class="chip" href="#/people/${id}">${esc(PEOPLE_MAP[id].short)}</a>`).join('') + (d.others?`<span class="chip plain">${esc(d.others)}</span>`:'') + `</div>`;
+    h += `<section class="blk"><h4>要点</h4><div class="prose"><p>${esc(d.sum)}</p></div></section>`;
+    if (d.subs){
+      h += `<div class="subs">` + d.subs.map(sb => `<div class="sub"><h5><span class="k">${sb.k}</span>${esc(sb.t)}</h5><div class="prose"><p>${esc(sb.s)}</p></div></div>`).join('') + `</div>`;
+    }
+    h += `<section class="blk read"><h4>読みどころ・伏線</h4><div class="prose"><p>${esc(d.read)}</p></div></section>`;
+  }
+  h += `<footer class="ch-foot"><button class="mark ${markState}" data-mark="${key}" aria-pressed="${markState==='on'}">${markState==='on'?ICON.bmFill:ICON.bm}${markTxt}</button></footer></article>`;
+  return h;
+}
+
+function renderBook(no, focus){
+  const b = BOOK_MAP[no]; if (!b) return renderHome();
+  const p = P(); const firstKey = b.chapters[0].key;
+  const st = bookStatus(b);
+  const modeLabel = {review:'上巻の振り返り', detail:'章ごとの詳細解説', mixed:'振り返り（第1〜5章）＋詳細解説（第6〜7章）', outline:'v1では導入のみ'}[b.mode];
+  let html = appbar('#/', 'ホーム', bookLabel(b) + '　' + b.title);
+  html += `<header class="book-head"><div class="num">${esc(bookLabel(b))}</div><h1>${esc(b.title)}</h1>
+    <div class="meta"><span class="badge vol">${esc(b.vol)}巻</span>${b.no===0?'':`<span class="badge">全${b.chapters.length}章</span>`}<span class="badge accent">${modeLabel}</span>${st==='done'?'<span class="badge">読了</span>':''}</div></header>`;
+
+  // 導入
+  const introAhead = ord(firstKey) > p && !opened.has('i:'+no);
+  html += `<section class="intro"><h2>${b.mode==='review'||b.mode==='mixed' ? 'この編の役割' : 'この編の役割と読みどころ'}</h2>`;
+  html += introAhead ? revealBtn('i:'+no) : `<div class="prose"><p>${esc(b.intro)}</p></div>`;
+  html += `</section>`;
+
+  // 振り返り要点
+  if (b.points){
+    const lastReviewKey = b.reviewUntil ? (b.no+'-'+b.reviewUntil) : b.chapters[b.chapters.length-1].key;
+    const ptsAhead = ord(lastReviewKey) > p && !opened.has('p:'+no);
+    html += `<div class="section-title">振り返り${b.reviewUntil?`（第1〜${kn(b.reviewUntil)}章）`:''}</div>`;
+    html += ptsAhead ? revealBtn('p:'+no) : `<ul class="points prose">` + b.points.map(t => `<li>${esc(t)}</li>`).join('') + `</ul>`;
+  }
+
+  // 目次
+  if (b.no !== 0){
+    html += `<div class="section-title">章タイトル一覧</div><ul class="toc">`;
+    b.chapters.forEach(c => {
+      const read = ord(c.key) <= p; const isCur = c.key === state.progress;
+      const inner = `<span class="n">${chLabel(c)}</span><span class="t">${esc(c.t)}${c.vol && c.vol!==b.vol.slice(0,1) && b.vol.length>1 ? `<span class="vol-tag">${c.vol}巻</span>`:''}</span>`;
+      const main = c.d ? `<a href="#/book/${no}?c=${c.key}" data-jump="${c.key}" class="${read?'read':''}">${inner}</a>` : `<span class="toc-t ${read?'read':''}">${inner}</span>`;
+      html += `<li${c.d?'':` id="ch-${c.key}"`}>${main}<button class="mark-mini ${isCur?'on':read?'past':''}" data-mark="${c.key}" aria-label="${esc(chLabel(c))}までしおりを移す" aria-pressed="${isCur}">${ICON.bm}</button></li>`;
+    });
+    html += `</ul>`;
+  }
+
+  // 編冒頭の図解
+  (b.diagrams || []).forEach(id => html += diagramFigure(id, {link:true}));
+
+  // 章カード
+  const detailCh = b.chapters.filter(c => c.d);
+  if (detailCh.length){
+    html += `<div class="section-title">章ごとの解説</div>`;
+    detailCh.forEach(c => {
+      html += chapterCard(c);
+      ((b.diagramsAfter||{})[c.n] || []).forEach(id => html += diagramFigure(id, {link:true}));
+    });
+  } else if (b.mode === 'outline'){
+    html += `<p class="empty-note">下巻（第十編以降）の章ごとの詳細解説は、このバージョンでは収録していません。章タイトルと短い導入のみです。</p>`;
+  }
+
+  // 前後の編
+  const prev = BOOK_MAP[no-1], next = BOOK_MAP[no+1];
+  html += `<div class="section-title">前後の編</div><ul class="rel-list">` +
+    (prev ? `<li><a href="#/book/${prev.no}"><span class="avatar">${prev.no===0?'序':kn(prev.no)}</span><span><span class="r-name">${esc(prev.title)}</span><span class="r-lbl">前の編</span></span></a></li>` : '') +
+    (next ? `<li><a href="#/book/${next.no}"><span class="avatar">${next.no===13?'結':kn(next.no)}</span><span><span class="r-name">${esc(next.title)}</span><span class="r-lbl">次の編</span></span></a></li>` : '') + `</ul>`;
+  app.innerHTML = html;
+  if (focus){
+    const el = document.getElementById('ch-' + focus);
+    if (el) requestAnimationFrame(() => el.scrollIntoView({block:'start'}));
+  }
+}
+
+function personRow(p){
+  return `<li><a class="person-row" href="#/people/${p.id}"><span class="avatar ${p.group==='family'?'fam':''}">${esc(p.initial)}</span>
+    <span class="p-main"><span class="p-name">${esc(p.short)}${p.alias?`<span style="font-size:13px;color:var(--ink3);margin-left:6px;font-family:var(--sans)">${esc(p.alias)}</span>`:''}</span><span class="p-tag">${esc(p.tag)}</span></span>${ICON.chev}</a></li>`;
+}
+function renderPeople(){
+  let html = `<div class="top-space"></div><header class="page-head"><div class="eyebrow">登場人物</div><h1>人物</h1><p class="lead">主要な13人。人物の解説は上巻の範囲までを基本とし、中巻で起きることはしおりに合わせて表示します。</p></header>`;
+  html += `<div class="section-title">カラマーゾフ家</div><ul class="people-list">` + PEOPLE.filter(p=>p.group==='family').map(personRow).join('') + `</ul>`;
+  html += `<div class="section-title">中心人物</div><ul class="people-list">` + PEOPLE.filter(p=>p.group==='center').map(personRow).join('') + `</ul>`;
+  html += `<a class="dg-card" href="#/diagrams/relation" style="margin-top:22px"><span class="ic"><svg viewBox="0 0 24 24">${DG_MAP.relation.icon}</svg></span><span style="flex:1"><h3>人物相関図を見る</h3><p>愛憎と家族のつながりを一枚で</p></span>${ICON.chev}</a>`;
+  app.innerHTML = html;
+}
+function renderPerson(id){
+  const p = PEOPLE_MAP[id]; if (!p) return renderPeople();
+  let html = appbar('#/people', '人物', p.short);
+  html += `<header class="person-head"><span class="avatar ${p.group==='family'?'fam':''}">${esc(p.initial)}</span><div><h1>${esc(p.short)}</h1><div class="full">${esc(p.full)}${p.alias?`　愛称・別名：${esc(p.alias)}`:''}</div></div></header>`;
+  html += `<div class="facts"><span class="badge accent">${esc(p.tag)}</span>` + p.facts.map(f=>`<span class="badge">${esc(f)}</span>`).join('') + `</div>`;
+  html += `<section class="pblk"><h2>立場</h2><div class="prose"><p>${esc(p.position)}</p></div></section>`;
+  html += `<section class="pblk"><h2>性格</h2><div class="prose"><p>${esc(p.character)}</p></div></section>`;
+  html += `<section class="pblk"><h2>物語での役割</h2><div class="prose"><p>${esc(p.role)}</p></div></section>`;
+  if (p.notes.length){
+    html += `<section class="pblk"><h2>中巻での動き</h2><ul class="note-list">`;
+    p.notes.forEach(n => {
+      const ahead = ord(n.at) > P() && !opened.has('n:'+id+':'+n.at);
+      html += `<li><span class="at">${esc(posShort(n.at))}</span>` + (ahead ? revealBtn('n:'+id+':'+n.at, '先の内容を含みます', true) : `<div class="prose"><p>${esc(n.text)}</p></div>`) + `</li>`;
+    });
+    html += `</ul></section>`;
+  }
+  html += `<section class="pblk"><h2>関係する人物</h2><ul class="rel-list">` + p.rel.map(([rid,lbl]) => {
+    const r = PEOPLE_MAP[rid];
+    return `<li><a href="#/people/${rid}"><span class="avatar ${r.group==='family'?'fam':''}">${esc(r.initial)}</span><span style="flex:1"><span class="r-name">${esc(r.short)}</span><span class="r-lbl">${esc(lbl)}</span></span>${ICON.chev}</a></li>`;
+  }).join('') + `</ul></section>`;
+  html += `<section class="pblk"><h2>主に登場する編</h2><div class="book-links">` + p.books.map(no => `<a href="#/book/${no}">${esc(bookLabel(BOOK_MAP[no]))}</a>`).join('') + `</div></section>`;
+  app.innerHTML = html;
+}
+
+function renderDiagrams(){
+  let html = `<div class="top-space"></div><header class="page-head"><div class="eyebrow">図解</div><h1>図解</h1><p class="lead">関係と構造を一枚ずつ。しおりより先の情報は伏せて表示し、読み進めるにつれて図が埋まっていきます。</p></header><ul class="dg-index">`;
+  DIAGRAMS.forEach(d => {
+    const r = DG_FN[d.id](P(), false);
+    html += `<li><a class="dg-card" href="#/diagrams/${d.id}"><span class="ic"><svg viewBox="0 0 24 24">${d.icon}</svg></span><span style="flex:1;min-width:0"><h3>${esc(d.title)}</h3><p>${esc(d.desc)}</p>${r.locked?`<div class="lock">${r.locked}項目を伏せて表示中</div>`:''}</span>${ICON.chev}</a></li>`;
+  });
+  html += `</ul>`;
+  app.innerHTML = html;
+}
+function renderDiagram(id){
+  if (!DG_MAP[id]) return renderDiagrams();
+  let html = appbar('#/diagrams', '図解', DG_MAP[id].title);
+  html += diagramFigure(id);
+  const related = BOOKS.filter(b => (b.diagrams||[]).includes(id) || Object.values(b.diagramsAfter||{}).some(a => a.includes(id)));
+  if (related.length){
+    html += `<div class="section-title">この図解が出てくる編</div><div class="book-links">` + related.map(b => `<a href="#/book/${b.no}">${esc(bookLabel(b))}　${esc(b.title)}</a>`).join('') + `</div>`;
+  }
+  app.innerHTML = html;
+}
+
+/* =====================================================================
+   ルーティングとイベント
+   ===================================================================== */
+const scrollMemo = {};
+let currentHash = null;
+function route(){
+  const hash = location.hash || '#/';
+  if (currentHash !== null) scrollMemo[currentHash] = window.scrollY;
+  const [path, query] = hash.slice(1).split('?');
+  const parts = path.split('/').filter(Boolean);
+  const q = new URLSearchParams(query || '');
+  let tab = 'home', focus = null;
+  if (parts[0] === 'book'){ focus = q.get('c'); renderBook(Number(parts[1]), focus); }
+  else if (parts[0] === 'people'){ tab = 'people'; parts[1] ? renderPerson(parts[1]) : renderPeople(); }
+  else if (parts[0] === 'diagrams'){ tab = 'diagrams'; parts[1] ? renderDiagram(parts[1]) : renderDiagrams(); }
+  else renderHome();
+  document.querySelectorAll('.tab').forEach(t => { if (t.dataset.tab === tab) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current'); });
+  if (!focus) window.scrollTo(0, scrollMemo[hash] || 0);
+  currentHash = hash;
+  updateBar();
+  const titles = {home:'The Brothers Karamazov Guide', people:'人物', diagrams:'図解'};
+  document.title = (app.querySelector('h1')?.textContent || titles[tab]) + ' — The Brothers Karamazov Guide';
+}
+function rerender(){ const y = window.scrollY; const h = location.hash; currentHash = null; scrollMemo[h] = y;
+  const [path] = (h||'#/').slice(1).split('?'); // 再描画ではフォーカス移動しない
+  const parts = path.split('/').filter(Boolean);
+  if (parts[0]==='book') renderBook(Number(parts[1]), null); else route();
+  window.scrollTo(0, y); currentHash = h; }
+
+let toastTimer;
+function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 2200); }
+
+app.addEventListener('click', e => {
+  const mark = e.target.closest('[data-mark]');
+  if (mark){
+    const key = mark.dataset.mark;
+    if (key === state.progress){ toast('しおりはすでにこの位置です'); return; }
+    state.progress = key; state.updated = new Date().toISOString(); saveState();
+    rerender(); toast('しおりを' + posShort(key) + 'に移しました');
+    return;
+  }
+  const rv = e.target.closest('[data-reveal]');
+  if (rv){ opened.add(rv.dataset.reveal); rerender(); return; }
+  const sd = e.target.closest('[data-showdg]');
+  if (sd){ showAllDg.add(sd.dataset.showdg); rerender(); return; }
+  const jump = e.target.closest('[data-jump]');
+  if (jump){ e.preventDefault(); const el = document.getElementById('ch-' + jump.dataset.jump); if (el) el.scrollIntoView({block:'start', behavior:'smooth'}); return; }
+  if (e.target.closest('[data-reset]')){
+    if (confirm('しおりを「第五編 第五章（上巻読了）」に戻しますか？')){ state = {v:1, progress:DEFAULT_PROGRESS, updated:null}; saveState(); opened.clear(); showAllDg.clear(); rerender(); toast('しおりを戻しました'); }
+  }
+});
+function updateBar(){ const bar = document.querySelector('.appbar'); if (bar) bar.classList.toggle('scrolled', window.scrollY > 4); }
+window.addEventListener('scroll', updateBar, {passive:true});
+window.addEventListener('hashchange', route);
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+route();
+
+/* ホーム画面用アイコン（PNGをその場で生成） */
+(function(){
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 180; const x = c.getContext('2d');
+    x.fillStyle = '#7B2332'; x.fillRect(0,0,180,180);
+    x.strokeStyle = 'rgba(255,252,246,.35)'; x.lineWidth = 2; x.strokeRect(14,14,152,152);
+    x.fillStyle = '#FFFCF6'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '600 92px "Hiragino Mincho ProN","Yu Mincho",serif'; x.fillText('カ', 90, 86);
+    x.font = '600 15px "Hiragino Sans",sans-serif'; x.fillText('KARAMAZOV', 90, 146);
+    document.getElementById('touch-icon').href = c.toDataURL('image/png');
+  } catch(e){}
+})();
+</script>
+</body>
+</html>
