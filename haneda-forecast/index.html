@@ -220,6 +220,14 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--accent);bac
 .srcchip b{color:var(--text);font-weight:700}
 .srcchip .icon-xs{width:16px;height:16px;flex:0 0 16px;color:var(--text3)}
 .k.plan{border:1.5px dotted var(--text3);color:var(--text3)}
+.loc{padding:12px 0;border-top:1px solid var(--line)}
+.loc:first-of-type{border-top:0;padding-top:6px}
+.loc h3{margin:0;font-size:17px;line-height:1.35;display:flex;align-items:center;gap:6px}
+.loc h3 .icon-xs{color:var(--text3)}
+.loc dl{margin:6px 0 0;display:grid;grid-template-columns:6.4em 1fr;gap:4px 10px;font-size:15px;line-height:1.5}
+.loc dt{color:var(--text3);font-size:13px;font-weight:600;padding-top:2px}
+.loc dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.note-warn{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--surface2);font-size:14px;line-height:1.5}
 .srcitem{padding:14px 0;border-top:1px solid var(--line)}
 .srcitem:first-child{border-top:0;padding-top:4px}
 .srcitem h3{margin:0;font-size:17px;line-height:1.35;display:flex;align-items:flex-start;gap:8px}
@@ -273,6 +281,7 @@ table.srctab .k{white-space:nowrap;margin:0}
     <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5.5" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18.5" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.6 17.2C14 15.5 9 9.5 16.4 7.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2.4 2.6"/></symbol>
     <symbol id="i-dep" viewBox="0 0 24 24"><path d="M6 18L18 6M9 6h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-arr" viewBox="0 0 24 24"><path d="M18 6L6 18M15 18H6V9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="9.8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
@@ -301,7 +310,8 @@ table.srctab .k{white-space:nowrap;margin:0}
     <div class="card"><h2>指数の内訳</h2><p class="xs" style="margin:0">縦線＝通常日（100）。すべて推定の相対値です。</p><div class="bars" id="dayBars"></div></div>
     <div class="card"><h2>理由</h2><div class="tags" id="dayTags"></div></div>
     <div class="card"><h2>信頼度</h2><div class="conf" id="dayConf"></div></div>
-    <div class="card"><h2>路線・方向</h2><p class="xs" style="margin:0">路線規模とビジネス比率は仮置き。e-Stat の路線別実績で置き換える予定です。</p><div id="dayRoute"></div><button class="btn sub" id="toRoute"><svg class="icon-sm"><use href="#i-route"/></svg>路線ランキングを見る</button></div>
+    <div class="card"><h2>路線・方向</h2><p class="xs" style="margin:0">路線シェアは国交省「航空輸送統計速報」2025年実績。ビジネス比率と方向の型の一部は仮置きです。</p><div id="dayRoute"></div><button class="btn sub" id="toRoute"><svg class="icon-sm"><use href="#i-route"/></svg>路線ランキングを見る</button></div>
+    <div class="card"><h2>店舗の立地メモ</h2><p class="xs" style="margin:0"><span class="k src">出典</span>場所・最寄りゲート・ウイングの方面は公式表記。<span class="k asm">仮置き</span>方面の重みと路線の反映割合は推定です。</p><div id="dayLoc"></div></div>
     <button class="btn" id="toMemo"><svg class="icon-sm"><use href="#i-pen"/></svg>この日の観測を記録</button>
   </section>
 
@@ -312,7 +322,7 @@ table.srctab .k{white-space:nowrap;margin:0}
       <div class="title" aria-live="polite"><b id="rTitle"></b><span id="rSub"></span></div>
       <button class="iconbtn" id="rNext" aria-label="次の日"><svg class="icon-sm"><use href="#i-right"/></svg></button>
     </div>
-    <div class="card"><h2>店舗別 関連路線指数</h2><p class="xs" style="margin:0">店舗ごとの方面の重みで路線指数を合計した値（通常日＝100）。混雑スコアとは別の参考値です。</p><div class="stores" id="rStores"></div></div>
+    <div class="card"><h2>店舗別 関連路線指数</h2><p class="xs" style="margin:0">店舗ごとの方面の重み（立地に合わせた仮置き）で路線指数を合計した値（通常日＝100）。混雑スコアに一部（初期値15％）を反映しています。</p><div class="stores" id="rStores"></div></div>
     <div class="card"><h2>この日の方向</h2><div id="rBias" class="small" style="margin-bottom:10px"></div><div class="tags" id="rTags"></div></div>
     <div class="card">
       <h2>空港ランキング</h2>
@@ -325,9 +335,11 @@ table.srctab .k{white-space:nowrap;margin:0}
     </div>
     <div class="card prose small">
       <h2>このランキングの作り方</h2>
-      <p><span class="k asm">仮置き</span>路線規模（1〜10の目安）と路線ごとのビジネス比率は、実績を取り込んでいない<b>仮の値</b>です。旅客数の実績ではありません。</p>
-      <p>日々の変化は、既存のビジネス指数・観光（全体と女性旅行客の平均）指数に、曜日・連休・学校休暇・繁忙期による<b>方向の偏り</b>（連休初日は出発多め、最終日は到着多め など）を掛けて作っています。</p>
-      <p><b>次の計画：</b>国交省「航空輸送統計調査」（e-Stat）の羽田発着・路線別の月次旅客数で路線規模と季節差を置き換え、「航空旅客動態調査」の路線別・平日休日別の旅行目的でビジネス比率を置き換えます。</p>
+      <p><span class="k src">出典</span><b>路線シェア</b>と<b>座席利用率</b>は、国土交通省「航空輸送統計速報（令和7年分）」上位50路線表の2025年暦年値です（対象20路線内のシェア）。座席利用率は参考表示で、計算には使っていません。</p>
+      <p><span class="k asm">仮置き</span>青森・宮古は上位50路線表の対象外で旅客数が未取得、釧路・女満別・秋田・富山・山口宇部・高松・徳島は今回の調査対象外のため、<b>シェアは「未取得」</b>として規模込みの並びと店舗の関連路線指数から外しています（普段との差の並びには出ます）。仙台・中部は羽田との定期便がありません。</p>
+      <p><span class="k asm">仮置き</span>路線ごとのビジネス比率は、仮置きの大小関係を保ったまま、コロナ後の全体水準（ビジネス約36％、2024年）に合わせて縮め、基幹路線でも約5割を上限にしています。</p>
+      <p>日々の変化は、既存のビジネス指数・観光（全体と女性旅行客の平均）指数に、曜日・連休・学校休暇・繁忙期による<b>方向の偏り</b>を掛けて作っています。<span class="k src">出典</span>繁忙期の下り・上りピークの方向差はJALお盆2025の実績搭乗率から、<span class="k asm">仮置き</span>平日・通常の連休の方向の型はその実測の振れ幅に合わせて縮めた値です。</p>
+      <p><b>次の計画：</b>航空輸送統計 第3表の原表から往路・復路別の値と青森・宮古の実績を抽出し、「航空旅客動態調査」（令和7年度）の路線別・平日休日別の旅行目的でビジネス比率を置き換えます。</p>
       <p class="xs" style="margin:0">重みは「前提」タブの「路線・方向の重み」で調整できます。</p>
     </div>
   </section>
@@ -350,7 +362,7 @@ table.srctab .k{white-space:nowrap;margin:0}
       <div id="srcCalc"></div>
     </div>
     <div class="card prose small">
-      <p style="margin:0 0 12px">東京航空局の月次旅客数、e-Stat 航空輸送統計、航空旅客動態調査、TIAT公表値は<b>取り込み予定</b>で、まだ予測に使っていません。</p>
+      <p style="margin:0 0 12px">月別季節係数（東京航空局）と路線シェア（航空輸送統計速報）は公表実績に置き換え済みです。航空輸送統計の往路・復路別の原表、航空旅客動態調査の路線別旅行目的、TIAT公表値は<b>取り込み予定</b>です。</p>
       <button class="btn sub" id="toSrcAll">すべての情報源を見る（前提）</button>
     </div>
   </section>
@@ -391,8 +403,11 @@ table.srctab .k{white-space:nowrap;margin:0}
     <div class="card prose">
       <h2>この予測は何か</h2>
       <p>羽田空港の公開情報（暦・祝日・学校休暇・繁忙期の型）から、<b>通常日＝100</b>の相対指数を日ごとに計算した<b>試作モデル</b>です。人数・売上・年収は表示しません。会社の売上・客数データは使っていません。</p>
-      <p><span class="k src">出典</span>は公表情報に基づく事実、<span class="k asm">仮置き</span>は根拠となる実績が手元にない推測の係数です。<b>係数はすべて仮置き</b>で、実績による検証はまだしていません。観測メモと下のスライダーで現場感覚に合わせて校正してください。</p>
+      <p><span class="k src">出典</span>は公表情報に基づく事実、<span class="k asm">仮置き</span>は根拠となる実績が手元にない推測の係数です。v4で<b>月別季節係数・路線シェア・繁忙期ピークの方向差</b>を公表実績に置き換えました。<b>曜日係数・暦の倍率・平日の方向の型・店舗の方面重みは仮置き</b>のままです。v5で<b>店舗の立地（場所・最寄りゲート）とT1ウイングの方面</b>を公式情報で確認し、方面の重みをそれに合わせて組み直しました（立地は出典、重みの数値は仮置き）。観測メモと下のスライダーで現場感覚に合わせて校正してください。</p>
     </div>
+
+    <div class="section-title">店舗の立地（出典）</div>
+    <div class="card prose" id="storeLoc"></div>
 
     <div class="section-title">重みの調整</div>
     <div class="card" id="weights"></div>
@@ -403,12 +418,14 @@ table.srctab .k{white-space:nowrap;margin:0}
     <div class="card prose">
       <ul>
         <li><b>ターミナル別の旅客数実績は公表されていません。</b>公式の月次実績（国交省東京航空局「管内空港の利用概況集計表」）は羽田全体の国内線・国際線別までです。T1・T2別のスコアは航空会社構成の違い（T1＝JAL系、T2＝ANA系中心）を前提にした推定です。<span class="k src">出典</span></li>
-        <li><b>上級クラスの販売数・搭乗率は非公開です。</b>公開されているのは機材別の座席数（供給）までです。この試作は便スケジュールを取り込んでいないため、「上級クラス需要指数」は座席供給を使わず、ビジネス指数65％＋全体指数35％の合成で代用しています。<span class="k asm">仮置き</span></li>
-        <li><b>客層（ビジネス比率・女性比率）の日次データはありません。</b>根拠になり得るのは隔年の国交省「航空旅客動態調査」（路線別の旅行目的・性別等、平日／休日別）ですが、この試作ではまだ数値を取り込んでいません。曜日・休日による増減は仮置きです。</li>
+        <li><b>上級クラスの販売数・搭乗率は非公開です。</b>公開されているのは機材別の座席数（供給）までです。JAL・ANAの公式機材仕様では、上級席の比率はT1（JAL系）がおおむね12〜29％、T2（ANA系）がおおむね4〜7％（内際兼用機など例外は17％）で、T1のほうが上級席の供給が厚いことが分かっています。<span class="k src">出典</span>ただし需要の実績はないため、「上級クラス需要指数」は供給側の前提に基づく<b>推定</b>です。便スケジュールを取り込んでいないので、計算はビジネス指数65％＋全体指数35％の合成で代用しています。<span class="k asm">仮置き</span></li>
+        <li><b>客層（ビジネス比率・女性比率）の日次データはありません。</b>全体の目安として、航空利用の国内旅行（日帰り）の目的はコロナ後にビジネス57％→36％、観光31％→53％（2019→2024年、観光庁調査を航空局資料が引用）と逆転しています。古い構成比ではビジネスを過大評価するため、路線のビジネス比率はこの水準に合わせ、基幹路線でも仕事約5割（動態調査を集計した高知県資料）を上限にしています。<span class="k src">出典</span>路線別・平日休日別の目的構成（動態調査 表6）は未取込です。</li>
+        <li><b>曜日別（月〜日）の旅客数は公表されていません。</b>東京航空局の集計は月次まで、航空会社の公表は繁忙期の合計とピーク日だけです。裏付けにできるのは平日／休日の対比まで（航空旅客動態調査 平成27年度：国内線全体で休日は1日あたり平日の約1.16倍、搭乗率は約10ポイント高い。全国値）で、曜日係数は仮置きのままです。<span class="k asm">仮置き</span></li>
         <li><b>「T1は大企業の会社員、T2はベンチャー経営者が多い」といった客層差を裏付ける公開データは確認できていません。</b>指数化せず、観測メモで確かめる項目としています。</li>
         <li><b>便数・座席供給、天気、イベント、航空会社の予約状況は反映していません。</b>天気は観測メモに手で残す方式です。</li>
-        <li><b>路線別・方向別の予測（v2）は、路線規模・ビジネス比率・方面別の季節差・方向の偏りがすべて仮置きです。</b>e-Stat「航空輸送統計調査」の路線別旅客数は約2か月遅れで公表されるため、取り込めば路線規模と季節差を実績に置き換えられます。上り・下り別の日次実績は公表されていません。空港ごとの就航会社・ターミナル（T1／T2）の割り当ても未取込で、店舗との関係は方面の重みだけで表しています。<span class="k asm">仮置き</span></li>
-        <li><b>月別の季節係数は実績から算出していません。</b>東京航空局の月別Excelから算出して置き換えるべき値です。<span class="k asm">仮置き</span></li>
+        <li><b>路線シェアは2025年暦年の往復合計です。</b>方向別（羽田発／羽田着）の内訳と曜日別の座席利用率は公表表にありません。青森・宮古は上位50路線表の対象外で未取得です。方面別の季節差は算出しておらず仮置きです。空港ごとの就航会社・ターミナル（T1／T2）の割り当ても未取込で、店舗との関係は方面の重み（立地に合わせた推定、数値の公開データなし）だけで表しています。<span class="k asm">仮置き</span></li>
+        <li><b>ゲート番号と方面の対応は便ごとに変わります。</b>T1のウイングと方面の対応はJAL公式で明示されていますが、何番ゲートから北ウイングかの境界は公式テキストで未確認です。T2は方面別のウイング分けがなく、ゲートは便ごとの割当です。2026年9月1日からT1北側サテライトの利用が始まり、ゲート構成が変わった可能性があります。<span class="k src">出典</span></li>
+        <li><b>月別の季節係数は東京航空局の実績から算出しています。</b>国内線の月別旅客数を日数で割った1日あたりの値を、FY2024と暦年2025で平均し、年間平均＝1.000に正規化しました。1〜3月は両系列とも2025年の同じ実績なので、実質1年分です。<span class="k src">出典</span></li>
       </ul>
     </div>
 
@@ -440,7 +457,7 @@ table.srctab .k{white-space:nowrap;margin:0}
     </div>
     <div class="card prose small">
       <p style="margin:0">記録はこの端末のブラウザ内（localStorage、キー <code>haneda-forecast-v1</code>）にだけ保存され、外部へ送信されません。ブラウザのデータ消去やプライベートブラウズでは消えることがあります。</p>
-      <p class="xs" style="margin:8px 0 0">試作版 v3（情報源の明示を追加）／ 祝日データ：2026・2027年分（手入力）</p>
+      <p class="xs" style="margin:8px 0 0">試作版 v5（店舗立地と方面重みの組み直し）／ 祝日データ：2026・2027年分（手入力）</p>
     </div>
   </section>
 </main>
@@ -471,8 +488,15 @@ const HOLIDAYS = {
   '2027-11-23':'勤労感謝の日'
 };
 const HOLIDAY_YEARS = [2026, 2027];
-// 月別季節係数（仮置き）。通常月=1.00
-const DEFAULT_SEASON = [0.93,0.90,1.06,0.96,0.99,0.90,1.01,1.12,0.99,1.00,1.00,1.00];
+// 月別季節係数（v4：出典）。東京航空局「管内空港の利用概況集計表」の羽田・国内線の月別旅客数から、
+// 1日あたり旅客数をFY2024と暦年2025で平均し、年間平均=1.000に正規化した値（research/coefficients-monthly.md）
+const DEFAULT_SEASON = [0.930,1.022,1.040,0.868,0.936,0.932,0.983,1.100,1.051,1.074,1.076,0.989];
+// 同じ方法の国際線の係数（参考表示のみ。T1・T2の店舗は国内線中心のため計算には国内線を使う）
+const SEASON_INTL = [0.970,1.015,1.045,0.991,0.954,0.972,0.979,1.019,0.991,1.030,1.039,0.996];
+// v3までの仮置き値。保存済みの記録で未編集の月だけを v4 の値へ移すために使う
+const SEASON_V3 = [0.93,0.90,1.06,0.96,0.99,0.90,1.01,1.12,0.99,1.00,1.00,1.00];
+// 平日／休日の対比（参考値、計算には未使用）：航空旅客動態調査 平成27年度、全国・国内線全体の調査日1日ずつ
+const WKND_REF = {ratio:1.16, wdPax:280052, wdLf:71.0, hdPax:324421, hdLf:81.3};
 // 曜日係数（日〜土、仮置き）。火〜木の通常平日がおおむね1.00
 const DOW_ALL = [1.10,1.04,0.98,0.99,1.03,1.10,1.06];
 const DOW_BIZ = [0.55,1.13,0.98,1.00,1.02,1.10,0.40];
@@ -639,10 +663,12 @@ function predict(dateStr, st){
   }
   if(companyOff(d) && w>=1 && w<=5 && !hol) tags.push({t:'会社休業期間（想定）',dir:'down'});
   if(!off && md(d)>=105 && md(d)<=108){ mul('cal','年始で出張が戻りきらない時期',null,null,adj(0.88,fp)); tags.push({t:'年始で出張が戻りきらない時期',dir:'down'}); }
-  if(S<=0.93 && fs>0) tags.push({t:(m+1)+'月は閑散期（仮置き）',dir:'down'});
-  if(S>=1.05 && fs>0) tags.push({t:(m+1)+'月は繁忙月（仮置き）',dir:'up'});
+  const sLbl = S===DEFAULT_SEASON[m] ? '（2025年実績）' : '（手入力の係数）';
+  if(S<=0.93 && fs>0) tags.push({t:(m+1)+'月は閑散期'+sLbl,dir:'down'});
+  if(S>=1.05 && fs>0) tags.push({t:(m+1)+'月は繁忙月'+sLbl,dir:'up'});
   if(!yrKnown){ conf=1; confWhy.push('この年の祝日データが入っていません'); tags.push({t:'祝日データ範囲外'}); }
-  if(conf===3) confWhy.push('暦の要因が単純な日です。ただしモデル全体が実績未検証の仮置きである点は変わりません');
+  if(pk && (pk.kind==='down' || pk.kind==='up')) confWhy.push('連休の日並びによっては下り・上りのピークが同じ日に重なります（2026年GWはANAの上下ピークがともに5月2日）');
+  if(conf===3) confWhy.push('暦の要因が単純な日です。月別季節係数は実績ベースですが、曜日・暦の係数は仮置きです');
 
   const P = 0.65*B + 0.35*A;
   const q=(x,y)=> y ? x/y : 1;
@@ -660,75 +686,143 @@ function predict(dateStr, st){
 }
 /* ===== MODEL-END ===== */
 
-/* ===== 路線・方向モデル（v2、ROUTE-START） =====
-   すべて仮置き。旅客数の実績ではない。e-Stat「航空輸送統計調査」の路線別実績で置き換える予定 */
+/* ===== 路線・方向モデル（v2→v4、ROUTE-START） =====
+   v4：路線シェアと座席利用率は国土交通省「航空輸送統計速報（令和7年分）」上位50路線表の2025年暦年値（往復合計）に置換。
+   ビジネス比率・方面の季節差・平日の方向の型は仮置き */
 const REGIONS=[
   {id:'hok',name:'北海道'},{id:'toh',name:'東北'},{id:'hkr',name:'北陸'},{id:'kin',name:'近畿'},
   {id:'chu',name:'中国'},{id:'shi',name:'四国'},{id:'kyu',name:'九州'},{id:'oki',name:'沖縄'}
 ];
-// size：路線規模の目安（1〜10、仮置き）。biz：ビジネス比率の目安（0〜1、仮置き。研究例の「仕事需要は地域基幹都市路線、観光は北海道・沖縄」という傾向だけを反映）
+// pax：2025年旅客数（人、往復）、lf：座席利用率（％）、share：対象20路線内シェア（％）＝ size として使う（出典）。
+// share が null の空港は旅客数が未取得（miss：'top50'＝上位50路線表の対象外、'scope'＝今回の調査対象外）。
+// biz0：ビジネス比率の仮置き値（v2）。研究例の「仕事需要は地域基幹都市路線、観光は北海道・沖縄」という傾向だけを反映した相対値
 const AIRPORTS=[
-  {id:'CTS',name:'新千歳',r:'hok',size:10, biz:.35},{id:'AKJ',name:'旭川',r:'hok',size:2, biz:.25},
-  {id:'HKD',name:'函館',r:'hok',size:3, biz:.25},{id:'KUH',name:'釧路',r:'hok',size:1.5,biz:.30},
-  {id:'MMB',name:'女満別',r:'hok',size:1.5,biz:.20},
-  {id:'AOJ',name:'青森',r:'toh',size:1.5,biz:.40},{id:'AXT',name:'秋田',r:'toh',size:1.5,biz:.45},
-  {id:'KMQ',name:'小松',r:'hkr',size:2, biz:.45},{id:'TOY',name:'富山',r:'hkr',size:1, biz:.45},
-  {id:'ITM',name:'大阪（伊丹）',r:'kin',size:7,biz:.60},{id:'KIX',name:'関西',r:'kin',size:2.5,biz:.40},
-  {id:'UKB',name:'神戸',r:'kin',size:2, biz:.35},
-  {id:'OKJ',name:'岡山',r:'chu',size:1.5,biz:.50},{id:'HIJ',name:'広島',r:'chu',size:3, biz:.55},
-  {id:'UBJ',name:'山口宇部',r:'chu',size:1.5,biz:.50},
-  {id:'MYJ',name:'松山',r:'shi',size:3, biz:.45},{id:'KCZ',name:'高知',r:'shi',size:2, biz:.40},
-  {id:'TAK',name:'高松',r:'shi',size:2.5,biz:.50},{id:'TKS',name:'徳島',r:'shi',size:1.5,biz:.45},
-  {id:'FUK',name:'福岡',r:'kyu',size:10, biz:.55},{id:'KKJ',name:'北九州',r:'kyu',size:2, biz:.50},
-  {id:'NGS',name:'長崎',r:'kyu',size:3, biz:.35},{id:'KMJ',name:'熊本',r:'kyu',size:3.5,biz:.45},
-  {id:'OIT',name:'大分',r:'kyu',size:2, biz:.45},{id:'KMI',name:'宮崎',r:'kyu',size:3, biz:.35},
-  {id:'KOJ',name:'鹿児島',r:'kyu',size:4.5,biz:.40},
-  {id:'OKA',name:'那覇',r:'oki',size:8, biz:.20},{id:'ISG',name:'石垣',r:'oki',size:1.5,biz:.10},
-  {id:'MMY',name:'宮古',r:'oki',size:1, biz:.10}
+  {id:'CTS',name:'新千歳',r:'hok',pax:10262367,lf:85.3,share:19.11,biz0:.35},
+  {id:'AKJ',name:'旭川',r:'hok',pax:1002599,lf:80.5,share:1.87,biz0:.25},
+  {id:'HKD',name:'函館',r:'hok',pax:1270816,lf:84.4,share:2.37,biz0:.25},
+  {id:'KUH',name:'釧路',r:'hok',share:null,miss:'scope',biz0:.30},
+  {id:'MMB',name:'女満別',r:'hok',share:null,miss:'scope',biz0:.20},
+  {id:'AOJ',name:'青森',r:'toh',share:null,miss:'top50',biz0:.40},
+  {id:'AXT',name:'秋田',r:'toh',share:null,miss:'scope',biz0:.45},
+  {id:'KMQ',name:'小松',r:'hkr',pax:848525,lf:73.3,share:1.58,biz0:.45},
+  {id:'TOY',name:'富山',r:'hkr',share:null,miss:'scope',biz0:.45},
+  {id:'ITM',name:'大阪（伊丹）',r:'kin',pax:5333797,lf:84.2,share:9.93,biz0:.60},
+  {id:'KIX',name:'関西',r:'kin',pax:1251980,lf:77.5,share:2.33,biz0:.40},
+  {id:'UKB',name:'神戸',r:'kin',pax:869631,lf:80.1,share:1.62,biz0:.35},
+  {id:'OKJ',name:'岡山',r:'chu',pax:948994,lf:74.8,share:1.77,biz0:.50},
+  {id:'HIJ',name:'広島',r:'chu',pax:1900693,lf:75.3,share:3.54,biz0:.55},
+  {id:'UBJ',name:'山口宇部',r:'chu',share:null,miss:'scope',biz0:.50},
+  {id:'MYJ',name:'松山',r:'shi',pax:1647685,lf:77.5,share:3.07,biz0:.45},
+  {id:'KCZ',name:'高知',r:'shi',pax:985059,lf:79.2,share:1.83,biz0:.40},
+  {id:'TAK',name:'高松',r:'shi',share:null,miss:'scope',biz0:.50},
+  {id:'TKS',name:'徳島',r:'shi',share:null,miss:'scope',biz0:.45},
+  {id:'FUK',name:'福岡',r:'kyu',pax:9398686,lf:80.8,share:17.50,biz0:.55},
+  {id:'KKJ',name:'北九州',r:'kyu',pax:1078607,lf:73.0,share:2.01,biz0:.50},
+  {id:'NGS',name:'長崎',r:'kyu',pax:1863547,lf:76.4,share:3.47,biz0:.35},
+  {id:'KMJ',name:'熊本',r:'kyu',pax:2083652,lf:77.7,share:3.88,biz0:.45},
+  {id:'OIT',name:'大分',r:'kyu',pax:1303957,lf:75.0,share:2.43,biz0:.45},
+  {id:'KMI',name:'宮崎',r:'kyu',pax:1501974,lf:74.8,share:2.80,biz0:.35},
+  {id:'KOJ',name:'鹿児島',r:'kyu',pax:2532765,lf:77.0,share:4.72,biz0:.40},
+  {id:'OKA',name:'那覇',r:'oki',pax:6936947,lf:85.8,share:12.92,biz0:.20},
+  {id:'ISG',name:'石垣',r:'oki',pax:670676,lf:86.8,share:1.25,biz0:.10},
+  {id:'MMY',name:'宮古',r:'oki',share:null,miss:'top50',biz0:.10}
 ];
-// 方面別の季節差（月→係数、記載のない月は1.00、仮置き）。観光地の繁閑だけを粗く反映
+AIRPORTS.forEach(a=>a.size=a.share);
+const MISS_TXT={top50:'上位50路線表の対象外で未取得', scope:'今回の調査対象外で未取得'};
+// ビジネス比率（仮置きを出典で補正）。BIZ_MEAN：コロナ後の航空利用の国内旅行（日帰り）でのビジネスの割合 36％（2024年、観光庁調査を航空局資料が引用）。
+// BIZ_CAP：羽田基幹路線でも仕事約5割（動態調査を集計した高知県資料）。仮置き biz0 に共通の倍率を掛け、上限で頭打ちにしたうえで
+// 20路線のシェア加重平均が BIZ_MEAN になる倍率 BIZ_K を求める（大小関係は仮置きのまま）
+const BIZ_MEAN=0.36, BIZ_CAP=0.50;
+const BIZ_K=(()=>{
+  const S=AIRPORTS.filter(a=>a.size), tot=S.reduce((x,a)=>x+a.size,0);
+  const mean=c=>S.reduce((x,a)=>x+a.size*Math.min(BIZ_CAP,a.biz0*c),0)/tot;
+  let lo=0, hi=3; for(let i=0;i<60;i++){ const c=(lo+hi)/2; if(mean(c)>BIZ_MEAN) hi=c; else lo=c; }
+  return (lo+hi)/2;
+})();
+AIRPORTS.forEach(a=>a.biz=Math.min(BIZ_CAP, a.biz0*BIZ_K));
+// 方面別の季節差（月→係数、記載のない月は1.00、仮置き）。観光地の繁閑だけを粗く反映。方面別の実績係数は未算出
 const REGION_SEASON={hok:{2:1.06,7:1.10,8:1.10,11:0.95}, oki:{3:1.06,6:0.92,7:1.10,8:1.10}};
-// 店舗ごとの方面の重み（0〜100、仮置き）。現場観測：T1メンズ＝15番ゲート前で北側・北海道方面の比重が高い、
-// レディース＝10番ゲート前（方面の偏りは未観測のため均等）、T2＝ターミナル2の端で西日本側
+// v5：店舗の立地（事実＝出典）。三越伊勢丹公式・羽田空港公式の店舗ページで照合（research/store-locations.md、2026-12-06取得）。
+// 方面（wing）は JAL公式のT1ターミナル図の見出し表記（research/gate-directions.md）。T2は公式の方面別ウイング分けなし
+const STORE_LOC={
+  t1:{place:'第1ターミナル 2階 出発ゲートラウンジ（北）', gate:'15番ゲート付近', wing:'北ウイング',
+      dirs:'北海道・東北・北陸・東海・近畿方面（JAL公式の北ウイングの方面）', regions:['hok','toh','hkr','kin'],
+      note:'東海方面（中部）は羽田との定期便がないため、路線の一覧には北海道・東北・北陸・近畿が入ります',
+      links:[['三越伊勢丹公式（ACCESS ★1）','https://isetan.mistore.jp/store/other/haneda/index.html/'],['羽田空港公式 店舗ページ','https://tokyo-haneda.com/shop_and_dine/detail/tenant_00142.html']]},
+  lad:{place:'第1ターミナル 2階 出発ゲートラウンジ（南）', gate:'10番ゲート付近', wing:'南ウイング',
+      dirs:'中国・四国・九州・沖縄方面（JAL公式の南ウイングの方面）', regions:['chu','shi','kyu','oki'],
+      note:'女性旅行客は全体の旅客数への連動が強いという既存の重み（4指数）と併用しています',
+      links:[['三越伊勢丹公式（ACCESS ★2）','https://isetan.mistore.jp/store/other/haneda/index.html/'],['羽田空港公式 店舗ページ','https://tokyo-haneda.com/shop_and_dine/detail/tenant_00147.html']]},
+  t2:{place:'第2ターミナル 2階 国内線出発ゲートラウンジ（北）', gate:'58番ゲート付近', wing:'北側（T2に方面別ウイングはなし）',
+      dirs:'公式の方面分けなし。ゲートは便ごとの割当（ANA公式）。AIRDO（北海道路線）は保安検査場A側・北寄りの動線（AIRDO公式）', regions:['hok'],
+      note:'2020年7月9日に出発ゲートラウンジ北側へ移転。v4までの「ターミナルの端・西日本側」という前提は公式表記と合わないため訂正しました',
+      links:[['三越伊勢丹公式（ACCESS ★3）','https://isetan.mistore.jp/store/other/haneda/index.html/'],['羽田空港公式 店舗ページ','https://tokyo-haneda.com/shop_and_dine/detail/tenant_00485.html']]}
+};
+const WING_LINKS=[['JAL公式 羽田空港（ターミナル図・ウイングの方面）','https://www.jal.co.jp/jp/ja/dom/airport/hnd/'],['ANA公式 搭乗口案内（ゲートは便ごとに割当）','https://www.ana.co.jp/en/jp/help/dms/help_ck_s_hnd_gate.html'],['AIRDO公式 羽田空港案内','https://www.airdo.jp/departure/airport/haneda/']];
+const SATELLITE_NOTE='2026年9月1日から第1ターミナル北側サテライトの利用が始まっています（JAL公式お知らせ）。北ウイング側のゲート構成と動線が変わった可能性があり、15番・10番付近を通る便の方面は現場で確かめてください';
+// 店舗ごとの方面の重み（0〜100、仮置き）。v5で立地（出典）に合わせて組み直した。数値そのものは現場観測を含む推定：
+// T1メンズ＝北ウイング方面を重く（北海道は現場観測で最重）、レディース＝南ウイング方面を重く、
+// T2＝北側立地とAIRDO動線から北海道をやや重く。T2は方面割当が流動的なため差を弱くし、観測メモで校正する前提
 const DEFAULT_ROUTE={
   regionW:{
-    t1:{hok:100,toh:80,hkr:50,kin:40,chu:30,shi:30,kyu:30,oki:30},
-    t2:{hok:20,toh:20,hkr:30,kin:60,chu:90,shi:90,kyu:100,oki:70},
-    lad:{hok:50,toh:50,hkr:50,kin:50,chu:50,shi:50,kyu:50,oki:50}
+    t1:{hok:100,toh:90,hkr:90,kin:90,chu:30,shi:30,kyu:30,oki:30},
+    t2:{hok:70,toh:60,hkr:50,kin:50,chu:50,shi:50,kyu:50,oki:50},
+    lad:{hok:30,toh:30,hkr:30,kin:30,chu:90,shi:90,kyu:100,oki:100}
   },
   depShare:80,  // 店舗の関連指数で出発側をどれだけ重く見るか（％）。出発ゲート前の店舗のため出発側を重く（仮置き）
-  dirK:100      // 方向要因の効き方（％）
+  dirK:100,     // 方向要因の効き方（％）
+  mixK:15       // v5：店舗スコアに関連路線指数を混ぜる割合（％）。初期値は控えめ（仮置き）
+};
+// v4までの方面の重みの初期値。保存済みの記録で未編集の店舗だけを v5 の値へ移すために使う
+const ROUTE_W_V4={
+  t1:{hok:100,toh:80,hkr:50,kin:40,chu:30,shi:30,kyu:30,oki:30},
+  t2:{hok:20,toh:20,hkr:30,kin:60,chu:90,shi:90,kyu:100,oki:70},
+  lad:{hok:50,toh:50,hkr:50,kin:50,chu:50,shi:50,kyu:50,oki:50}
 };
 const regionName=id=>REGIONS.find(r=>r.id===id).name;
 
-// 方向の偏り（羽田から見て dep＝出発、arr＝到着）。B＝ビジネス客、L＝観光・帰省客。東京側を起点とする移動が多いと仮定（仮置き）
+// 繁忙期ピークの方向差（出典）：JALグループ お盆2025 利用実績の日別搭乗率。下りピーク8/9：下り96.4％・上り86.9％、
+// 上りピーク8/17：下り87.7％・上り96.2％。羽田から見て下り＝出発、上り＝到着。上下の座席供給がほぼ同じと見て、
+// 搭乗率をその日の上下平均で割った値を出発・到着の係数にする
+const PEAK_LF={down:{dep:96.4,arr:86.9,day:'8/9'}, up:{dep:87.7,arr:96.2,day:'8/17'}};
+const peakDir=k=>{ const x=PEAK_LF[k], mean=(x.dep+x.arr)/2; return {dep:x.dep/mean, arr:x.arr/mean}; };
+// 仮置きの方向係数（平日・通常の連休・学校休暇）の縮尺。v2の仮置きでは繁忙期の下りピークを出発+35％としていたが、
+// 実測の振れ幅は上の値まで。仮置き全体を同じ比率で縮め、実測（繁忙期）を上限、通常の連休はそれより弱くする
+const DIR_V2_PEAK=1.35;
+const DIR_SCALE=(peakDir('down').dep-1)/(DIR_V2_PEAK-1);
+const dsc=x=>1+(x-1)*DIR_SCALE;
+
+// 方向の偏り（羽田から見て dep＝出発、arr＝到着）。B＝ビジネス客、L＝観光・帰省客。
+// 繁忙期のピーク日は出典（JAL実績）、それ以外は東京側を起点とする移動が多いという仮置きの型を DIR_SCALE で縮めた値
 function routeDir(d){
   const w=d.getDay(), off=isOff(d), run=offRun(d), pk=peakInfo(d), sch=schoolBreak(d);
   let depB=1,arrB=1,depL=1,arrL=1; const tags=[];
   const longRun=run && run.len>=3;
   if(!off){
     const nextRun=offRun(addDays(d,1)), prevRun=offRun(addDays(d,-1));
-    if(w===1){ depB*=1.15; arrB*=0.92; tags.push({t:'月曜：東京発の出張は出発側',dir:'dep',s:'rdir'}); }
-    else if(w===5){ depB*=0.92; arrB*=1.15; tags.push({t:'金曜：出張帰りは到着側',dir:'arr',s:'rdir'}); }
-    if(nextRun && nextRun.len>=3){ arrB*=1.08; depL*=1.15; tags.push({t:'連休前日：旅行・帰省の出発が始まる',dir:'dep',s:'cao'}); }
-    if(prevRun && prevRun.len>=3){ depB*=1.08; arrL*=1.10; tags.push({t:'連休明け：旅行帰りの到着が残る',dir:'arr',s:'cao'}); }
+    if(w===1){ depB*=dsc(1.15); arrB*=dsc(0.92); tags.push({t:'月曜：東京発の出張は出発側（仮置き）',dir:'dep',s:'rdir'}); }
+    else if(w===5){ depB*=dsc(0.92); arrB*=dsc(1.15); tags.push({t:'金曜：出張帰りは到着側（仮置き）',dir:'arr',s:'rdir'}); }
+    if(nextRun && nextRun.len>=3){ arrB*=dsc(1.08); depL*=dsc(1.15); tags.push({t:'連休前日：旅行・帰省の出発が始まる（仮置き）',dir:'dep',s:'rdir'}); }
+    if(prevRun && prevRun.len>=3){ depB*=dsc(1.08); arrL*=dsc(1.10); tags.push({t:'連休明け：旅行帰りの到着が残る（仮置き）',dir:'arr',s:'rdir'}); }
   }
   if(pk && pk.inRun && (pk.kind==='down' || pk.kind==='up')){
-    if(pk.kind==='down'){ depL*=1.35; arrL*=0.80; tags.push({t:pk.name+'の下りピーク：出発がかなり多め',dir:'dep',s:'peak'}); }
-    else { arrL*=1.35; depL*=0.80; tags.push({t:pk.name+'のUターン：到着がかなり多め',dir:'arr',s:'peak'}); }
+    const pd=peakDir(pk.kind);
+    depB*=pd.dep; arrB*=pd.arr; depL*=pd.dep; arrL*=pd.arr;
+    if(pk.kind==='down') tags.push({t:pk.name+'の下りピーク：出発側が多い（実績の方向差）',dir:'dep',s:'peak'});
+    else tags.push({t:pk.name+'のUターン：到着側が多い（実績の方向差）',dir:'arr',s:'peak'});
   } else if(longRun){
     const fromEnd=run.len-1-run.pos;
-    if(run.pos===0){ depL*=1.30; arrL*=0.85; tags.push({t:'連休初日：出発多め',dir:'dep',s:'cao'}); }
-    else if(fromEnd===0){ arrL*=1.30; depL*=0.85; tags.push({t:'連休最終日：到着多め',dir:'arr',s:'cao'}); }
-    else if(run.len>=4 && run.pos===1){ depL*=1.12; arrL*=0.95; tags.push({t:'連休2日目：まだ出発側',dir:'dep',s:'cao'}); }
-    else if(run.len>=4 && fromEnd===1){ arrL*=1.12; depL*=0.95; tags.push({t:'連休最終日の前日：帰りが始まる',dir:'arr',s:'cao'}); }
-    else tags.push({t:'連休中日：方向はほぼ均衡',s:'cao'});
+    if(run.pos===0){ depL*=dsc(1.30); arrL*=dsc(0.85); tags.push({t:'連休初日：出発側に寄る（仮置き）',dir:'dep',s:'rdir'}); }
+    else if(fromEnd===0){ arrL*=dsc(1.30); depL*=dsc(0.85); tags.push({t:'連休最終日：到着側に寄る（仮置き）',dir:'arr',s:'rdir'}); }
+    else if(run.len>=4 && run.pos===1){ depL*=dsc(1.12); arrL*=dsc(0.95); tags.push({t:'連休2日目：まだ出発側（仮置き）',dir:'dep',s:'rdir'}); }
+    else if(run.len>=4 && fromEnd===1){ arrL*=dsc(1.12); depL*=dsc(0.95); tags.push({t:'連休最終日の前日：帰りが始まる（仮置き）',dir:'arr',s:'rdir'}); }
+    else tags.push({t:'連休中日：方向はほぼ均衡',s:'rdir'});
   } else if(off){
-    if(w===6){ depL*=1.10; arrL*=0.93; tags.push({t:'土曜：レジャーの出発側',dir:'dep',s:'rdir'}); }
-    else if(w===0){ arrL*=1.10; depL*=0.93; tags.push({t:'日曜：レジャーの帰り（到着側）',dir:'arr',s:'rdir'}); }
+    if(w===6){ depL*=dsc(1.10); arrL*=dsc(0.93); tags.push({t:'土曜：レジャーの出発側（仮置き）',dir:'dep',s:'rdir'}); }
+    else if(w===0){ arrL*=dsc(1.10); depL*=dsc(0.93); tags.push({t:'日曜：レジャーの帰り（到着側、仮置き）',dir:'arr',s:'rdir'}); }
   }
-  if(sch && sch.edge==='start'){ depL*=1.08; tags.push({t:sch.name+'の始まり：家族旅行の出発',dir:'dep',s:'tokyo'}); }
-  if(sch && sch.edge==='end'){ arrL*=1.08; tags.push({t:sch.name+'の終わり：家族旅行の帰着',dir:'arr',s:'tokyo'}); }
+  if(sch && sch.edge==='start'){ depL*=dsc(1.08); tags.push({t:sch.name+'の始まり：家族旅行の出発（仮置き）',dir:'dep',s:'tokyo'}); }
+  if(sch && sch.edge==='end'){ arrL*=dsc(1.08); tags.push({t:sch.name+'の終わり：家族旅行の帰着（仮置き）',dir:'arr',s:'tokyo'}); }
   return {depB,arrB,depL,arrL,tags};
 }
 
@@ -739,8 +833,9 @@ function biasOf(dep,arr){
   return {cls:'even', t:'ほぼ均衡', ico:null};
 }
 
-function routeCalc(dateStr, st){
-  const p=pred(dateStr), d=parse(dateStr), m=d.getMonth()+1, R=st.route, k=(R.dirK??100)/100;
+// p：predict() の結果（店舗スコアの混合前）。指数 p.idx だけを使う
+function routeCalc(dateStr, st, p){
+  const d=parse(dateStr), m=d.getMonth()+1, R=st.route, k=(R.dirK??100)/100;
   const dir=routeDir(d);
   const B=p.idx.biz, L=(p.idx.all+p.idx.wom)/2;
   const list=AIRPORTS.map(a=>{
@@ -753,30 +848,49 @@ function routeCalc(dateStr, st){
   const rel={};
   for(const s of STORES){
     const w=R.regionW[s.id]; let num=0, den=0; const contrib=[];
-    list.forEach(a=>{ const ww=(+w[a.r]||0)*a.size; const v=ds*a.dep+(1-ds)*a.arr; num+=ww*v; den+=ww; contrib.push([a.name, ww*v]); });
+    list.forEach(a=>{ if(!a.size) return; const ww=(+w[a.r]||0)*a.size; const v=ds*a.dep+(1-ds)*a.arr; num+=ww*v; den+=ww; contrib.push([a.name, ww*v]); });
     contrib.sort((x,y)=>y[1]-x[1]);
     rel[s.id]={v: den? Math.round(num/den) : null, top: contrib.slice(0,3).map(c=>c[0])};
   }
-  const tDep=list.reduce((x,a)=>x+a.size*a.dep,0), tArr=list.reduce((x,a)=>x+a.size*a.arr,0);
-  return {list, rel, tags:dir.tags, dir, k, ds, B, L, bias:biasOf(tDep,tArr), tDep:Math.round(tDep/list.reduce((x,a)=>x+a.size,0)), tArr:Math.round(tArr/list.reduce((x,a)=>x+a.size,0))};
+  const sz=a=>a.size||0, tS=list.reduce((x,a)=>x+sz(a),0);
+  const tDep=list.reduce((x,a)=>x+sz(a)*a.dep,0), tArr=list.reduce((x,a)=>x+sz(a)*a.arr,0);
+  return {list, rel, tags:dir.tags, dir, k, ds, B, L, bias:biasOf(tDep,tArr), tDep:Math.round(tDep/tS), tArr:Math.round(tArr/tS)};
+}
+// v5：店舗スコア＝（1−混合率）×4指数の加重平均＋混合率×関連路線指数。関連方面の路線指数が高い日はスコアが上がる
+function applyRouteMix(p, r, st){
+  const m=Math.min(100,Math.max(0,st.route.mixK??DEFAULT_ROUTE.mixK))/100;
+  p.storesBase={...p.stores}; p.mix=m;
+  for(const s of STORES){ const rv=r.rel[s.id].v; if(rv!=null) p.stores[s.id]=Math.round((1-m)*p.storesBase[s.id]+m*rv); }
+  return p;
 }
 /* ===== ROUTE-END ===== */
 
 /* ===== 状態 ===== */
 const KEY='haneda-forecast-v1';
 function defaults(){ return {v:1, store:'t1', weights:JSON.parse(JSON.stringify(DEFAULT_WEIGHTS)),
-  factors:{season:100,dow:100,holiday:100,school:100,peak:100}, season:DEFAULT_SEASON.slice(), memos:{},
+  factors:{season:100,dow:100,holiday:100,school:100,peak:100}, season:DEFAULT_SEASON.slice(), seasonV:4, routeV:5, memos:{},
   route:JSON.parse(JSON.stringify(DEFAULT_ROUTE))}; }
-// v1の記録には route がないため、既定値に重ねて補う（既存キー・既存項目はそのまま）
-function mergeRoute(d, r){
+// v1の記録には route がないため、既定値に重ねて補う（既存キー・既存項目はそのまま）。
+// v5：routeV<5 の記録は、方面の重みが v4 の初期値のまま（未編集）の店舗だけを v5 の初期値に移す。手で変えた店舗はそのまま残す（1回だけ）
+function mergeRoute(d, r, routeV){
   if(!r || typeof r!=='object') return d;
   const out={...d, ...r, regionW:{}};
-  for(const s of STORES) out.regionW[s.id]={...d.regionW[s.id], ...((r.regionW||{})[s.id]||{})};
+  const same=(a,b)=>REGIONS.every(g=>+a[g.id]===+b[g.id]);
+  for(const s of STORES){
+    const saved={...ROUTE_W_V4[s.id], ...((r.regionW||{})[s.id]||{})};
+    out.regionW[s.id]= (!(routeV>=5) && same(saved, ROUTE_W_V4[s.id])) ? {...d.regionW[s.id]} : {...d.regionW[s.id], ...((r.regionW||{})[s.id]||{})};
+  }
   return out;
+}
+// v4：保存済みの季節係数のうち、v3の仮置き値のまま（未編集）の月だけを実績値に移す。手入力で変えた月はそのまま残す（1回だけ実行）
+function migrateSeason(s){
+  if(!(s.season&&s.season.length===12)) return DEFAULT_SEASON.slice();
+  if(s.seasonV>=4) return s.season;
+  return s.season.map((v,m)=>Math.abs(v-SEASON_V3[m])<1e-9 ? DEFAULT_SEASON[m] : v);
 }
 function load(){
   try{ const s=JSON.parse(localStorage.getItem(KEY)); if(!s) return defaults();
-    const d=defaults(); return {...d, ...s, weights:{...d.weights,...s.weights}, factors:{...d.factors,...s.factors}, memos:s.memos||{}, season:(s.season&&s.season.length===12)?s.season:d.season, route:mergeRoute(d.route, s.route)};
+    const d=defaults(); return {...d, ...s, weights:{...d.weights,...s.weights}, factors:{...d.factors,...s.factors}, memos:s.memos||{}, season:migrateSeason(s), seasonV:4, route:mergeRoute(d.route, s.route, s.routeV), routeV:5};
   }catch(e){ return defaults(); }
 }
 let st=load();
@@ -791,13 +905,14 @@ function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on')
 function jpDate(s,withDow=true){ const d=parse(s); return (d.getMonth()+1)+'月'+d.getDate()+'日'+(withDow?'（'+DOW_JA[d.getDay()]+'）':''); }
 const storeName=id=>STORES.find(s=>s.id===id).name;
 const cache=new Map();
-function pred(s){ if(!cache.has(s)) cache.set(s,predict(s,st)); return cache.get(s); }
 const rcache=new Map();
-function rcalc(s){ if(!rcache.has(s)) rcache.set(s,routeCalc(s,st)); return rcache.get(s); }
+// v5：予測→路線計算→店舗スコアへの路線の混合、の順で1日分をまとめて計算してキャッシュする
+function pred(s){ if(!cache.has(s)){ const p=predict(s,st), r=routeCalc(s,st,p); applyRouteMix(p,r,st); cache.set(s,p); rcache.set(s,r); } return cache.get(s); }
+function rcalc(s){ pred(s); return rcache.get(s); }
 function invalidate(){ cache.clear(); rcache.clear(); }
 
 /* ===== 画面切替 ===== */
-const TITLES={cal:['カレンダー','今月から3か月・店舗別の混雑予測'],day:['日別詳細',''],route:['路線・方向','空港別の到着・出発（仮置きモデル）'],memo:['観測メモ','体感を記録して予測と比べる'],model:['モデルの前提','データ源・限界・重みの校正'],src:['情報源','この日の予測に使った情報'],set:['設定','記録の書き出しと消去']};
+const TITLES={cal:['カレンダー','今月から3か月・店舗別の混雑予測'],day:['日別詳細',''],route:['路線・方向','空港別の到着・出発（2025年実績シェア＋推定）'],memo:['観測メモ','体感を記録して予測と比べる'],model:['モデルの前提','データ源・限界・重みの校正'],src:['情報源','この日の予測に使った情報'],set:['設定','記録の書き出しと消去']};
 function show(v){
   view=v;
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on', e.id==='v-'+v));
@@ -842,19 +957,32 @@ function renderDay(){
   $('daySub').textContent=(selDate===today?'今日':'')+(hol?(selDate===today?'・':'')+hol:'');
   $('sub').textContent='通常日＝100の相対指数（推定）';
   $('dayStores').innerHTML=STORES.map(s=>{ const v=p.stores[s.id], l=levelOf(v); return `<div class="store ${l.cls}"><div class="n">${s.name}</div><div class="v">${v}</div><div class="lv">${l.name}</div></div>`; }).join('');
-  const notes={all:'季節・曜日・祝日・学校休暇・繁忙期から推定',biz:'平日、特に月・金に高く、休日に低い',prem:'座席データ未取込のため ビジネス65％＋全体35％ で代用',wom:'休日・連休・学校休暇・観光要因で高まる'};
+  const notes={all:'季節（東京航空局の月別実績）・曜日・祝日・学校休暇・繁忙期から推定',biz:'平日、特に月・金に高く、休日に低い（曜日の型は仮置き）',prem:'推定。上級席の供給はT1（JAL系 12〜29％）がT2（ANA系 4〜7％）より厚い（機材仕様）。販売実績は非公開のため ビジネス65％＋全体35％ で代用',wom:'休日・連休・学校休暇・観光要因で高まる'};
   const max=Math.max(160,...Object.values(p.idx));
   $('dayBars').innerHTML=IDX.map(i=>{ const v=p.idx[i.id]; return `<div class="bar"><div class="row"><span>${i.name}指数</span><b>${v}</b></div><div class="track" role="img" aria-label="${i.name}指数 ${v}"><div class="fill" style="width:${Math.min(100,v/max*100)}%"></div><div class="ref" style="left:${100/max*100}%"></div></div><div class="note">${notes[i.id]}</div></div>`; }).join('');
   $('dayTags').innerHTML=p.tags.map(t=>`<span class="tag ${t.dir||''}">${esc(t.t)}</span>`).join('') || '<span class="muted">特記事項なし</span>';
   const cc={高:'c-high',中:'c-mid',低:'c-low'}[p.conf];
   $('dayConf').innerHTML=`<div class="badge ${cc}">${p.conf}</div><div class="small">${p.confWhy.map(esc).join('<br>')}</div>`;
   renderDayRoute();
+  renderDayLoc();
   renderSrcChip();
+}
+// v5：店舗ごとの立地メモ（事実＝出典）と、その日の関連路線指数・スコアへの反映（推定）
+function renderDayLoc(){
+  const p=pred(selDate), r=rcalc(selDate);
+  $('dayLoc').innerHTML=STORES.map(s=>{ const L=STORE_LOC[s.id], rel=r.rel[s.id], b=p.storesBase[s.id], dv=p.stores[s.id]-b;
+    return `<div class="loc"><h3><svg class="icon-xs" aria-hidden="true"><use href="#i-pin"/></svg>${esc(s.name)}</h3><dl>
+      <dt>場所</dt><dd>${esc(L.place)}</dd>
+      <dt>最寄りゲート</dt><dd>${esc(L.gate)}</dd>
+      <dt>近い方面</dt><dd>${esc(L.wing)}：${esc(L.dirs)}</dd>
+      <dt>この日</dt><dd>関連路線指数 <b>${rel.v??'—'}</b>（上位：${rel.top.map(esc).join('・')||'—'}）。スコアへの反映 ${Math.round(p.mix*100)}%：${b} → <b>${p.stores[s.id]}</b>（${dv>0?'+':dv<0?'−':'±'}${Math.abs(dv)}）</dd>
+    </dl><p class="xs" style="margin:6px 0 0">${esc(L.note)}</p></div>`; }).join('')+
+    `<p class="note-warn">${esc(SATELLITE_NOTE)}</p>`;
 }
 function biasHTML(b){ return `<span class="bias ${b.cls}">${b.ico?`<svg class="icon-xs"><use href="#${b.ico}"/></svg>`:''}${b.t}</span>`; }
 function renderDayRoute(){
   const r=rcalc(selDate);
-  const top=key=>r.list.slice().sort((a,b)=>b.size*b[key]-a.size*a[key]).slice(0,3).map(a=>`<li>${esc(a.name)}<span>${a[key]}</span></li>`).join('');
+  const top=key=>r.list.filter(a=>a.size).sort((a,b)=>b.size*b[key]-a.size*a[key]).slice(0,3).map(a=>`<li>${esc(a.name)}<span>${a[key]}</span></li>`).join('');
   $('dayRoute').innerHTML=`<p class="small" style="margin:10px 0 0">全路線の平均：出発 <b>${r.tDep}</b>・到着 <b>${r.tArr}</b>　${biasHTML(r.bias)}</p>
     <div class="top3"><div><h3><svg class="icon-xs"><use href="#i-dep"/></svg>出発 上位</h3><ol>${top('dep')}</ol></div><div><h3><svg class="icon-xs"><use href="#i-arr"/></svg>到着 上位</h3><ol>${top('arr')}</ol></div></div>
     <p class="small" style="margin:0 0 12px">関連路線指数：${STORES.map(s=>`${s.name} <b>${r.rel[s.id].v}</b>`).join('／')}</p>`;
@@ -877,14 +1005,14 @@ function renderRoute(){
   seg('rFilterSeg',[['all','全路線'],...STORES.map(s=>[s.id,s.short])],rFilter,v=>{ rFilter=v; });
 
   const w=rFilter==='all'?null:st.route.regionW[rFilter];
-  const vol=a=>a.size*a[rDir]*(w?(+w[a.r]||0)/100:1);
+  const vol=a=>(a.size||0)*a[rDir]*(w?(+w[a.r]||0)/100:1);
   let arr=r.list.filter(a=>!w || (+w[a.r]||0)>0);
   arr.sort((a,b)=> rSort==='vol' ? vol(b)-vol(a) : (b[rDir]-a[rDir]) || (vol(b)-vol(a)));
   const maxV=Math.max(...arr.map(vol),1e-9);
   const shown=rAll?arr:arr.slice(0,10);
-  $('rNote').textContent=(rSort==='vol'?'棒の長さ＝路線規模（仮置き）×指数':'棒の長さ＝規模込みの大きさ（参考）')+(w?'×'+storeName(rFilter)+'の方面の重み':'')+'。数字はその路線の'+(rDir==='dep'?'出発':'到着')+'指数（通常日＝100）。人数ではありません。';
+  $('rNote').textContent=(rSort==='vol'?'棒の長さ＝路線シェア（2025年実績）×指数':'棒の長さ＝規模込みの大きさ（参考）')+(w?'×'+storeName(rFilter)+'の方面の重み':'')+'。数字はその路線の'+(rDir==='dep'?'出発':'到着')+'指数（通常日＝100）。人数ではありません。シェア未取得の空港は規模込みでは末尾に並びます。';
   $('rList').innerHTML=shown.map((a,i)=>{ const b=biasOf(a.dep,a.arr), v=a[rDir], pct=vol(a)/maxV*100;
-    return `<li><span class="rk" aria-hidden="true">${i+1}</span><div class="main"><div class="rhead"><b>${esc(a.name)}</b><span class="rg">${regionName(a.r)}</span><span class="rv" aria-label="${rDir==='dep'?'出発':'到着'}指数 ${v}">${v}</span></div><div class="track" role="img" aria-label="規模込みの大きさ ${Math.round(pct)}%"><div class="fill" style="width:${pct.toFixed(1)}%"></div></div><div class="rsub"><span>出発 ${a.dep}</span><span>到着 ${a.arr}</span>${biasHTML(b)}${a.rs!==1?`<span>${regionName(a.r)}の季節差 ${a.rs>1?'+':'−'}${Math.round(Math.abs(a.rs-1)*100)}%</span>`:''}</div></div></li>`; }).join('');
+    return `<li><span class="rk" aria-hidden="true">${i+1}</span><div class="main"><div class="rhead"><b>${esc(a.name)}</b><span class="rg">${regionName(a.r)}</span><span class="rv" aria-label="${rDir==='dep'?'出発':'到着'}指数 ${v}">${v}</span></div><div class="track" role="img" aria-label="規模込みの大きさ ${Math.round(pct)}%"><div class="fill" style="width:${pct.toFixed(1)}%"></div></div><div class="rsub"><span>出発 ${a.dep}</span><span>到着 ${a.arr}</span>${biasHTML(b)}${a.size?`<span>シェア ${a.share.toFixed(1)}%・座席利用率 ${a.lf.toFixed(1)}%</span>`:`<span>シェア未取得（${MISS_TXT[a.miss]}）</span>`}${a.rs!==1?`<span>${regionName(a.r)}の季節差 ${a.rs>1?'+':'−'}${Math.round(Math.abs(a.rs-1)*100)}%</span>`:''}</div></div></li>`; }).join('');
   $('rMore').style.display=arr.length>10?'':'none';
   $('rMore').textContent=rAll?'上位10件だけ表示':`すべて表示（${arr.length}空港）`;
 }
@@ -908,69 +1036,93 @@ const SOURCES=[
    what:'都立高校の休業日（夏 7/21〜8/31、冬 12/26〜1/7、春 3/26〜4/5）',
    use:'学校休暇の期間中か、開始・終了の3日以内かを判定する。全国の代表日程として使い、地域差は誤差として扱う',
    freq:'規則の改正時（不定期）', checked:'2026-12-06 確認'},
-  {id:'airline', name:'航空会社の繁忙期発表', pub:'JAL・ANA の予約状況発表（報道のまとめを含む）', kind:'src',
-   links:[['年末年始 2025〜26（トラベル Watch）','https://travel.watch.impress.co.jp/docs/news/2073978.html'],['JAL 2026年度お盆','https://press.jal.co.jp/ja/release/202607/009652.html']],
-   what:'GW・お盆・年末年始の予約率と下り・上りのピーク日（例：2025〜26年末年始は下り12/27・上り1/3〜4、JAL 2026年お盆は上下とも8/11）',
-   use:'「休みが続く期間の最初の2日＝下りピーク、最後の2日＝Uターンピーク」という型を決める参考にしただけ。予約率やピーク日の値はモデルに取り込んでいない',
-   freq:'各繁忙期の約1週間前（GW 4月中旬、お盆 7月末〜8月初め、年末年始 12月22日ごろ）', checked:'2026-12-06 確認（最新の参照：JAL 2026年度お盆 2026-07-31発表）'},
-  {id:'cinii', name:'目的別国内航空需要の推計', pub:'研究論文（CiNii Research 掲載）', kind:'src',
+  {id:'season', name:'月別季節係数（東京航空局 月次旅客数）', pub:'国土交通省 東京航空局「管内空港の利用概況集計表」（FY2024・暦年2025）', kind:'src',
+   links:[['公表元のページ','https://www.cab.mlit.go.jp/tcab/statistics/airport-usage-summary.html'],['2025年1〜10月 累計表（PDF）','https://www.cab.mlit.go.jp/tcab/files/riyougaikyo%20R7.1-R7.10.pdf']],
+   what:'羽田・国内線の月別旅客数を日数で割った1日あたりの値を、FY2024と暦年2025で平均し、年間平均＝1.000に正規化した係数（4月0.868が最小、8月1.100が最大）。国際線の係数（0.954〜1.045）は参考表示のみ',
+   use:'全体・女性旅行客指数に掛ける。ビジネス指数には効き方30％で掛ける（「前提」で手入力の上書き可）',
+   freq:'毎月（約1か月遅れ）。係数の再計算は年1回を想定', checked:'2026-12-06 取得・算出（1〜3月は2025年の実績のみで実質1年分）'},
+  {id:'mlit', name:'路線シェアと座席利用率（航空輸送統計速報）', pub:'国土交通省「航空輸送統計速報（令和7年（2025年）分）」上位50路線表（令和8年3月19日公表）', kind:'src',
+   links:[['e-Stat（上位50路線表）','https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040428927&fileKind=2']],
+   what:'羽田発着20路線の2025年暦年の旅客数（往復合計）と座席利用率。シェアは対象20路線内の割合（新千歳19.11％、福岡17.50％、那覇12.92％、伊丹9.93％ など）',
+   use:'路線ランキングの「規模込み」の並びと、店舗の関連路線指数・全路線平均の加重に使う。座席利用率は参考表示で、計算には使っていない。青森・宮古は上位50路線表の対象外で未取得。仙台・中部は羽田との定期便なし',
+   freq:'年1回（暦年分の速報は翌年3月ごろ）', checked:'2026-12-06 取得'},
+  {id:'purpose', name:'旅行目的の構成（コロナ後）', pub:'観光庁「旅行・観光消費動向調査」（国土交通省航空局「国内航空のあり方に関する有識者会議」資料の引用を兵庫県資料経由で確認）／高知県「航空ネットワーク成長戦略」（航空旅客動態調査 平成27年度の集計）', kind:'src',
+   links:[['兵庫県資料（PDF）','https://web.pref.hyogo.lg.jp/ks06/documents/03_shiryo2.pdf'],['高知県資料（PDF）','https://www.pref.kochi.lg.jp/doc/2018051100042/file_contents/file_201943318133_1.pdf']],
+   what:'航空利用の国内旅行（日帰り）の目的：ビジネス57％→36％、観光・レクリエーション31％→53％（2019→2024年）。羽田基幹路線の仕事比率は約5割（高知県資料：羽田路線 仕事49％）',
+   use:'路線ごとのビジネス比率（仮置き）を、20路線のシェア加重平均が36％になるよう縮め、上限を50％にする。古い構成比でビジネスを過大評価しないため',
+   freq:'観光庁調査は四半期・年次。動態調査は隔年', checked:'2026-12-06 確認（日帰り旅行の航空利用分の数値である点に注意）'},
+  {id:'airline', name:'航空会社の繁忙期発表（ピーク日と方向差）', pub:'JAL・ANA の予約状況・利用実績の発表（報道のまとめを含む）', kind:'src',
+   links:[['JAL お盆2025 利用実績（PDF）','https://press.jal.co.jp/ja/items/uploads/e6a3f5190c8c37f37f73e86aea9a9030f12b41df.pdf'],['JAL お盆2025 予約状況（PDF）','https://press.jal.co.jp/ja/items/uploads/488d45e2e2ed90b644a5043aba0bb37f7f68b44f.pdf'],['ANA GW2026 予約状況（PDF）','https://www.anahd.co.jp/group/pr/pdf/20260424-2.pdf']],
+   what:'下りピークは期間の初日〜2日目、上りピークは最終日近辺（年末年始・お盆で各社共通）。方向差はJALお盆2025の実績搭乗率で、下りピーク8/9 下り96.4％・上り86.9％、上りピーク8/17 下り87.7％・上り96.2％（予約率でも最大約10pt差）',
+   use:'繁忙期の連休の最初2日を下りピーク、最後2日を上りピークと判定し、その日の路線の出発・到着係数を実績の搭乗率から決める（上下の座席供給がほぼ同じと仮定）。ピーク日の混雑の倍率（全体＋30％など）は仮置き。2026年GWは飛び石で上下ピークが同じ5/2に重なったように、連休の形で型が崩れる年がある',
+   freq:'各繁忙期の約1週間前（予約）と直後（実績）', checked:'2026-12-06 確認（最新の参照：ANA GW2026 実績 2026-05-07発表）'},
+  {id:'seat', name:'上級クラスの座席供給（機材仕様）', pub:'JAL「機内座席配置」・ANA「機種・シートマップ（国内線）」の公式仕様', kind:'src',
+   links:[['JAL A350-900','https://www.jal.co.jp/jp/ja/aircraft/conf/359.html'],['ANA 機種コード一覧','https://www.ana.co.jp/ja/jp/guide/prepare/seatmap/domestic/code/']],
+   what:'国内線の上級席比率：T1のJAL系はおおむね12〜29％（737-800 12.1％〜A350 X11 28.7％）、T2のANA系はおおむね4〜7％（例外：767-300ER内際兼用機 17.3％）。スカイマーク・スターフライヤー・AIRDO・ソラシドエアは上級席なし',
+   use:'上級クラス需要指数の前提（T1のほうが上級席の供給が厚い）として表示。販売数・搭乗率は非公開のため、指数は需要実績ではなく推定。便スケジュール未取込のため計算式には入れていない',
+   freq:'機材の変更時（不定期）', checked:'2026-12-06 確認'},
+  {id:'loc', name:'店舗の立地（場所・最寄りゲート）', pub:'三越伊勢丹公式「ISETAN HANEDA STORE｜伊勢丹 店舗情報」と羽田空港公式（tokyo-haneda.com）の店舗ページ（両者で照合）', kind:'src',
+   links:[['三越伊勢丹公式 店舗情報','https://isetan.mistore.jp/store/other/haneda/index.html/'],['羽田空港公式 T1メンズ','https://tokyo-haneda.com/shop_and_dine/detail/tenant_00142.html'],['羽田空港公式 T1レディース','https://tokyo-haneda.com/shop_and_dine/detail/tenant_00147.html'],['羽田空港公式 T2メンズ','https://tokyo-haneda.com/shop_and_dine/detail/tenant_00485.html']],
+   what:'T1メンズ＝第1ターミナル2階 出発ゲートラウンジ（北）15番ゲート付近、T1レディース＝同（南）10番ゲート付近、T2メンズ＝第2ターミナル2階 国内線出発ゲートラウンジ（北）58番ゲート付近。いずれも保安検査後',
+   use:'店舗ごとにどの方面の旅客が前を通りやすいかを決める根拠（立地の事実）。方面の重みの数値そのものは仮置き',
+   freq:'店舗の移転・改装時（不定期。T2は2020年7月に北側へ移転）', checked:'2026-12-06 取得・照合'},
+  {id:'wing', name:'ターミナルのウイングと方面', pub:'JAL公式「東京国際空港（羽田）」ターミナル図／ANA公式 搭乗口案内／AIRDO公式 羽田空港案内', kind:'src',
+   links:WING_LINKS,
+   what:'T1：北ウイング＝北海道・東北・北陸・東海・近畿方面、南ウイング＝中国・四国・九州・沖縄方面（JAL公式の見出し表記）。T2：方面別のウイング分けはなく、ゲートは便ごとに割当（前日16時から確認可）。AIRDO（北海道路線）は保安検査場A側（北寄り）。2026年9月1日からT1北側サテライトの利用開始',
+   use:'T1メンズは北ウイング方面、T1レディースは南ウイング方面を重くする根拠。T2は公式の方面分けがないため差を弱くする根拠。T1のゲート番号とウイングの正確な境界は公式テキストで未確認',
+   freq:'ターミナル改修・ゲート構成の変更時（不定期）', checked:'2026-12-06 確認'},
+  {id:'cinii', name:'目的別国内航空需要の推計', pub:'研究論文（嘉悦大学研究論集、CiNii Research 掲載）', kind:'src',
    links:[['CiNii Research','https://cir.nii.ac.jp/crid/1050570000425204992']],
    what:'仕事需要は羽田と地域基幹都市の路線、観光需要は北海道・沖縄路線で多いという傾向',
    use:'路線ごとのビジネス比率（仮置き）の大小の向きだけに使う。数値は取り込んでいない',
    freq:'更新なし（論文）', checked:'2026-12-06 確認'},
-  {id:'season', name:'月別季節係数', pub:'本アプリの仮置き（「前提」で編集可）', kind:'asm',
-   what:'1〜12月の係数（通常月＝1.00）。夏休み・年度末に多く、1〜2月と6月に少ないという一般的な想定',
-   use:'全体・女性旅行客指数に掛ける。ビジネス指数には効き方30％で掛ける',
-   freq:'東京航空局の月次旅客数を取り込んだら置き換える', checked:'2026-12-06 設定（実績未検証）'},
-  {id:'dow', name:'曜日係数', pub:'本アプリの仮置き', kind:'asm',
-   what:'日〜土の係数を全体・ビジネス・女性旅行客の3種類（月・金に出張が集中する想定）',
+  {id:'dow', name:'曜日係数', pub:'本アプリの仮置き（参考：航空旅客動態調査 平成27年度の平日／休日の対比）', kind:'asm',
+   what:'日〜土の係数を全体・ビジネス・女性旅行客の3種類（月・金に出張が集中する想定）。月〜日別の公表データは確認できない',
    use:'その曜日の係数を各指数に掛ける（平日の祝日・会社休業の平日のビジネス指数は別の基準値）',
-   freq:'航空旅客動態調査（平日／休日別）を取り込んだら見直す', checked:'2026-12-06 設定（実績未検証）'},
+   freq:'航空旅客動態調査（令和7年度、平日／休日別）を取り込んだら見直す', checked:'2026-12-06 確認（曜日別の公表値なし。参考：休日は1日あたり平日の約1.16倍、全国・国内線の2015年調査日）'},
   {id:'cal', name:'暦要因の係数', pub:'本アプリの仮置き', kind:'asm',
    what:'連休・祝日・学校休暇・繁忙期ごとの倍率と、会社休業（12/29〜1/3、8/13〜16）の想定',
    use:'該当する日に全体・女性旅行客・ビジネスの各指数へ掛ける（「前提」の要因スライダーで効き方を調整）',
    freq:'観測メモと実績で校正する', checked:'2026-12-06 設定（実績未検証）'},
   {id:'store', name:'店舗の重みと上級クラスの代用式', pub:'本アプリの仮置き（「前提」で調整可）', kind:'asm',
-   what:'店舗ごとの4指数（全体・ビジネス・上級クラス需要・女性旅行客）の重み。上級クラス需要＝ビジネス65％＋全体35％',
-   use:'店舗スコア＝4指数の加重平均',
+   what:'店舗ごとの4指数（全体・ビジネス・上級クラス需要・女性旅行客）の重み。上級クラス需要＝ビジネス65％＋全体35％。v5：関連路線指数をスコアに混ぜる割合（初期値15％）',
+   use:'店舗スコア＝（1−混合率）×4指数の加重平均＋混合率×関連路線指数',
    freq:'観測メモで校正する', checked:'2026-12-06 設定（実績未検証）'},
-  {id:'route', name:'路線規模・ビジネス比率・方面の季節差', pub:'本アプリの仮置き', kind:'asm',
-   what:'空港ごとの規模の目安（1〜10、仮置きの路線シェア）とビジネス比率、北海道・沖縄の月別の季節差',
-   use:'路線指数の計算（ビジネス比率・季節差）と、ランキングの並び順・関連路線指数の加重（規模）',
-   freq:'e-Stat 航空輸送統計・航空旅客動態調査を取り込んだら置き換える', checked:'2026-12-06 設定（実績未検証）'},
-  {id:'rdir', name:'方向係数', pub:'本アプリの仮置き', kind:'asm',
-   what:'曜日・連休・繁忙期・学校休暇ごとの出発／到着の偏り（東京側を起点とする移動が多いと仮定）',
-   use:'路線指数のビジネス部分・観光部分に、出発・到着別に掛ける（「前提」の「方向要因の効き方」で調整）',
+  {id:'bizr', name:'路線ごとのビジネス比率', pub:'本アプリの仮置き（全体水準と上限は「旅行目的の構成」の出典で補正）', kind:'asm',
+   what:'空港ごとのビジネス比率。大小関係は仮置き、水準は全体36％・上限50％に合わせて縮めた値',
+   use:'路線指数のビジネス部分と観光部分の配分',
+   freq:'航空旅客動態調査（令和5・7年度）の表6（OD別 旅行目的）を取り込んだら置き換える', checked:'2026-12-06 設定（路線別は実績未検証）'},
+  {id:'rseason', name:'方面の季節差', pub:'本アプリの仮置き', kind:'asm',
+   what:'北海道・沖縄の月別の季節差（観光地の繁閑を粗く反映）。方面別の実績係数は未算出',
+   use:'該当月にその方面の路線指数へ掛ける',
+   freq:'航空輸送統計 第3表（路線別・月別）を取り込んだら置き換える', checked:'2026-12-06 設定（実績未検証）'},
+  {id:'route', name:'未取得路線の扱い', pub:'本アプリの判断', kind:'asm',
+   what:'青森・宮古（上位50路線表の対象外）と、釧路・女満別・秋田・富山・山口宇部・高松・徳島（今回の調査対象外）はシェア未取得',
+   use:'規模込みの並び・関連路線指数・全路線平均の加重から外す。指数（普段との差）は他の路線と同じ式で出す',
+   freq:'航空輸送統計 第3表の原表を抽出したら置き換える', checked:'2026-12-06 設定'},
+  {id:'rdir', name:'平日・通常の連休の方向係数', pub:'本アプリの仮置き（振れ幅は繁忙期の実測に合わせて縮尺）', kind:'asm',
+   what:'月曜出発・金曜到着、土曜出発・日曜到着、通常の3連休以上の初日・最終日、連休前日・明け、学校休暇の始まり・終わりの出発／到着の偏り。平日の方向の型の公表数値はない',
+   use:'路線指数のビジネス部分・観光部分に、出発・到着別に掛ける。v2の仮置き値を、繁忙期の実測の振れ幅に合わせて一律に縮めて使う（通常の連休は繁忙期より弱い）',
    freq:'観測メモで校正する', checked:'2026-12-06 設定（実績未検証）'},
-  {id:'obs', name:'店舗の方面の重み', pub:'現場観測（T1メンズ＝15番ゲート前、レディース＝10番ゲート前、T2＝ターミナル2の端）を仮置きで数値化', kind:'asm',
-   what:'店舗ごとに、どの方面の路線を関連とみなすか（0〜100）と出発の比重',
-   use:'店舗別の関連路線指数と、路線ランキングの店舗絞り込み',
-   freq:'観測が増えたら調整する', checked:'2026-12-06 設定（実績未検証）'},
-  {id:'tcab', name:'東京航空局 月次旅客数', pub:'国土交通省 東京航空局「管内空港の利用概況集計表」', kind:'plan',
-   links:[['公表元のページ','https://www.cab.mlit.go.jp/tcab/statistics/airport-usage-summary.html']],
-   what:'羽田全体の国内線・国際線の月次旅客数（ターミナル別の内訳はない）',
-   use:'月別季節係数を「各月の旅客数÷年間の月平均」で置き換え、全体指数の答え合わせに使う予定',
-   freq:'毎月（約1か月遅れ。2026年10月速報は2026-12-02公表）', checked:'2026-12-06 確認・未取込'},
-  {id:'estat', name:'e-Stat 航空輸送統計', pub:'国土交通省「航空輸送統計調査」（e-Stat）', kind:'plan',
+  {id:'obs', name:'店舗の方面の重み', pub:'立地（出典：店舗の立地・ウイングの方面）に合わせて組み直した本アプリの推定。数値は現場観測を含む仮置き', kind:'asm',
+   what:'店舗ごとに、どの方面の路線を関連とみなすか（0〜100）と出発の比重。T1メンズ＝北ウイング方面を重く（北海道を最重）、T1レディース＝南ウイング方面を重く、T2メンズ＝北海道をやや重く（T2は方面割当が流動的なため差を弱く）。重みの数値の公開データはない',
+   use:'店舗別の関連路線指数（店舗スコアに一部反映）と、路線ランキングの店舗絞り込み',
+   freq:'観測が増えたら調整する（T2は観測メモでの校正が前提）', checked:'2026-12-06 v5で組み直し（実績未検証）'},
+  {id:'estat', name:'航空輸送統計 第3表（原表）', pub:'国土交通省「航空輸送統計調査」（e-Stat）', kind:'plan',
    links:[['公表元のページ','https://www.mlit.go.jp/k-toukei/koukuuyusoutoukei.html']],
-   what:'羽田発着の路線別・月別の旅客数・座席数・座席利用率',
-   use:'路線規模と方面の季節差を実績で置き換える予定',
+   what:'羽田発着の路線別・区間別（往路・復路）・月別の旅客数・座席数・座席利用率',
+   use:'方向別の実績、方面の季節差、青森・宮古などの未取得路線を置き換える予定',
    freq:'毎月（調査月から2か月以内。2026年9月分は2026-11-30公表）', checked:'2026-12-06 確認・未取込'},
   {id:'doutai', name:'航空旅客動態調査', pub:'国土交通省 航空局', kind:'plan',
    links:[['公表元のページ','https://www.mlit.go.jp/statistics/details/t-other-2_tk_000266.html']],
-   what:'路線別の旅行目的・性別・年齢など（平日／休日別）',
+   what:'路線別の旅行目的・性別・年齢など（平日／休日別）。平成27年度の平日／休日の対比（休日は約1.16倍）は曜日係数の参考として表示のみ',
    use:'路線のビジネス比率と、ビジネス・女性旅行客指数の曜日差を置き換える予定',
-   freq:'隔年（最新は令和7年度調査：2025年10月に平日・休日各1日実施）', checked:'2026-12-06 確認・未取込'},
+   freq:'隔年（最新は令和7年度調査：2025年10月に平日・休日各1日実施、2026-10-30公表）', checked:'2026-12-06 確認・未取込'},
   {id:'tiat', name:'TIAT公表値', pub:'東京国際空港ターミナル（TIAT）「旅客ターミナル利用実績」', kind:'plan',
    links:[['公表元のページ','https://www.tiat.co.jp/en/news/']],
    what:'国際線の月別旅客数（入国・出国、日本人・外国人別。ターミナル別の内訳はない）',
    use:'国際線の答え合わせと、客層（日本人・外国人の構成）の代理指標に使う予定',
-   freq:'年度ごとのPDF（FY2026版は2026-11-25付）', checked:'2026-12-06 確認・未取込'},
-  {id:'ana', name:'ANA 機種コード一覧（国内線）', pub:'ANA', kind:'plan',
-   links:[['公表元のページ','https://www.ana.co.jp/ja/jp/guide/prepare/seatmap/domestic/code/']],
-   what:'機材ごとの総座席数とプレミアムクラス座席数（供給）',
-   use:'便スケジュールを取り込んだら上級クラスの座席供給に使う予定（現在の上級クラス需要指数は代用式）',
-   freq:'機材の変更時（不定期）', checked:'2026-12-06 確認・未取込'}
+   freq:'年度ごとのPDF（FY2026版は2026-11-25付）', checked:'2026-12-06 確認・未取込'}
 ];
 const KIND={src:['src','出典','公表された公式データ・資料'], asm:['asm','仮置き','実績で検証していない係数やシェア'], plan:['plan','予定','取り込み予定（まだ使っていない）']};
 const srcOf=id=>SOURCES.find(x=>x.id===id);
@@ -996,20 +1148,31 @@ function daySources(s){
   if(f.after) n.push('前日まで'+f.after.len+'連休（連休明け）');
   if(f.tobi) n.push('前後が休日の飛び石の平日');
   if(p.parts.B.kind==='holiday') n.push('ビジネス指数の基準を平日の祝日の値（'+p.parts.B.base.toFixed(2)+'）にする');
-  add('cao', [...n, ...tr('cao'), ...rt('cao')]);
+  add('cao', [...n, ...tr('cao')]);
   if(f.sch || rt('tokyo').length) add('tokyo', [f.sch?'東京都の'+f.sch.name+'の期間中と判定'+(f.sch.edge?'（'+(f.sch.edge==='start'?'始まり':'終わり')+'の3日以内）':''):null, ...tr('tokyo'), ...rt('tokyo')]);
-  if(f.pk) add('airline', ['この日はモデル内の規則で「'+f.pk.name+'・'+({down:'下りピーク',up:'Uターンピーク',mid:'繁忙期の中日',quiet:'大みそか・元日',edge:'連休の外側の期間'})[f.pk.kind]+'」と判定（発表のピーク日・予約率は取り込んでいない）', ...tr('peak'), ...rt('peak')]);
   const P=p.parts;
-  add('season', [(m+1)+'月の係数 '+P.S.toFixed(2)+(st.season[m]!==DEFAULT_SEASON[m]?'（手入力で変更済み）':''), '全体・女性旅行客'+x2(P.A.s)+'、ビジネス'+x2(P.B.s)+'（効き方30％）'+(st.factors.season!==100?'。季節性の効き方 '+st.factors.season+'％を反映':'')]);
-  add('dow', [DOW_JA[w]+'曜日：全体'+x2(P.A.d)+'・女性'+x2(P.W.d)+(P.B.kind==='dow'?'・ビジネス'+x2(P.B.base):'（ビジネスは'+BKIND[P.B.kind]+'を使用）')+(st.factors.dow!==100?'。曜日の効き方 '+st.factors.dow+'％を反映':'')]);
+  add('season', [(m+1)+'月の係数 '+P.S.toFixed(3)+(st.season[m]!==DEFAULT_SEASON[m]?'（手入力で変更済み。実績値は '+DEFAULT_SEASON[m].toFixed(3)+'）':'（国内線の実績。参考：国際線 '+SEASON_INTL[m].toFixed(3)+'）'), '全体・女性旅行客'+x2(P.A.s)+'、ビジネス'+x2(P.B.s)+'（効き方30％）'+(st.factors.season!==100?'。季節性の効き方 '+st.factors.season+'％を反映':'')]);
+  if(f.pk){
+    const pkN=['この日はモデル内の規則で「'+f.pk.name+'・'+({down:'下りピーク',up:'Uターンピーク',mid:'繁忙期の中日',quiet:'大みそか・元日',edge:'連休の外側の期間'})[f.pk.kind]+'」と判定'];
+    if(f.pk.kind==='down'||f.pk.kind==='up'){ const L=PEAK_LF[f.pk.kind]; pkN.push('方向差は実績の搭乗率（JALお盆2025 '+L.day+'：下り'+L.dep+'％・上り'+L.arr+'％）から：出発'+x2(peakDir(f.pk.kind).dep)+'・到着'+x2(peakDir(f.pk.kind).arr)); pkN.push('連休の日並びによっては上下のピークが同じ日に重なります（2026年GW：ANAの上下ピークがともに5/2）'); }
+    add('airline', [...pkN, ...rt('peak'), ...tr('peak').map(t=>t+'（倍率は仮置き）')]);
+  }
+  add('dow', [DOW_JA[w]+'曜日：全体'+x2(P.A.d)+'・女性'+x2(P.W.d)+(P.B.kind==='dow'?'・ビジネス'+x2(P.B.base):'（ビジネスは'+BKIND[P.B.kind]+'を使用）')+(st.factors.dow!==100?'。曜日の効き方 '+st.factors.dow+'％を反映':''), '参考（計算には未使用）：休日は1日あたり平日の約'+WKND_REF.ratio.toFixed(2)+'倍（航空旅客動態調査 平成27年度、全国・国内線）']);
   const calN=[...p.trace.map(t=>fxText(t)), P.B.kind==='company'?'会社休業（想定）の平日：ビジネスの基準を'+P.B.base.toFixed(2)+'にする':null];
   if(calN.filter(Boolean).length) add('cal', [...calN, '合計：全体'+x2(P.A.c)+'・女性'+x2(P.W.c)+'・ビジネス'+x2(P.B.c)]);
-  add('store', [...STORES.map(x=>{ const wt=st.weights[x.id], sum=IDX.reduce((a,i)=>a+(+wt[i.id]||0),0)||1; return x.name+'：'+IDX.map(i=>i.name.replace('需要','').replace('旅行客','')+Math.round((+wt[i.id]||0)/sum*100)+'%').join('・')+' → '+p.stores[x.id]; }), '上級クラス需要＝0.65×ビジネス'+p.idx.biz+'＋0.35×全体'+p.idx.all+'＝'+p.idx.prem]);
+  add('store', [...STORES.map(x=>{ const wt=st.weights[x.id], sum=IDX.reduce((a,i)=>a+(+wt[i.id]||0),0)||1; return x.name+'：'+IDX.map(i=>i.name.replace('需要','').replace('旅行客','')+Math.round((+wt[i.id]||0)/sum*100)+'%').join('・')+' → '+p.storesBase[x.id]+'、関連路線指数 '+r.rel[x.id].v+' を'+Math.round(p.mix*100)+'%反映 → '+p.stores[x.id]; }), '上級クラス需要＝0.65×ビジネス'+p.idx.biz+'＋0.35×全体'+p.idx.all+'＝'+p.idx.prem]);
+  add('seat', ['上級クラス需要指数 '+p.idx.prem+' は推定。T1（JAL系）は上級席の供給が厚く、T2（ANA系）は薄いという前提で店舗の重みを読む（計算式には未使用）']);
+  const topA=r.list.filter(a=>a.size).sort((a,b)=>b.size*b.dep-a.size*a.dep)[0];
+  add('mlit', ['出発ランキング1位の'+topA.name+'：シェア '+topA.share.toFixed(2)+'%・座席利用率 '+topA.lf.toFixed(1)+'%（2025年）', '関連路線指数と全路線平均は、シェアが取れた20路線で加重']);
+  add('bizr', [topA.name+'のビジネス比率 '+Math.round(topA.biz*100)+'%（仮置き '+Math.round(topA.biz0*100)+'% を補正）']);
+  add('purpose', ['ビジネス比率の補正：仮置き×'+BIZ_K.toFixed(2)+'、上限'+Math.round(BIZ_CAP*100)+'%、20路線の加重平均'+Math.round(BIZ_MEAN*100)+'%']);
   const rs=REGIONS.filter(g=>REGION_SEASON[g.id] && REGION_SEASON[g.id][m+1]).map(g=>g.name+x2(REGION_SEASON[g.id][m+1]));
-  const topA=r.list.slice().sort((a,b)=>b.size*b.dep-a.size*a.dep)[0];
-  add('route', ['出発ランキング1位の'+topA.name+'：規模 '+topA.size+'・ビジネス比率 '+Math.round(topA.biz*100)+'%', (m+1)+'月の方面の季節差：'+(rs.length?rs.join('・')+'（他の方面は×1.00）':'すべて×1.00')]);
-  if(r.tags.length){ const k=r.k, D=r.dir; add('rdir', ['ビジネス：出発'+x2(adj(D.depB,k))+'・到着'+x2(adj(D.arrB,k))+'／観光：出発'+x2(adj(D.depL,k))+'・到着'+x2(adj(D.arrL,k))+(st.route.dirK!==100?'（効き方 '+st.route.dirK+'％を反映）':''), ...r.tags.map(t=>t.t)]); }
-  add('obs', ['関連路線指数：'+STORES.map(x=>x.name+' '+r.rel[x.id].v).join('／'), '出発の比重 '+Math.round(r.ds*100)+'%（残りが到着）']);
+  if(rs.length) add('rseason', [(m+1)+'月：'+rs.join('・')+'（他の方面は×1.00）']);
+  const dirT=r.tags.filter(t=>t.s==='rdir');
+  if(dirT.length){ const k=r.k, D=r.dir; add('rdir', ['ビジネス：出発'+x2(adj(D.depB,k))+'・到着'+x2(adj(D.arrB,k))+'／観光：出発'+x2(adj(D.depL,k))+'・到着'+x2(adj(D.arrL,k))+'（学校休暇・繁忙期の分を含む合計）'+(st.route.dirK!==100?'。効き方 '+st.route.dirK+'％を反映':''), ...dirT.map(t=>t.t)]); }
+  add('obs', ['関連路線指数：'+STORES.map(x=>x.name+' '+r.rel[x.id].v+'（上位：'+r.rel[x.id].top.join('・')+'）').join('／'), '出発の比重 '+Math.round(r.ds*100)+'%（残りが到着）、店舗スコアへの反映 '+Math.round(p.mix*100)+'%']);
+  add('loc', STORES.map(x=>x.name+'：'+STORE_LOC[x.id].place+'・'+STORE_LOC[x.id].gate));
+  add('wing', ['T1メンズ＝北ウイング（北海道・東北・北陸・東海・近畿）、T1レディース＝南ウイング（中国・四国・九州・沖縄）、T2＝方面別のウイングなし（AIRDOの動線は北側）', SATELLITE_NOTE]);
   add('cinii', ['ビジネス比率の仮置き値の向き（基幹都市路線は高め、北海道・沖縄は低め）を決める根拠']);
   return out;
 }
@@ -1036,14 +1199,14 @@ function renderSrc(){
       ${x.links?`<dt>リンク</dt><dd>${x.links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join('<br>')}</dd>`:''}
     </dl></div>`; }).join('');
   const f2=v=>(+v).toFixed(2);
-  const ex=r.list.slice().sort((a,b)=>b.size*b.dep-a.size*a.dep)[0], k=r.k, D=r.dir;
+  const ex=r.list.filter(a=>a.size).sort((a,b)=>b.size*b.dep-a.size*a.dep)[0], k=r.k, D=r.dir;
   $('srcCalc').innerHTML=`
     <div class="fx">全体指数 ＝ 100 × 季節 ${f2(P.A.s)} × 曜日 ${f2(P.A.d)} × 暦 ${f2(P.A.c)} ＝ <b>${p.idx.all}</b></div>
     <div class="fx">女性旅行客指数 ＝ 100 × 季節 ${f2(P.W.s)} × 女性の曜日 ${f2(P.W.d)} × 暦 ${f2(P.W.c)} ＝ <b>${p.idx.wom}</b></div>
     <div class="fx">ビジネス指数 ＝ 100 × 基準 ${f2(P.B.base)} × 季節（30％）${f2(P.B.s)} × 暦 ${f2(P.B.c)} ＝ <b>${p.idx.biz}</b><small>基準＝${BKIND[P.B.kind]}</small></div>
-    <div class="fx">上級クラス需要指数 ＝ 0.65 × ビジネス ＋ 0.35 × 全体 ＝ <b>${p.idx.prem}</b></div>
-    ${STORES.map(x=>{ const wt=st.weights[x.id], sum=IDX.reduce((a,i)=>a+(+wt[i.id]||0),0)||1; return `<div class="fx">${x.name} ＝ ${IDX.map(i=>`${i.name.replace('需要','').replace('旅行客','')} ${p.idx[i.id]}×${Math.round((+wt[i.id]||0)/sum*100)}%`).join(' ＋ ')} ＝ <b>${p.stores[x.id]}</b><small>4指数の加重平均（重みは「前提」で調整）</small></div>`; }).join('')}
-    <div class="fx">${esc(ex.name)} 出発指数 ＝ 季節差 ${f2(ex.rs)} ×（${f2(ex.biz)} × ビジネス ${r.B} × ${f2(adj(D.depB,k))} ＋ ${f2(1-ex.biz)} × 観光 ${r.L} × ${f2(adj(D.depL,k))}）＝ <b>${ex.dep}</b><small>観光＝（全体＋女性旅行客）÷2。並び順はこれに路線規模 ${ex.size}（仮置きの路線シェア）を掛けた値</small></div>`;
+    <div class="fx">上級クラス需要指数 ＝ 0.65 × ビジネス ＋ 0.35 × 全体 ＝ <b>${p.idx.prem}</b><small>推定（販売実績は非公開）。上級席の供給はT1（JAL系）12〜29％、T2（ANA系）4〜7％</small></div>
+    ${STORES.map(x=>{ const wt=st.weights[x.id], sum=IDX.reduce((a,i)=>a+(+wt[i.id]||0),0)||1; return `<div class="fx">${x.name} ＝ ${IDX.map(i=>`${i.name.replace('需要','').replace('旅行客','')} ${p.idx[i.id]}×${Math.round((+wt[i.id]||0)/sum*100)}%`).join(' ＋ ')} ＝ ${p.storesBase[x.id]}、${(1-p.mix).toFixed(2)} × ${p.storesBase[x.id]} ＋ ${p.mix.toFixed(2)} × 関連路線指数 ${r.rel[x.id].v} ＝ <b>${p.stores[x.id]}</b><small>4指数の加重平均に関連路線指数を${Math.round(p.mix*100)}%混ぜた値（重みと割合は「前提」で調整、仮置き）</small></div>`; }).join('')}
+    <div class="fx">${esc(ex.name)} 出発指数 ＝ 季節差 ${f2(ex.rs)} ×（${f2(ex.biz)} × ビジネス ${r.B} × ${f2(adj(D.depB,k))} ＋ ${f2(1-ex.biz)} × 観光 ${r.L} × ${f2(adj(D.depL,k))}）＝ <b>${ex.dep}</b><small>観光＝（全体＋女性旅行客）÷2。ビジネス比率 ${f2(ex.biz)} は仮置きを全体36％・上限50％で補正した値。並び順はこれに路線シェア ${ex.share.toFixed(2)}%（2025年実績）を掛けた値</small></div>`;
 }
 $('srcChip').onclick=()=>show('src');
 $('srcBack').onclick=()=>show('day');
@@ -1065,12 +1228,14 @@ function renderFormula(){
      <li><b>全体指数</b>＝100×季節係数×曜日係数（全体）×暦係数（連休・祝日・学校休暇・繁忙期のうち、その日に当たるものの積）</li>
      <li><b>女性旅行客指数</b>＝100×季節係数×曜日係数（女性）×暦係数（女性用の値）</li>
      <li><b>ビジネス指数</b>＝100×基準×季節係数（効き方30％）×暦係数（連休前日・連休明け・飛び石・繁忙期の平日・年始）。基準は曜日係数（ビジネス）、平日の祝日は0.45、会社休業（想定）の平日は0.30</li>
-     <li><b>上級クラス需要指数</b>＝0.65×ビジネス指数＋0.35×全体指数</li>
-     <li><b>店舗スコア</b>＝全体・ビジネス・上級クラス需要・女性旅行客の4指数の加重平均（Σ重み×指数÷Σ重み）</li>
+     <li><b>上級クラス需要指数</b>＝0.65×ビジネス指数＋0.35×全体指数（推定。上級席の供給差はT1・T2の前提として表示し、式には入れていない）</li>
+     <li><b>店舗スコア</b>＝（1−混合率）×4指数の加重平均（Σ重み×指数÷Σ重み）＋混合率×その店舗の関連路線指数。混合率の初期値は${DEFAULT_ROUTE.mixK}％（現在${st.route.mixK??DEFAULT_ROUTE.mixK}％）。関連方面の路線指数が高い日はスコアが上がる</li>
      <li><b>路線指数</b>（空港ごと、出発・到着別）＝方面の季節差×（ビジネス比率×ビジネス指数×ビジネスの方向係数＋（1−ビジネス比率）×観光指数×観光の方向係数）。観光指数＝（全体＋女性旅行客）÷2</li>
-     <li><b>ランキングの「規模込み」</b>＝路線規模（仮置きの路線シェア）×路線指数。<b>関連路線指数</b>＝Σ（方面の重み×路線規模×（出発の比重×出発指数＋残り×到着指数））÷Σ（方面の重み×路線規模）。店舗スコアには混ぜていません</li>
+     <li><b>ビジネス比率</b>＝min（50％, 仮置き×${BIZ_K.toFixed(2)}）。倍率は20路線のシェア加重平均が36％になるように決める</li>
+     <li><b>繁忙期ピークの方向係数</b>＝その日の下り（または上り）の搭乗率÷上下の平均（JALお盆2025実績）。平日・通常の連休の方向係数＝1＋（仮置き−1）×${DIR_SCALE.toFixed(3)}</li>
+     <li><b>ランキングの「規模込み」</b>＝路線シェア（2025年実績、対象20路線内）×路線指数。<b>関連路線指数</b>＝Σ（方面の重み×路線シェア×（出発の比重×出発指数＋残り×到着指数））÷Σ（方面の重み×路線シェア）。シェア未取得の空港は含めない。店舗スコアに混合率の分だけ反映</li>
     </ul>
-    <p class="xs" style="margin:0">季節係数・曜日係数・暦係数・重み・路線の値はすべて<span class="k asm">仮置き</span>です。日付の判定に使う祝日と学校休暇の日程だけが<span class="k src">出典</span>に基づきます。</p>`;
+    <p class="xs" style="margin:0"><span class="k src">出典</span>：祝日・学校休暇の日程、月別季節係数、路線シェア、繁忙期ピークの方向差、ビジネス比率の全体水準と上限、店舗の立地とウイングの方面。<span class="k asm">仮置き</span>：曜日係数、暦の倍率、店舗の重み、路線ごとのビジネス比率の大小、方面の季節差、平日・通常の連休の方向の型、店舗の方面の重み（数値）、路線の混合率。</p>`;
 }
 /* ===== SOURCES-END ===== */
 
@@ -1120,8 +1285,8 @@ function renderMemoList(){
 let wStore='t1', rwStore='t1';
 function renderRouteW(){
   const R=st.route, w=R.regionW[rwStore];
-  const OBS={t1:'15番ゲート前。北側・北海道方面の比重が高いという現場観測を反映', t2:'ターミナル2の端。西日本側の比重が高いという現場観測を反映', lad:'10番ゲート前。方面の偏りはまだ観測していないため均等'};
-  $('routeW').innerHTML=`<h2>路線・方向の重み</h2><p class="xs" style="margin:0 0 6px">店舗ごとに、どの方面の路線を関連とみなすか（0〜100）。「路線」タブの関連路線指数と絞り込みに使います。<span class="k asm">仮置き</span></p>
+  const OBS={t1:'立地（出典）：T1 2階 出発ゲートラウンジ（北）15番ゲート付近＝北ウイング（北海道・東北・北陸・東海・近畿方面）。重み（仮置き）：北ウイング方面を重く、北海道は現場観測で最重', t2:'立地（出典）：T2 2階 国内線出発ゲートラウンジ（北）58番ゲート付近。T2に公式の方面分けはなく、ゲートは便ごとの割当。重み（仮置き）：北側立地とAIRDO動線から北海道をやや重く。割当が流動的なため差は弱めで、観測メモで校正する前提', lad:'立地（出典）：T1 2階 出発ゲートラウンジ（南）10番ゲート付近＝南ウイング（中国・四国・九州・沖縄方面）。重み（仮置き）：南ウイング方面を重く'};
+  $('routeW').innerHTML=`<h2>路線・方向の重み</h2><p class="xs" style="margin:0 0 6px">店舗ごとに、どの方面の路線を関連とみなすか（0〜100）。関連路線指数（店舗スコアに一部反映）と「路線」タブの絞り込みに使います。立地は<span class="k src">出典</span>、重みの数値は<span class="k asm">仮置き</span>です。</p>
     <div class="seg" role="group" aria-label="店舗" id="rwSeg">${segHTML(rwStore)}</div>
     <p class="small muted" style="margin:8px 2px 0">${OBS[rwStore]}</p>`+
     REGIONS.map(g=>`<div class="slider"><div class="row"><label for="rw-${g.id}">${g.name}</label><b id="rwv-${g.id}">${w[g.id]}</b></div><input type="range" id="rw-${g.id}" min="0" max="100" step="10" value="${w[g.id]}" data-g="${g.id}"></div>`).join('')+
@@ -1129,12 +1294,15 @@ function renderRouteW(){
     <div class="slider"><div class="row"><label for="rw-dep">関連指数での出発の比重</label><b id="rwv-dep">${R.depShare}%</b></div><input type="range" id="rw-dep" min="0" max="100" step="10" value="${R.depShare}"></div>
     <p class="xs" style="margin:-8px 0 0">店舗は出発ゲート側にあるため、到着客より出発客を重く見ています（残りが到着）。</p>
     <div class="slider"><div class="row"><label for="rw-k">方向要因の効き方</label><b id="rwv-k">${R.dirK}%</b></div><input type="range" id="rw-k" min="0" max="200" step="10" value="${R.dirK}"></div>
-    <p class="xs" style="margin:-8px 0 12px">0％で方向の偏りなし、200％で偏りの幅が2倍。</p>
+    <p class="xs" style="margin:-8px 0 0">0％で方向の偏りなし、200％で偏りの幅が2倍。</p>
+    <div class="slider"><div class="row"><label for="rw-mix">店舗スコアへの路線の反映</label><b id="rwv-mix">${R.mixK??DEFAULT_ROUTE.mixK}%</b></div><input type="range" id="rw-mix" min="0" max="50" step="5" value="${R.mixK??DEFAULT_ROUTE.mixK}"></div>
+    <p class="xs" style="margin:-8px 0 12px">関連路線指数を店舗スコアに混ぜる割合。0％でv4と同じ計算（4指数だけ）。初期値${DEFAULT_ROUTE.mixK}％は控えめに置いた値です。<span class="k asm">仮置き</span></p>
     <button class="btn sub" id="rwReset">路線の重みを初期値に戻す</button>`;
   $('rwSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{ rwStore=b.dataset.s; renderRouteW(); });
   $('routeW').querySelectorAll('input[data-g]').forEach(r=>r.oninput=()=>{ st.route.regionW[rwStore][r.dataset.g]=+r.value; $('rwv-'+r.dataset.g).textContent=r.value; invalidate(); save(); });
   $('rw-dep').oninput=e=>{ st.route.depShare=+e.target.value; $('rwv-dep').textContent=e.target.value+'%'; invalidate(); save(); };
   $('rw-k').oninput=e=>{ st.route.dirK=+e.target.value; $('rwv-k').textContent=e.target.value+'%'; invalidate(); save(); };
+  $('rw-mix').oninput=e=>{ st.route.mixK=+e.target.value; $('rwv-mix').textContent=e.target.value+'%'; invalidate(); save(); };
   $('rwReset').onclick=()=>{ st.route=JSON.parse(JSON.stringify(DEFAULT_ROUTE)); invalidate(); save(); renderRouteW(); toast('初期値に戻しました'); };
 }
 function renderModel(){
@@ -1148,10 +1316,10 @@ function renderModel(){
 
   $('factors').innerHTML=`<h2>要因の効き方</h2><p class="xs" style="margin:0 0 6px">100％＝下の表の係数どおり。0％で無効、200％で増減幅が2倍。<span class="k asm">仮置き</span></p>`+
     FACTORS.map(f=>`<div class="slider"><div class="row"><label for="f-${f.id}">${f.name}</label><b id="fv-${f.id}">${st.factors[f.id]}%</b></div><input type="range" id="f-${f.id}" min="0" max="200" step="10" value="${st.factors[f.id]}" data-f="${f.id}"></div>`).join('')+
-    `<details><summary>月別の季節係数を編集</summary><p class="xs">東京航空局の月別実績（国内線）が手に入ったら、各月の旅客数÷年間月平均 で置き換えてください。</p><div class="mgrid">${st.season.map((v,i)=>`<div><label for="s-${i}">${i+1}月</label><input type="number" inputmode="decimal" step="0.01" min="0.5" max="1.5" id="s-${i}" value="${v}" data-m="${i}"></div>`).join('')}</div></details>`+
+    `<details><summary>月別の季節係数を編集</summary><p class="xs">初期値は東京航空局の月別実績（国内線、1日あたり、年間平均＝1.000）です。現場の感覚に合わせて上書きできます。「初期値に戻す」で実績値に戻ります。</p><div class="mgrid">${st.season.map((v,i)=>`<div><label for="s-${i}">${i+1}月${v!==DEFAULT_SEASON[i]?'（変更）':''}</label><input type="number" inputmode="decimal" step="0.001" min="0.5" max="1.5" id="s-${i}" value="${v}" data-m="${i}"></div>`).join('')}</div></details>`+
     `<button class="btn sub" id="fReset" style="margin-top:12px">要因と季節係数を初期値に戻す</button>`;
   $('factors').querySelectorAll('input[type=range]').forEach(r=>r.oninput=()=>{ st.factors[r.dataset.f]=+r.value; $('fv-'+r.dataset.f).textContent=r.value+'%'; invalidate(); save(); });
-  $('factors').querySelectorAll('input[type=number]').forEach(n=>n.onchange=()=>{ const v=parseFloat(n.value); if(isFinite(v)&&v>=0.5&&v<=1.5){ st.season[+n.dataset.m]=Math.round(v*100)/100; invalidate(); save(); toast('保存しました'); } else { n.value=st.season[+n.dataset.m]; toast('0.5〜1.5の範囲で入力してください'); } });
+  $('factors').querySelectorAll('input[type=number]').forEach(n=>n.onchange=()=>{ const v=parseFloat(n.value); if(isFinite(v)&&v>=0.5&&v<=1.5){ st.season[+n.dataset.m]=Math.round(v*1000)/1000; invalidate(); save(); toast('保存しました'); } else { n.value=st.season[+n.dataset.m]; toast('0.5〜1.5の範囲で入力してください'); } });
   $('fReset').onclick=()=>{ st.factors={season:100,dow:100,holiday:100,school:100,peak:100}; st.season=DEFAULT_SEASON.slice(); invalidate(); save(); renderModel(); toast('初期値に戻しました'); };
 
   renderRouteW();
@@ -1163,7 +1331,8 @@ function renderModel(){
    <tr><td>全体</td>${DOW_ALL.map(v=>`<td>${Math.round(v*100)}</td>`).join('')}</tr>
    <tr><td>ビジネス</td>${DOW_BIZ.map(v=>`<td>${Math.round(v*100)}</td>`).join('')}</tr>
    <tr><td>女性</td>${DOW_WOM.map(v=>`<td>${Math.round(v*100)}</td>`).join('')}</tr></tbody></table>
-   <p class="xs"><span class="k asm">仮置き</span>月・金に出張が集中し、週半ば（水・木）にも出張移動があるという想定。時間帯別・曜日別のビジネス比率の公表値は確認できていません。</p></details>
+   <p class="xs"><span class="k asm">仮置き</span>月・金に出張が集中し、週半ば（水・木）にも出張移動があるという想定。羽田の曜日別（月〜日）の旅客数・搭乗率と、航空会社の曜日別実績は公表されていません。</p>
+   <p class="xs">参考（計算には未使用）：航空旅客動態調査 平成27年度では、国内線全体で平日調査日 ${WKND_REF.wdPax.toLocaleString()}人・搭乗率${WKND_REF.wdLf}％、休日調査日 ${WKND_REF.hdPax.toLocaleString()}人・搭乗率${WKND_REF.hdLf}％（休日は1日あたり約${WKND_REF.ratio.toFixed(2)}倍）。全国の1日ずつの値で、羽田単独・曜日別ではありません <span class="k src">出典</span></p></details>
   <details><summary>祝日・連休</summary><ul class="small">
    <li>3日以上の連休：初日 全体${pct(1.15)}・女性${pct(1.25)}、中日 全体${pct(1.05)}・女性${pct(1.15)}、最終日 全体${pct(1.12)}・女性${pct(1.15)} <span class="k asm">仮置き</span></li>
    <li>平日の祝日：ビジネス 通常平日の45％ <span class="k asm">仮置き</span></li>
@@ -1176,34 +1345,60 @@ function renderModel(){
    <li>全国一律の学校休暇データは確認できず、地域差は誤差として扱っています。</li></ul></details>
   <details><summary>繁忙期（年末年始・お盆・GW）</summary><ul class="small">
    <li>年末年始の会社休業を12/29〜1/3、お盆を8/13〜16と想定 <span class="k asm">仮置き</span></li>
-   <li>それを含む連休の最初の2日を「下りピーク」、最後の2日を「Uターンピーク」とし、全体・女性${pct(1.30)} <span class="k asm">仮置き</span></li>
-   <li>参考：2025〜26年の年末年始は下りピーク12月27日、上りピーク1月3〜4日（各社発表の報道）。JALの2026年お盆は上り・下りとも8月11日がピーク <span class="k src">出典</span></li>
+   <li>それを含む連休の最初の2日を「下りピーク」、最後の2日を「Uターンピーク」とする。年末年始・お盆で下りピークが初日〜2日目、上りピークが最終日近辺に来ることはANA・JAL・スカイマーク・ジェットスターの発表で共通 <span class="k src">出典</span></li>
+   <li>ピーク日の混雑の倍率：全体・女性${pct(1.30)} <span class="k asm">仮置き</span></li>
+   <li>例：2025〜26年の年末年始は下りピーク12月27日、上りピーク1月3〜4日（ANA・JAL）。JALの2026年お盆は上り・下りとも8月11日がピーク <span class="k src">出典</span></li>
+   <li>注意：連休の形で型が変わります。2026年GWは飛び石で、ANAの上下ピークがともに5月2日に重なりました <span class="k src">出典</span></li>
    <li>繁忙期の連休の中日：全体${pct(1.08)}・女性${pct(1.15)}。大みそか・元日は移動が少なめと仮定（全体${pct(0.95)}・女性${pct(1.05)}） <span class="k asm">仮置き</span></li>
    <li>連休の外側の繁忙期（年末年始 12/26〜1/4、お盆 8/8〜17、GW 4/29〜5/6）：全体${pct(1.05)}、その平日はビジネス${pct(0.75)}。会社休業（想定）の平日はビジネスを通常平日の30％、1/5〜1/8の平日はビジネス${pct(0.88)} <span class="k asm">仮置き</span></li>
    <li>航空会社の予約状況は期間の約1週間前に発表されるため、その時点でピーク日を確認し、重みで補正してください。</li></ul></details>
   <details><summary>季節性（月別）</summary>
-   <table><thead><tr><th>月</th>${[1,2,3,4,5,6].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody><tr><td>係数</td>${st.season.slice(0,6).map(v=>`<td>${v.toFixed(2)}</td>`).join('')}</tr></tbody></table>
-   <table style="margin-top:6px"><thead><tr><th>月</th>${[7,8,9,10,11,12].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody><tr><td>係数</td>${st.season.slice(6).map(v=>`<td>${v.toFixed(2)}</td>`).join('')}</tr></tbody></table>
-   <p class="xs"><span class="k asm">仮置き</span>実績から算出していません。夏休み・年度末に多く、1〜2月と6月に少ないという一般的な想定です。ビジネス指数には季節性の30％だけを効かせています。</p></details>
+   ${[[0,6],[6,12]].map(([a,b],j)=>`<table${j?' style="margin-top:6px"':''}><thead><tr><th>月</th>${DEFAULT_SEASON.slice(a,b).map((_,i)=>`<th>${a+i+1}</th>`).join('')}</tr></thead><tbody>
+     <tr><td>国内線（使用）</td>${st.season.slice(a,b).map((v,i)=>`<td>${v.toFixed(3)}${v!==DEFAULT_SEASON[a+i]?'*':''}</td>`).join('')}</tr>
+     <tr><td>国際線（参考）</td>${SEASON_INTL.slice(a,b).map(v=>`<td>${v.toFixed(3)}</td>`).join('')}</tr></tbody></table>`).join('')}
+   <p class="xs"><span class="k src">出典</span>東京航空局「管内空港の利用概況集計表」（FY2024＋暦年2025）の羽田の月別旅客数を日数で割り、同じ月の2系列を平均して年間平均＝1.000に正規化した値です。1〜3月は両系列とも2025年の同じ実績のため実質1年分です。国内線は4月が最小・8月が最大、国際線は平坦です。ビジネス指数には季節性の30％だけを効かせています（この30％は仮置き）。${st.season.some((v,i)=>v!==DEFAULT_SEASON[i])?'＊は手入力で変更した月です。':''}</p></details>
   <details><summary>店舗スコアの計算</summary><ul class="small">
-   <li>店舗スコア＝4指数の加重平均（重みは上のスライダー）</li>
+   <li>店舗スコア＝（1−混合率）×4指数の加重平均＋混合率×関連路線指数（4指数の重みと混合率は上のスライダー、混合率の初期値${DEFAULT_ROUTE.mixK}％） <span class="k asm">仮置き</span></li>
    <li>上級クラス需要指数＝ビジネス65％＋全体35％ <span class="k asm">仮置き</span></li>
+   <li>上級席の供給（公式の機材仕様）：T1のJAL系はおおむね12〜29％（737-800 12.1％、767-300ER 16.1〜18.7％、787-8 22.0％、A350-900 17.4〜28.7％）、T2のANA系はおおむね4〜7％（例外：767-300ER内際兼用機 17.3％）。スカイマーク・スターフライヤー・AIRDO・ソラシドエアは上級席なし <span class="k src">出典</span></li>
+   <li>上級クラスの販売数・搭乗率は両社とも非公開のため、この指数は需要実績ではなく推定です。供給の差は店舗の重みを読む前提で、便スケジュールが未取込のため式には入れていません</li>
    <li>色の区分：80未満 空いている／80〜94 やや空き／95〜109 通常／110〜124 やや混雑／125以上 混雑</li>
    <li>信頼度は「暦の要因がどれだけ単純か」を表す目安で、統計的な精度ではありません。高：通常の平日・週末、中：連休・学校休暇の始終・繁忙期、低：帰省ピーク日・飛び石・祝日データ範囲外</li></ul></details>
-  <details><summary>路線・方向（v2）</summary><ul class="small">
-   <li>空港ごとの指数＝方面の季節差 ×（ビジネス比率 × ビジネス指数 × ビジネスの方向係数 ＋（1−ビジネス比率）× 観光指数 × 観光の方向係数）。観光指数＝全体指数と女性旅行客指数の平均 <span class="k asm">仮置き</span></li>
-   <li>方向係数（東京側を起点とする移動が多いと仮定）：月曜 ビジネス出発${pct(1.15)}・到着${pct(0.92)}、金曜はその逆。土曜 観光出発${pct(1.10)}、日曜 観光到着${pct(1.10)} <span class="k asm">仮置き</span></li>
-   <li>3日以上の連休：初日 観光出発${pct(1.30)}・到着${pct(0.85)}、最終日はその逆。4日以上なら2日目と最終日前日にも${pct(1.12)}。連休前日 観光出発${pct(1.15)}、連休明け 観光到着${pct(1.10)} <span class="k asm">仮置き</span></li>
-   <li>繁忙期の下りピーク：観光出発${pct(1.35)}・到着${pct(0.80)}、Uターンピークはその逆。学校休暇の始まり 出発${pct(1.08)}、終わり 到着${pct(1.08)} <span class="k asm">仮置き</span></li>
-   <li>方面の季節差：北海道 2月${pct(1.06)}・7〜8月${pct(1.10)}・11月${pct(0.95)}、沖縄 3月${pct(1.06)}・6月${pct(0.92)}・7〜8月${pct(1.10)} <span class="k asm">仮置き</span></li>
-   <li>店舗の関連路線指数＝方面の重み×路線規模で加重した、出発指数と到着指数の混合（出発の比重はスライダー）。店舗の混雑スコアには混ぜていません</li>
-   <li>仙台・中部（名古屋）は羽田との定期国内線が確認できていないため一覧から外しています。e-Stat 取込時に就航路線を確定させます <span class="k asm">要確認</span></li></ul>
-   <table style="margin-top:6px"><thead><tr><th>空港</th><th>方面</th><th>規模</th><th>ビジネス比率</th></tr></thead><tbody>
-   ${AIRPORTS.map(a=>`<tr><td>${a.name}</td><td>${regionName(a.r)}</td><td>${a.size}</td><td>${Math.round(a.biz*100)}%</td></tr>`).join('')}</tbody></table>
-   <p class="xs"><span class="k asm">仮置き</span>規模とビジネス比率は旅客数の実績ではなく、相対的な目安です。規模は e-Stat「航空輸送統計調査」の羽田発着・路線別旅客数（月次、約2か月遅れ）、ビジネス比率は「航空旅客動態調査」の路線別・平日休日別の旅行目的で置き換える計画です。</p></details>`;
+  <details><summary>路線・方向</summary><ul class="small">
+   <li>空港ごとの指数＝方面の季節差 ×（ビジネス比率 × ビジネス指数 × ビジネスの方向係数 ＋（1−ビジネス比率）× 観光指数 × 観光の方向係数）。観光指数＝全体指数と女性旅行客指数の平均</li>
+   <li>路線シェア・座席利用率：国土交通省「航空輸送統計速報（令和7年分）」上位50路線表の2025年暦年値（往復合計）。シェアは対象20路線（計${(53692957).toLocaleString()}人）内の割合。方面別では九州36.81％、北海道23.35％、関西圏＋中国19.19％、沖縄14.17％、四国4.90％、北陸1.58％ <span class="k src">出典</span></li>
+   <li>座席利用率は参考表示で計算には使っていません。曜日別・方向別の利用率は公表されていません</li>
+   <li>ビジネス比率：仮置きの大小関係（研究例の傾向）を保ち、×${BIZ_K.toFixed(2)}で縮めて上限50％。20路線のシェア加重平均が36％（コロナ後の全体の目安）になる倍率です <span class="k asm">仮置き</span>（全体水準と上限は<span class="k src">出典</span>）</li>
+   <li>繁忙期の下り・上りピーク：JALお盆2025の実績搭乗率（下りピーク8/9 下り${PEAK_LF.down.dep}％・上り${PEAK_LF.down.arr}％、上りピーク8/17 下り${PEAK_LF.up.dep}％・上り${PEAK_LF.up.arr}％）から、下りピークは出発${pct(peakDir('down').dep)}・到着${pct(peakDir('down').arr)}、Uターンピークは出発${pct(peakDir('up').dep)}・到着${pct(peakDir('up').arr)}。ビジネス・観光の両方に掛けます <span class="k src">出典</span></li>
+   <li>平日・通常の連休の方向係数は、v2の仮置き値の増減幅を×${DIR_SCALE.toFixed(3)}に縮めた値（繁忙期の実測を上限に、通常の連休はそれより弱く）：月曜 ビジネス出発${pct(dsc(1.15))}・到着${pct(dsc(0.92))}、金曜はその逆。土曜 観光出発${pct(dsc(1.10))}、日曜 観光到着${pct(dsc(1.10))}。3日以上の連休の初日 観光出発${pct(dsc(1.30))}・到着${pct(dsc(0.85))}、最終日はその逆。連休前日 観光出発${pct(dsc(1.15))}、連休明け 観光到着${pct(dsc(1.10))}。学校休暇の始まり 出発${pct(dsc(1.08))}、終わり 到着${pct(dsc(1.08))}。平日の方向の型（月曜出発・金曜到着）の公表数値はありません <span class="k asm">仮置き</span></li>
+   <li>方面の季節差：北海道 2月${pct(1.06)}・7〜8月${pct(1.10)}・11月${pct(0.95)}、沖縄 3月${pct(1.06)}・6月${pct(0.92)}・7〜8月${pct(1.10)}。方面別の実績係数は未算出 <span class="k asm">仮置き</span></li>
+   <li>店舗の関連路線指数＝方面の重み×路線シェアで加重した、出発指数と到着指数の混合（出発の比重はスライダー）。方面の重みは立地（出典）に合わせて組み直した推定で、数値の公開データはありません。店舗の混雑スコアには混合率の分だけ反映します <span class="k asm">仮置き</span></li>
+   <li>青森・宮古は定期便がありますが上位50路線表の対象外で旅客数が未取得、釧路・女満別・秋田・富山・山口宇部・高松・徳島は今回の調査対象外です。シェアは「—」とし、規模込みの並びと関連路線指数から外しています <span class="k asm">仮置き</span></li>
+   <li>仙台・中部（名古屋）は羽田との定期便がありません（航空輸送統計 第3表の羽田発着路線に存在しない）ため一覧に入れていません <span class="k src">出典</span></li></ul>
+   <table style="margin-top:6px"><thead><tr><th>空港</th><th>方面</th><th>シェア</th><th>座席利用率</th><th>ビジネス比率</th></tr></thead><tbody>
+   ${AIRPORTS.slice().sort((a,b)=>(b.size||0)-(a.size||0)).map(a=>`<tr><td>${a.name}</td><td>${regionName(a.r)}</td><td>${a.size?a.share.toFixed(2)+'%':'—'}</td><td>${a.size?a.lf.toFixed(1)+'%':'—'}</td><td>${Math.round(a.biz*100)}%</td></tr>`).join('')}</tbody></table>
+   <p class="xs"><span class="k src">出典</span>シェア・座席利用率（2025年、往復合計）。<span class="k asm">仮置き</span>ビジネス比率（路線別の大小）。「—」は未取得。路線別・平日休日別の旅行目的は「航空旅客動態調査」（令和7年度）の表6で置き換える計画です。</p></details>`;
 
+  renderStoreLoc();
   renderFormula();
   renderSourcesAll();
+}
+// v5：前提画面の店舗立地。事実（出典）と重み（仮置き）を分けて表示する
+function renderStoreLoc(){
+  const lk=ls=>ls.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join('・');
+  const R=st.route.regionW;
+  $('storeLoc').innerHTML=`<p class="small" style="margin:0 0 8px"><span class="k src">出典</span>場所と最寄りゲートは三越伊勢丹公式と羽田空港公式の店舗ページ、ウイングの方面はJAL公式で確認した事実です（2026-12-06取得）。<span class="k asm">仮置き</span>方面の重みの数値は現場観測を含む推定で、下の「路線・方向の重み」で調整できます。</p>
+    ${STORES.map(s=>{ const L=STORE_LOC[s.id], w=R[s.id], mx=Math.max(...REGIONS.map(g=>+w[g.id]||0)); return `<div class="loc"><h3><svg class="icon-xs" aria-hidden="true"><use href="#i-pin"/></svg>${esc(s.name)}</h3><dl>
+      <dt>場所 <span class="k src">出典</span></dt><dd>${esc(L.place)}、${esc(L.gate)}</dd>
+      <dt>近い方面 <span class="k src">出典</span></dt><dd>${esc(L.wing)}：${esc(L.dirs)}</dd>
+      <dt>重み <span class="k asm">仮置き</span></dt><dd>${REGIONS.map(g=>g.name+' '+(+w[g.id]||0)).join('・')}${mx>0?'（最も重い：'+REGIONS.filter(g=>(+w[g.id]||0)===mx).map(g=>g.name).join('・')+'）':''}</dd>
+      <dt>公式ページ</dt><dd>${lk(L.links)}</dd></dl></div>`; }).join('')}
+    <ul class="small">
+     <li>ウイングと方面・ゲート割当：${lk(WING_LINKS)}</li>
+     <li>T2メンズは公式表記では「国内線出発ゲートラウンジ（北）58番ゲート付近」です。v4までの「ターミナルの端・西日本側」という前提を訂正し、西日本寄りだった重みを北海道やや重め・差は弱めに組み直しました</li>
+     <li>T1のゲート番号とウイングの正確な境界、到着出口と方面の対応は公式テキストで未確認です</li>
+    </ul>
+    <p class="note-warn">${esc(SATELLITE_NOTE)}</p>`;
 }
 
 /* ===== 5. 設定 ===== */
@@ -1229,8 +1424,8 @@ show('cal');
 </script>
 <script>
 /* データ更新アナウンス：更新のたびに DATA_VERSION と DATA_NOTE を書き換える */
-const DATA_VERSION='2026-12-06 v3';
-const DATA_NOTE='情報源の明示を追加しました。日別詳細の「情報源」から、その日のスコアと路線ランキングに使った情報源（公式データの「出典」と、実績未検証の「仮置き」を区別）と、この日の計算式を確認できます。「前提」に計算のしくみと全情報源の一覧（取り込み予定を含む）を追加しました。予測の計算と観測メモ・重みはそのままです';
+const DATA_VERSION='2026-12-06 v5';
+const DATA_NOTE='店舗の立地を公式情報で確認し、方面の重みを組み直しました。立地（出典：三越伊勢丹公式・羽田空港公式）＝T1メンズは北の15番ゲート付近、T1レディースは南の10番ゲート付近、T2メンズは北の58番ゲート付近。方面（出典：JAL公式）＝T1北ウイングは北海道・東北・北陸・東海・近畿、南ウイングは中国・四国・九州・沖縄、T2は方面別の分けなし。これに合わせてT1メンズは北ウイング方面、T1レディースは南ウイング方面を重くし、T2メンズは西日本寄りから北海道やや重め（差は弱め）に訂正しました。重みの数値は仮置きです。店舗スコアに関連路線指数を15％反映するため、カレンダーの数字が少し変わります。日別詳細に店舗の立地メモを追加しました。2026年9月からT1北側サテライトの利用開始でゲート構成が変わった可能性があります。観測メモはそのままで、方面の重みは手で変えた店舗だけ残しています';
 try{
   const seen=localStorage.getItem('haneda-forecast-data-version');
   const b=document.getElementById('updBanner');
