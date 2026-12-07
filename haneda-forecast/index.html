@@ -35,6 +35,8 @@
   /* 店舗の固定アクセント（形も変えて色覚に依存しない：●T1メンズ＝赤（JAL） ◆T1レディース＝オレンジ ■T2メンズ＝青（ANA））
      警告の赤とは「！」記号とラベルの有無で区別する（店舗の赤は必ず●印と店舗名を伴う） */
   --st-t1:#d4101e; --st-lad:#e86a00; --st-t2:#13448f;
+  /* v7 天気：藍鼠（警告の赤・混雑の青・仮置きの琥珀と別の系統） */
+  --wx:#4a5a78; --wx-bg:#e9ecf3; --wx-ink:#ffffff;
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -52,6 +54,7 @@
     --arr:#bb9af7; --arr-bg:rgba(187,154,247,.16);
     --warn:#ff6b6b; --warn-bg:rgba(255,107,107,.16);
     --st-t1:#ff4f58; --st-lad:#ffa040; --st-t2:#5e9bf5;
+    --wx:#a9b6d0; --wx-bg:rgba(169,182,208,.16); --wx-ink:#12182a;
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -355,6 +358,52 @@ table.srctab .k{white-space:nowrap;margin:0}
 .updbox dt{color:var(--text3);font-size:13px;font-weight:600;padding-top:2px}
 .updbox dd{margin:0;min-width:0;overflow-wrap:anywhere}
 
+/* v7：天気レイヤー。警告の赤には寄せず、落ち着いた藍鼠（--wx）の濃淡＋点の数（●○○〜●●●）で段階を表す */
+.cell .wxm{position:absolute;top:3px;left:2px;width:10px;height:10px;opacity:.9}
+.cell.wx.memo::before{top:15px}
+.legend2 .wxm-lg{width:12px;height:12px;flex:0 0 12px;display:inline-block;color:var(--text2)}
+.wxnote{display:flex;align-items:center;gap:6px;margin:10px 4px 0;font-size:13px;color:var(--text3);line-height:1.45}
+.wxnote .icon-xs{width:16px;height:16px;flex:0 0 16px;color:var(--text3)}
+.wxh{display:flex;align-items:center;gap:6px}
+.wxh .icon-sm{width:20px;height:20px;flex:0 0 20px;color:var(--wx)}
+.wxst{margin:0 0 4px;font-size:13px;color:var(--text3);line-height:1.45}
+.wxlv{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px 2px 7px;font-size:12px;font-weight:700;white-space:nowrap;border:1.5px solid var(--wx);color:var(--wx);background:transparent;line-height:1.5}
+.wxlv .dots{display:inline-flex;gap:2px}
+.wxlv .dots i{display:block;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.28}
+.wxlv.lv1 .dots i:nth-child(-n+1),.wxlv.lv2 .dots i:nth-child(-n+2),.wxlv.lv3 .dots i{opacity:1}
+.wxlv.lv0{border-color:var(--line);color:var(--text3)}
+.wxlv.lv2{background:var(--wx-bg)}
+.wxlv.lv3{background:var(--wx);color:var(--wx-ink)}
+.wxrow{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+.wxrow:first-of-type{border-top:0}
+.wxrow .main{flex:1;min-width:0}
+.wxrow .main b{font-size:16px}
+.wxrow .main p{margin:2px 0 0;font-size:13px;color:var(--text2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.5}
+.wxrow .main p em{font-style:normal;font-weight:700;color:var(--text)}
+.wxrow .side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.wxrow .cut{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text2);white-space:nowrap}
+.wxquiet{margin:2px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--text3)}
+.wxtc{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--wx-bg);font-size:14px;line-height:1.5}
+.wxtc .icon-sm{width:20px;height:20px;flex:0 0 20px;color:var(--wx);margin-top:1px}
+.wxcuts{list-style:none;margin:4px 0 0;padding:0}
+.wxcuts li{display:flex;gap:8px;align-items:baseline;padding:6px 0;font-size:14px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.wxcuts li:first-child{border-top:0}
+.wxcuts li span{flex:1;min-width:0}
+.wxcuts li b{flex:0 0 auto}
+table.wxeff{margin-top:8px;font-size:14px}
+table.wxeff td,table.wxeff th{padding:8px 4px;white-space:nowrap}
+table.wxeff td:first-child{white-space:normal}
+table.wxeff td small{display:block;font-size:11px;font-weight:600;color:var(--text3)}
+.wxfoot{margin:12px 0 0;font-size:12px;color:var(--text3);line-height:1.55}
+.wxfoot a{display:inline-flex;align-items:center;min-height:32px;font-weight:600}
+.wxcut{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;background:var(--wx-bg);color:var(--wx)}
+.wxcut .icon-xs{width:14px;height:14px;flex:0 0 14px;vertical-align:-2px}
+.wxgrid{display:grid;grid-template-columns:minmax(5.8em,auto) repeat(3,1fr);gap:6px 8px;align-items:center;margin:6px 0 0}
+.wxgrid .hd{font-size:12px;font-weight:700;color:var(--text3);text-align:center}
+.wxgrid label{font-size:13px;color:var(--text2);line-height:1.3}
+.wxgrid label small{display:block;font-size:11px;color:var(--text3)}
+.wxgrid input{min-height:44px;padding:6px 8px;text-align:right;font-size:16px}
+
 /* タブバー */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);
   background:var(--tab-bg);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
@@ -387,6 +436,8 @@ table.srctab .k{white-space:nowrap;margin:0}
     <symbol id="i-arr" viewBox="0 0 24 24"><path d="M18 6L6 18M15 18H6V9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="9.8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-wx" viewBox="0 0 24 24"><path d="M7 15.5h9.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1.2A2.9 2.9 0 0 0 7 15.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 19h8.5M9 21.5h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-typh" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 4.5a7.5 7.5 0 0 1 7.2 5.4M12 19.5a7.5 7.5 0 0 1-7.2-5.4M19.5 12c0 3-2 5.6-4.8 6.9M4.5 12c0-3 2-5.6 4.8-6.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
@@ -401,7 +452,7 @@ table.srctab .k{white-space:nowrap;margin:0}
       <div class="picker-btns" role="group" aria-labelledby="calStoreLbl" id="calStore"></div>
     </div>
     <div class="legend" id="legend" aria-label="凡例"></div>
-    <div class="legend2" aria-label="凡例"><span>数字＝通常日100の相対指数</span><span><i aria-hidden="true"></i>観測メモあり</span><span>薄色＝過去</span></div>
+    <div class="legend2" aria-label="凡例"><span>数字＝通常日100の相対指数</span><span><i aria-hidden="true"></i>観測メモあり</span><span><svg class="wxm-lg" aria-hidden="true"><use href="#i-wx"/></svg>天気の影響大（16日先まで）</span><span>薄色＝過去</span></div>
     <div id="months"></div>
   </section>
 
@@ -416,6 +467,7 @@ table.srctab .k{white-space:nowrap;margin:0}
     <button class="srcchip" id="srcChip"></button>
     <div class="card"><h2>指数の内訳</h2><p class="xs" style="margin:0">縦線＝通常日（100）。すべて推定の相対値です。</p><div class="bars" id="dayBars"></div></div>
     <div class="card"><h2>理由</h2><div class="tags" id="dayTags"></div></div>
+    <div id="dayWx"></div>
     <div class="card"><h2>信頼度</h2><div class="conf" id="dayConf"></div></div>
     <div class="card"><h2>路線の反映</h2><div id="dayRoute"></div><button class="btn sub" id="toRoute"><svg class="icon-sm" aria-hidden="true"><use href="#i-route"/></svg>路線ランキングを見る</button></div>
     <button class="btn" id="toMemo"><svg class="icon-sm"><use href="#i-pen"/></svg>この日の観測を記録</button>
@@ -539,10 +591,10 @@ table.srctab .k{white-space:nowrap;margin:0}
     <p class="sec-lead">情報源 → 係数 → 指数 → 店舗スコアの順に計算します。</p>
     <div class="card">
       <ol class="flow" aria-label="計算の流れ">
-        <li><b>① 情報源</b><span>祝日・学校休暇の日程、東京航空局の月別旅客数、航空輸送統計の路線シェア、航空会社の繁忙期実績、店舗とウイングの公式表記</span></li>
+        <li><b>① 情報源</b><span>祝日・学校休暇の日程、東京航空局の月別旅客数、航空輸送統計の路線シェア、航空会社の繁忙期実績、店舗とウイングの公式表記。v7：16日先までの天気（Open-Meteo の数値予報と気象庁の台風情報。アプリを開いたときに取得）</span></li>
         <li><b>② 係数</b><span>季節（月別）・曜日・暦（連休・祝日・学校休暇・繁忙期）・方向（出発／到着）・方面の重み</span></li>
-        <li><b>③ 指数</b><span>全体・ビジネス・上級クラス需要・女性旅行客の4指数と、空港ごとの路線指数（すべて通常日＝100）</span></li>
-        <li><b>④ 店舗スコア</b><span>4指数を店舗ごとの重みで平均し、関連路線指数を一部（初期値15％）混ぜた値。カレンダーと日別詳細に出る数字です</span></li>
+        <li><b>③ 指数</b><span>全体・ビジネス・上級クラス需要・女性旅行客の4指数と、空港ごとの路線指数（すべて通常日＝100）。天気のリスクがある日は、路線指数の到着（就航地側）・出発（羽田側）を1回だけ割り引く</span></li>
+        <li><b>④ 店舗スコア</b><span>4指数を店舗ごとの重みで平均し、関連路線指数を一部（初期値15％）混ぜた値。天気の割引は関連路線指数を通じてここに伝わります。カレンダーと日別詳細に出る数字です</span></li>
       </ol>
     </div>
     <div class="card prose small" id="formula"></div>
@@ -565,7 +617,7 @@ table.srctab .k{white-space:nowrap;margin:0}
       </ul>
       <h3>いまの状態</h3>
       <p><b>出典に置き換え済み：</b>月別季節係数・路線シェア・繁忙期ピークの方向差（v4）、店舗の立地とT1ウイングの方面（v5）。</p>
-      <p style="margin:0"><b>仮置きのまま：</b>曜日係数・暦の倍率・平日の方向の型・店舗の重み・方面の重みの数値・路線の混合率。観測メモと「6 調整」で現場感覚に合わせて校正してください。</p>
+      <p style="margin:0"><b>仮置きのまま：</b>曜日係数・暦の倍率・平日の方向の型・店舗の重み・方面の重みの数値・路線の混合率・天気のしきい値と割引率（v7）。観測メモと「6 調整」で現場感覚に合わせて校正してください。</p>
     </div>
     <div class="card prose">
       <h3 style="margin-top:0">未取得・取り込み予定</h3>
@@ -577,7 +629,8 @@ table.srctab .k{white-space:nowrap;margin:0}
         <li><b>客層（ビジネス比率・女性比率）の日次データはありません。</b>全体の目安として、航空利用の国内旅行（日帰り）の目的はコロナ後にビジネス57％→36％、観光31％→53％（2019→2024年、観光庁調査を航空局資料が引用）と逆転しています。古い構成比ではビジネスを過大評価するため、路線のビジネス比率はこの水準に合わせ、基幹路線でも仕事約5割（動態調査を集計した高知県資料）を上限にしています。<span class="k src">出典</span>路線別・平日休日別の目的構成（動態調査 表6）は未取込です。</li>
         <li><b>曜日別（月〜日）の旅客数は公表されていません。</b>東京航空局の集計は月次まで、航空会社の公表は繁忙期の合計とピーク日だけです。裏付けにできるのは平日／休日の対比まで（航空旅客動態調査 平成27年度：国内線全体で休日は1日あたり平日の約1.16倍、搭乗率は約10ポイント高い。全国値）で、曜日係数は仮置きのままです。<span class="k asm">仮置き</span></li>
         <li><b>「T1は大企業の会社員、T2はベンチャー経営者が多い」といった客層差を裏付ける公開データは確認できていません。</b>指数化せず、観測メモで確かめる項目としています。</li>
-        <li><b>便数・座席供給、天気、イベント、航空会社の予約状況は反映していません。</b>天気は観測メモに手で残す方式です。</li>
+        <li><b>便数・座席供給、イベント、航空会社の予約状況・運航の見通し・欠航の確定情報は反映していません。</b>天気（v7）は16日先までの数値予報と台風情報からの<b>機械的なリスク判定</b>で、気象庁の警報・注意報や航空会社の欠航発表ではありません。しきい値・割引率は実績で検証していない仮置きです。天気の実際は引き続き観測メモに残してください。<span class="k asm">仮置き</span></li>
+        <li><b>天気の数値は日別の最大値です。</b>風が強いのが夜だけでも、その日全体を割り引きます。羽田の天気は出発だけ、就航地の天気はその空港からの到着だけを割り引き、欠航の機材繰りによる翌日への波及は入れていません。16日先より後の日と過去の日は天気なし（通常の予測）です。</li>
         <li><b>路線シェアは2025年暦年の往復合計です。</b>方向別（羽田発／羽田着）の内訳と曜日別の座席利用率は公表表にありません。青森・宮古は上位50路線表の対象外で未取得です。方面別の季節差は算出しておらず仮置きです。空港ごとの就航会社・ターミナル（T1／T2）の割り当ても未取込で、店舗との関係は方面の重み（立地に合わせた推定、数値の公開データなし）だけで表しています。<span class="k asm">仮置き</span></li>
         <li><b>ゲート番号と方面の対応は便ごとに変わります。</b>T1のウイングと方面の対応はJAL公式で明示されていますが、何番ゲートから北ウイングかの境界は公式テキストで未確認です。T2は方面別のウイング分けがなく、ゲートは便ごとの割当です。2026年9月1日からT1北側サテライトの利用が始まり、ゲート構成が変わった可能性があります。<span class="k src">出典</span></li>
         <li><b>月別の季節係数は東京航空局の実績から算出しています。</b>国内線の月別旅客数を日数で割った1日あたりの値を、FY2024と暦年2025で平均し、年間平均＝1.000に正規化しました。1〜3月は両系列とも2025年の同じ実績なので、実質1年分です。<span class="k src">出典</span></li>
@@ -594,6 +647,7 @@ table.srctab .k{white-space:nowrap;margin:0}
     <div class="card" id="weights"></div>
     <div class="card" id="factors"></div>
     <div class="card" id="routeW"></div>
+    <div class="card" id="wxSet"></div>
 
     <!-- 7. 更新の仕組み -->
     <h2 class="sec" id="m-update"><span class="num">7</span>更新の仕組み</h2>
@@ -618,7 +672,7 @@ table.srctab .k{white-space:nowrap;margin:0}
     </div>
     <div class="card prose small">
       <p style="margin:0">記録はこの端末のブラウザ内（localStorage、キー <code>haneda-forecast-v1</code>）にだけ保存され、外部へ送信されません。ブラウザのデータ消去やプライベートブラウズでは消えることがあります。</p>
-      <p class="xs" style="margin:8px 0 0">試作版 v6（前提ページの再構成と色の意味付け）／ 祝日データ：2026・2027年分（手入力）</p>
+      <p class="xs" style="margin:8px 0 0">試作版 v7（天気レイヤー）／ 祝日データ：2026・2027年分（手入力）。天気の取得結果は別のキー（haneda-forecast-wx-cache）に3時間だけ保存し、記録には混ぜません</p>
     </div>
   </section>
 </main>
@@ -635,8 +689,8 @@ table.srctab .k{white-space:nowrap;margin:0}
 
 <script>
 /* データ更新の記録：更新のたびに DATA_VERSION と DATA_NOTE を書き換える。表示は「前提 › 7 更新の仕組み」だけ（カレンダー・起動時には出さない） */
-const DATA_VERSION='2026-12-07 v6.2';
-const DATA_NOTE='カレンダーの店舗の選び方を分かりやすくしました（「店舗を選んでください」の見出しと、選択中に✓と「表示中」が付く大きなボタン）。更新のお知らせはカレンダーと起動時には出さず、この「更新の仕組み」にまとめました。予測の計算と数値は変わりません。観測メモと重みはそのまま残っています';
+const DATA_VERSION='2026-12-07 v7';
+const DATA_NOTE='天気レイヤーを追加しました。Open-Meteo（16日先までの風速・突風・降水量・降雪量）と気象庁の台風情報を開いたときに取得し、空港ごとに注意／警戒／影響大を判定します。就航地のリスクでその空港からの到着指数、羽田のリスクで出発指数を割り引き、関連路線指数と店舗スコアに伝わります（二重には割り引きません）。しきい値と割引率は仮置きで「6 調整」から変えられます。取得できないときは天気なしの通常の予測です。観測メモと重みはそのまま残っています';
 /* ===== モデル（MODEL-START） ===== */
 // 内閣府「国民の祝日について」掲載の2026・2027年分を手入力（振替休日・国民の休日を含む）。要：公式CSVとの照合
 const HOLIDAYS = {
@@ -1005,38 +1059,268 @@ function routeCalc(dateStr, st, p){
   const d=parse(dateStr), m=d.getMonth()+1, R=st.route, k=(R.dirK??100)/100;
   const dir=routeDir(d);
   const B=p.idx.biz, L=(p.idx.all+p.idx.wom)/2;
+  // v7：天気の割引はここ（空港×方向の路線指数）で1回だけ掛ける。就航地のリスク→その空港からの到着、羽田のリスク→出発。
+  // 4指数と店舗の基礎スコアには掛けない（関連路線指数→店舗スコアへは、この割引後の値が伝わるだけ。二重に割り引かない）
+  const wx=wxDay(dateStr);
   const list=AIRPORTS.map(a=>{
     const rs=(REGION_SEASON[a.r] && REGION_SEASON[a.r][m]) || 1;
     const dep=rs*(a.biz*B*adj(dir.depB,k) + (1-a.biz)*L*adj(dir.depL,k));
     const arr=rs*(a.biz*B*adj(dir.arrB,k) + (1-a.biz)*L*adj(dir.arrL,k));
-    return {...a, dep:Math.round(dep), arr:Math.round(arr), rs};
+    const dc=wx?wx.depCut:0, ac=wx?wx.arrCut(a.id):0;
+    return {...a, dep:Math.round(dep*(1-dc)), arr:Math.round(arr*(1-ac)), dep0:Math.round(dep), arr0:Math.round(arr), dc, ac, rs};
   });
   const ds=Math.min(100,Math.max(0,R.depShare??80))/100;
   const rel={};
   for(const s of STORES){
-    const w=R.regionW[s.id]; let num=0, den=0; const contrib=[];
-    list.forEach(a=>{ if(!a.size) return; const ww=(+w[a.r]||0)*a.size; const v=ds*a.dep+(1-ds)*a.arr; num+=ww*v; den+=ww; contrib.push([a.name, ww*v]); });
+    const w=R.regionW[s.id]; let num=0, num0=0, den=0; const contrib=[];
+    list.forEach(a=>{ if(!a.size) return; const ww=(+w[a.r]||0)*a.size; const v=ds*a.dep+(1-ds)*a.arr; num+=ww*v; num0+=ww*(ds*a.dep0+(1-ds)*a.arr0); den+=ww; contrib.push([a.name, ww*v]); });
     contrib.sort((x,y)=>y[1]-x[1]);
-    rel[s.id]={v: den? Math.round(num/den) : null, top: contrib.slice(0,3).map(c=>c[0])};
+    rel[s.id]={v: den? Math.round(num/den) : null, v0: den? Math.round(num0/den) : null, top: contrib.slice(0,3).map(c=>c[0])};
   }
   const sz=a=>a.size||0, tS=list.reduce((x,a)=>x+sz(a),0);
   const tDep=list.reduce((x,a)=>x+sz(a)*a.dep,0), tArr=list.reduce((x,a)=>x+sz(a)*a.arr,0);
-  return {list, rel, tags:dir.tags, dir, k, ds, B, L, bias:biasOf(tDep,tArr), tDep:Math.round(tDep/tS), tArr:Math.round(tArr/tS)};
+  const tDep0=list.reduce((x,a)=>x+sz(a)*a.dep0,0), tArr0=list.reduce((x,a)=>x+sz(a)*a.arr0,0);
+  return {list, rel, tags:dir.tags, dir, k, ds, B, L, bias:biasOf(tDep,tArr), tDep:Math.round(tDep/tS), tArr:Math.round(tArr/tS), tDep0:Math.round(tDep0/tS), tArr0:Math.round(tArr0/tS), wx};
 }
 // v5：店舗スコア＝（1−混合率）×4指数の加重平均＋混合率×関連路線指数。関連方面の路線指数が高い日はスコアが上がる
 function applyRouteMix(p, r, st){
   const m=Math.min(100,Math.max(0,st.route.mixK??DEFAULT_ROUTE.mixK))/100;
-  p.storesBase={...p.stores}; p.mix=m;
-  for(const s of STORES){ const rv=r.rel[s.id].v; if(rv!=null) p.stores[s.id]=Math.round((1-m)*p.storesBase[s.id]+m*rv); }
+  p.storesBase={...p.stores}; p.mix=m; p.storesNoWx={...p.stores}; p.wx=r.wx;
+  for(const s of STORES){ const rv=r.rel[s.id].v, r0=r.rel[s.id].v0; if(rv!=null) p.stores[s.id]=Math.round((1-m)*p.storesBase[s.id]+m*rv); if(r0!=null) p.storesNoWx[s.id]=Math.round((1-m)*p.storesBase[s.id]+m*r0); }
   return p;
 }
 /* ===== ROUTE-END ===== */
+
+/* ===== 天気レイヤー（v7、WEATHER-START） =====
+   データ：Open-Meteo（数値予報、CC BY 4.0、キー不要・CORS可）と気象庁の台風JSON（bosai、CORS可を2026-12-07に確認）。
+   どちらもアプリを開いたときにブラウザから取得し、失敗しても天気なしの通常の予測で動く（エラーで止めない）。
+   判定：空港ごと・日ごとに 0なし／1注意／2警戒／3影響大。しきい値と割引率は仮置きで「前提 › 6 調整」から変更できる */
+const WX_HND={id:'HND', name:'羽田', icao:'RJTT', lat:35.5494, lon:139.7798};
+// research/weather-sources.md 第6節の表（公開資料に基づく概数）。[ICAO, 緯度, 経度]
+const WX_COORD={
+  CTS:['RJCC',42.7752,141.6923], AKJ:['RJEC',43.6708,142.1860], HKD:['RJCH',41.7700,140.8219], MMB:['RJCM',43.8806,144.1642], KUH:['RJCK',43.0419,144.1931],
+  AOJ:['RJSA',40.7347,140.6908], AXT:['RJSK',39.6156,140.2186], KMQ:['RJNK',36.3946,136.4075], TOY:['RJNT',36.6483,137.1875],
+  ITM:['RJOO',34.7908,135.4381], KIX:['RJBB',34.4347,135.2441], UKB:['RJBE',34.6328,135.2239],
+  OKJ:['RJOB',34.7569,133.8553], HIJ:['RJOA',34.4361,132.9194], UBJ:['RJDC',33.9300,131.2786],
+  TAK:['RJOT',34.2142,134.0156], TKS:['RJOS',34.1328,134.6064], MYJ:['RJOM',33.8272,132.6996], KCZ:['RJOK',33.5461,133.6696],
+  FUK:['RJFF',33.5859,130.4507], KKJ:['RJFR',33.8458,131.0347], NGS:['RJFU',32.9169,129.9136], KMJ:['RJFT',32.8373,130.8551],
+  OIT:['RJFO',33.4794,131.7373], KMI:['RJFM',31.8772,131.4486], KOJ:['RJFK',31.8034,130.7194],
+  OKA:['ROAH',26.1958,127.6459], MMY:['ROMY',24.7828,125.2950], ISG:['ROIG',24.3445,124.1869]
+};
+const WX_DAYS=16;                       // Open-Meteo の予報範囲の上限（今日を含む16日）
+const WX_LV=['なし','注意','警戒','影響大'];
+const WX_VARS=[
+  {id:'wind', name:'最大風速', unit:'m/s', d:0},
+  {id:'gust', name:'最大突風', unit:'m/s', d:0},
+  {id:'rain', name:'降水量',   unit:'mm/日', d:0},
+  {id:'snow', name:'降雪量',   unit:'cm/日', d:0}
+];
+// 仮置き：風は research の目安（平均15m/s級・突風25m/s級から欠航リスクが上がる）を「警戒」に置き、前後に注意・影響大を置いた。
+// 割引率は「影響大で大きく」。航空会社の運航基準は非公開のため、台風・大雪の日の観測メモで校正する前提
+const DEFAULT_WX={on:true,
+  th:{wind:[10,15,20], gust:[17,25,30], rain:[30,80,150], snow:[5,15,30]},
+  arr:[3,10,30],   // 就航地のリスク → その空港からの到着指数の割引率（％）：注意・警戒・影響大
+  dep:[2,8,20],    // 羽田のリスク → 全路線の出発指数の割引率（％）
+  tcMargin:200     // 台風：予報円＋暴風域（強風域）の外側、この距離（km）以内を「注意」
+};
+const WX_BIG_ARR=0.03; // カレンダーの印：羽田が警戒以上、台風で警戒以上、または到着の割引が路線シェア加重で3％以上（仮置き）
+const WX_CACHE_KEY='haneda-forecast-wx-cache', WX_TTL=3*3600e3, WX_STALE=24*3600e3;
+const okArr3=(a,d)=>Array.isArray(a)&&a.length===3&&a.every(x=>x!==''&&isFinite(+x)) ? a.map(Number) : d.slice();
+function mergeWx(d, s){
+  if(!s || typeof s!=='object') return d;
+  const out={...d, on:s.on!==false, arr:okArr3(s.arr,d.arr), dep:okArr3(s.dep,d.dep), tcMargin:isFinite(+s.tcMargin)?+s.tcMargin:d.tcMargin, th:{}};
+  for(const v of WX_VARS) out.th[v.id]=okArr3(s.th&&s.th[v.id], d.th[v.id]);
+  return out;
+}
+
+// 取得結果（記録 haneda-forecast-v1 には入れない）
+const WX={status:'idle', om:null, omAt:null, omErr:null, omStale:false, tc:null, tcAt:null, tcErr:null, tcStale:false, tcS:null};
+const wxMemo=new Map();
+const jstYmd=t=>{ const j=new Date(t+9*3600e3); return j.getUTCFullYear()+'-'+pad2(j.getUTCMonth()+1)+'-'+pad2(j.getUTCDate()); };
+const hav=(a,b,c,d)=>{ const r=Math.PI/180, x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2; return 2*6371*Math.asin(Math.min(1,Math.sqrt(x))); };
+
+// 台風：予報時刻の間を3時間ごとに直線補間した点の列（日付はJST）
+function wxBuildTc(){
+  WX.tcS=null;
+  if(!WX.tc || !WX.tc.list || !WX.tc.list.length) return;
+  const out=[];
+  for(const tc of WX.tc.list){
+    const P=tc.pts.slice().sort((a,b)=>a.t-b.t);
+    P.forEach((p,i)=>{
+      out.push({...p, name:tc.name, date:jstYmd(p.t)});
+      const q=P[i+1]; if(!q) return;
+      const n=Math.max(1,Math.round((q.t-p.t)/(3*3600e3)));
+      for(let j=1;j<n;j++){ const f=j/n, L=(x,y)=>x+(y-x)*f; const t=L(p.t,q.t);
+        out.push({t, lat:L(p.lat,q.lat), lon:L(p.lon,q.lon), circle:L(p.circle,q.circle), storm:L(p.storm,q.storm), gale:L(p.gale,q.gale), name:tc.name, date:jstYmd(t)}); }
+    });
+  }
+  WX.tcS=out;
+}
+function tcLevel(s, lat, lon, margin){
+  let best={lv:0};
+  for(const p of WX.tcS||[]){
+    if(p.date!==s) continue;
+    const d=hav(lat,lon,p.lat,p.lon); let lv=0;
+    if(p.storm>0 && d<=p.circle+p.storm) lv=3;
+    else if(p.gale>0 && d<=p.circle+p.gale) lv=2;
+    else if(d<=p.circle+Math.max(p.storm,p.gale)+margin) lv=1;
+    if(lv>best.lv || (lv && lv===best.lv && d<best.d)) best={lv, d:Math.round(d), name:p.name};
+  }
+  return best;
+}
+
+// その日の天気リスク。予報範囲外・未取得・オフのときは null（＝天気なしの通常の予測）
+function wxDay(s){
+  if(wxMemo.has(s)) return wxMemo.get(s);
+  let r=null; const W=st.wx;
+  if(W && W.on && (WX.om || WX.tcS) && s>=today){
+    const i=WX.om ? WX.om.time.indexOf(s) : -1;
+    const hasOm=i>=0, hasTc=!!(WX.tcS && WX.tcS.some(p=>p.date===s));
+    if(hasOm || hasTc){
+      const one=(id,lat,lon)=>{
+        let lv=0, val=null; const why=[];
+        const L=hasOm && WX.om.loc[id];
+        if(L){
+          val={}; for(const k of ['wind','gust','rain','snow','pp']) val[k]=L[k] && L[k][i]!=null && isFinite(+L[k][i]) ? +L[k][i] : null;
+          for(const v of WX_VARS){ const x=val[v.id]; if(x==null) continue; const k=W.th[v.id].filter(t=>x>=t).length; if(k){ why.push({v:v.id, x, k}); lv=Math.max(lv,k); } }
+        }
+        if(hasTc){ const t=tcLevel(s,lat,lon,W.tcMargin); if(t.lv){ why.push({v:'tc', k:t.lv, name:t.name, d:t.d}); lv=Math.max(lv,t.lv); } }
+        return {lv, why, val};
+      };
+      const cut=(arr,lv)=>lv? Math.min(0.9,Math.max(0,(+arr[lv-1]||0)/100)) : 0;
+      const hnd=one('HND',WX_HND.lat,WX_HND.lon);
+      const ap={}; AIRPORTS.forEach(a=>{ const c=WX_COORD[a.id]; ap[a.id]=c? one(a.id,c[1],c[2]) : {lv:0,why:[],val:null}; });
+      const reg={}; REGIONS.forEach(g=>{ const xs=AIRPORTS.filter(a=>a.r===g.id); const mx=Math.max(0,...xs.map(a=>ap[a.id].lv)); reg[g.id]={lv:mx, aps:mx? xs.filter(a=>ap[a.id].lv===mx).map(a=>a.id) : []}; });
+      const S=AIRPORTS.filter(a=>a.size), tS=S.reduce((x,a)=>x+a.size,0);
+      const arrW=S.reduce((x,a)=>x+a.size*cut(W.arr,ap[a.id].lv),0)/tS;
+      const tcAny=[hnd,...Object.values(ap)].some(x=>x.why.some(w=>w.v==='tc' && w.k>=2));
+      r={s, hnd, ap, reg, om:hasOm, tc:hasTc, depCut:cut(W.dep,hnd.lv), arrCut:id=>cut(W.arr,(ap[id]||{lv:0}).lv), arrW,
+         any: hnd.lv>0 || AIRPORTS.some(a=>ap[a.id].lv>0), big: hnd.lv>=2 || tcAny || arrW>=WX_BIG_ARR};
+    }
+  }
+  wxMemo.set(s,r); return r;
+}
+
+/* --- 取得（失敗しても止めない） --- */
+async function wxJSON(url, ms){
+  const ac=typeof AbortController==='function' ? new AbortController() : null;
+  const tm=setTimeout(()=>{ if(ac) ac.abort(); }, ms||12000);
+  try{ const res=await fetch(url, ac?{signal:ac.signal}:{}); if(!res.ok) throw new Error('HTTP '+res.status); return await res.json(); }
+  finally{ clearTimeout(tm); }
+}
+async function wxLoadOM(){
+  const pts=[WX_HND, ...AIRPORTS.filter(a=>WX_COORD[a.id]).map(a=>({id:a.id, lat:WX_COORD[a.id][1], lon:WX_COORD[a.id][2]}))];
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+pts.map(p=>p.lat).join(',')+'&longitude='+pts.map(p=>p.lon).join(',')+
+    '&daily=wind_speed_10m_max,wind_gusts_10m_max,precipitation_sum,precipitation_probability_max,snowfall_sum&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days='+WX_DAYS;
+  const j=await wxJSON(url, 15000);
+  const arr=Array.isArray(j)? j : [j];
+  if(arr.length!==pts.length || !arr[0].daily || !Array.isArray(arr[0].daily.time)) throw new Error('応答の形式が想定と違います');
+  const om={time:arr[0].daily.time.slice(), loc:{}};
+  pts.forEach((p,k)=>{ const D=(arr[k]||{}).daily||{}; om.loc[p.id]={wind:D.wind_speed_10m_max||[], gust:D.wind_gusts_10m_max||[], rain:D.precipitation_sum||[], snow:D.snowfall_sum||[], pp:D.precipitation_probability_max||[]}; });
+  return om;
+}
+// 気象庁の台風JSONは公式APIではないため、形式の違いに備えて位置・半径を探しながら読む
+function tcFindPos(o, dep){
+  dep=dep||0; if(o==null || dep>4) return null;
+  if(Array.isArray(o)){
+    if(o.length>=2 && isFinite(parseFloat(o[0])) && isFinite(parseFloat(o[1]))){
+      const a=parseFloat(o[0]), b=parseFloat(o[1]);
+      if(Math.abs(a)<=60 && b>=90 && b<=200) return [a,b];
+      if(Math.abs(b)<=60 && a>=90 && a<=200) return [b,a];
+    }
+    for(const x of o){ const r=tcFindPos(x,dep+1); if(r) return r; }
+    return null;
+  }
+  if(typeof o==='object'){
+    const la=parseFloat(o.lat??o.latitude), lo=parseFloat(o.lon??o.lng??o.longitude);
+    if(isFinite(la) && isFinite(lo)) return [la,lo];
+    if(o.deg){ const r=tcFindPos(o.deg,dep+1); if(r) return r; }
+    for(const k in o){ if(k==='dms' || /storm|gale|wind/i.test(k)) continue; const r=tcFindPos(o[k],dep+1); if(r) return r; }
+  }
+  return null;
+}
+function tcMaxKm(o, dep){
+  dep=dep||0; if(o==null || dep>5 || typeof o!=='object') return 0; let m=0;
+  for(const k in o){ const v=o[k];
+    if(k==='km' || k==='radius_km'){ const n=parseFloat(v); if(isFinite(n)) m=Math.max(m,n); else m=Math.max(m,tcMaxKm(v,dep+1)); }
+    else if(typeof v==='object') m=Math.max(m,tcMaxKm(v,dep+1)); }
+  return m;
+}
+function tcPick(el, re){ const out=[]; for(const k in el) if(re.test(k)) out.push(el[k]); return out; }
+function tcParse(j, code){
+  const arr=Array.isArray(j)? j : (j && Array.isArray(j.data) ? j.data : []);
+  let name=''; const pts=[];
+  for(const el of arr){
+    if(!el || typeof el!=='object') continue;
+    if(!name && el.name){ const nm=el.name.jp||el.name.ja||el.name; if(typeof nm==='string') name=nm; }
+    if(!name && el.typhoonNumber) name='第'+String(el.typhoonNumber).slice(-2).replace(/^0/,'')+'号';
+    const vt=el.validtime||el.validTime; const ts=vt && (typeof vt==='string'? vt : (vt.JST||vt.UTC));
+    const t=ts? Date.parse(ts) : NaN; if(!isFinite(t)) continue;
+    const pos=tcFindPos(el.position)||tcFindPos(el.center)||tcFindPos(el.probabilityCircle)||tcFindPos(el); if(!pos) continue;
+    pts.push({t, lat:pos[0], lon:pos[1], circle:tcMaxKm(el.probabilityCircle||el.forecastCircle||{}),
+      storm:tcMaxKm(tcPick(el,/storm/i)), gale:tcMaxKm(tcPick(el,/gale|strongwind/i))});
+  }
+  return {code, name:name||code, pts};
+}
+async function wxLoadTC(){
+  const B='https://www.jma.go.jp/bosai/typhoon/data/';
+  const t=await wxJSON(B+'targetTc.json', 10000);
+  const codes=[...new Set((Array.isArray(t)?t:[]).map(x=>{ if(typeof x==='string') return x; const s=JSON.stringify(x||{}).match(/TC\d{4}/); return s?s[0]:null; }).filter(Boolean))];
+  const list=[]; let unread=0;
+  for(const c of codes){ try{ const r=tcParse(await wxJSON(B+c+'/specifications.json', 10000), c); if(r.pts.length) list.push(r); else unread++; }catch(e){ unread++; } }
+  return {count:codes.length, list, unread};
+}
+function wxCacheRead(){ try{ const c=JSON.parse(localStorage.getItem(WX_CACHE_KEY)); return c && typeof c==='object' ? c : null; }catch(e){ return null; } }
+function wxCacheWrite(){ try{ localStorage.setItem(WX_CACHE_KEY, JSON.stringify({om:WX.om, omAt:WX.omAt, tc:WX.tc, tcAt:WX.tcAt})); }catch(e){ /* 保存できなくても動作は続ける */ } }
+let wxBusy=false;
+async function loadWeather(force){
+  if(wxBusy) return; wxBusy=true;
+  try{
+    if(!st.wx.on){ WX.status='off'; return; }
+    const c=wxCacheRead(), now=Date.now();
+    const fresh=x=>x && now-x<WX_TTL, stale=x=>x && now-x<WX_STALE;
+    if(!force && c && c.om && fresh(c.omAt) && fresh(c.tcAt)){
+      Object.assign(WX,{om:c.om, omAt:c.omAt, omErr:null, omStale:false, tc:c.tc, tcAt:c.tcAt, tcErr:null, tcStale:false, status:'ok'});
+      return;
+    }
+    if(typeof fetch!=='function') throw new Error('この環境では取得できません');
+    WX.status='loading'; wxRefresh();
+    const [a,b]=await Promise.allSettled([wxLoadOM(), wxLoadTC()]);
+    if(a.status==='fulfilled'){ WX.om=a.value; WX.omAt=Date.now(); WX.omErr=null; WX.omStale=false; }
+    else { WX.omErr=String(a.reason&&a.reason.message||a.reason); if(c && c.om && stale(c.omAt)){ WX.om=c.om; WX.omAt=c.omAt; WX.omStale=true; } else WX.om=null; }
+    if(b.status==='fulfilled'){ WX.tc=b.value; WX.tcAt=Date.now(); WX.tcErr=null; WX.tcStale=false; }
+    else { WX.tcErr=String(b.reason&&b.reason.message||b.reason); if(c && c.tc && stale(c.tcAt)){ WX.tc=c.tc; WX.tcAt=c.tcAt; WX.tcStale=true; } else WX.tc=null; }
+    WX.status= WX.om||WX.tc ? 'ok' : 'fail';
+    if(a.status==='fulfilled' || b.status==='fulfilled') wxCacheWrite();
+  }catch(e){ WX.status= WX.om||WX.tc ? 'ok' : 'fail'; WX.omErr=WX.omErr||String(e&&e.message||e); }
+  finally{ wxBusy=false; try{ wxBuildTc(); }catch(e){ WX.tcS=null; } wxRefresh(); }
+}
+// 取得後に予測を計算し直し、いま開いている画面だけを描き直す（観測メモの入力中・前提の操作中は邪魔しない）
+function wxRefresh(){
+  try{
+    invalidate();
+    if(view==='cal') renderCal(); else if(view==='day') renderDay(); else if(view==='route') renderRoute(); else if(view==='src') renderSrc();
+    else if(view==='model' && $('wxStat')) $('wxStat').innerHTML=wxStatusText();
+  }catch(e){ /* 表示の失敗で止めない */ }
+}
+const hm=t=>{ const d=new Date(t); return (d.getMonth()+1)+'/'+d.getDate()+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()); };
+function wxStatusText(){
+  if(!st.wx.on) return '天気レイヤーはオフです。通常の予測を表示しています。';
+  if(WX.status==='idle' || WX.status==='loading') return '天気を取得中…';
+  if(WX.status==='fail') return '天気を取得できませんでした（'+esc(WX.omErr||WX.tcErr||'通信エラー')+'）。天気なしの通常の予測を表示しています。';
+  const a=[];
+  a.push(WX.om ? 'Open-Meteo：'+hm(WX.omAt)+' 取得'+(WX.omStale?'（最新の取得に失敗したため前回分）':'')+'・'+WX.om.time.length+'日分' : 'Open-Meteo：取得できず（数値の天気なし）');
+  if(WX.tc){ const n=WX.tc.count||0; a.push('気象庁 台風情報：'+(n? '発生中'+n+'個'+(WX.tc.unread?'（うち'+WX.tc.unread+'個は形式を読めず判定外）':'') : '発生中の台風なし')+(WX.tcStale?'（前回分）':'')); }
+  else a.push('気象庁 台風情報：取得できず（台風は判定外）');
+  return a.map(esc).join('<br>');
+}
+/* ===== WEATHER-END ===== */
 
 /* ===== 状態 ===== */
 const KEY='haneda-forecast-v1';
 function defaults(){ return {v:1, store:'t1', weights:JSON.parse(JSON.stringify(DEFAULT_WEIGHTS)),
   factors:{season:100,dow:100,holiday:100,school:100,peak:100}, season:DEFAULT_SEASON.slice(), seasonV:4, routeV:5, memos:{},
-  route:JSON.parse(JSON.stringify(DEFAULT_ROUTE))}; }
+  route:JSON.parse(JSON.stringify(DEFAULT_ROUTE)), wx:JSON.parse(JSON.stringify(DEFAULT_WX))}; }
 // v1の記録には route がないため、既定値に重ねて補う（既存キー・既存項目はそのまま）。
 // v5：routeV<5 の記録は、方面の重みが v4 の初期値のまま（未編集）の店舗だけを v5 の初期値に移す。手で変えた店舗はそのまま残す（1回だけ）
 function mergeRoute(d, r, routeV){
@@ -1057,7 +1341,7 @@ function migrateSeason(s){
 }
 function load(){
   try{ const s=JSON.parse(localStorage.getItem(KEY)); if(!s) return defaults();
-    const d=defaults(); return {...d, ...s, weights:{...d.weights,...s.weights}, factors:{...d.factors,...s.factors}, memos:s.memos||{}, season:migrateSeason(s), seasonV:4, route:mergeRoute(d.route, s.route, s.routeV), routeV:5};
+    const d=defaults(); return {...d, ...s, weights:{...d.weights,...s.weights}, factors:{...d.factors,...s.factors}, memos:s.memos||{}, season:migrateSeason(s), seasonV:4, route:mergeRoute(d.route, s.route, s.routeV), routeV:5, wx:mergeWx(d.wx, s.wx)};
   }catch(e){ return defaults(); }
 }
 let st=load();
@@ -1076,7 +1360,7 @@ const rcache=new Map();
 // v5：予測→路線計算→店舗スコアへの路線の混合、の順で1日分をまとめて計算してキャッシュする
 function pred(s){ if(!cache.has(s)){ const p=predict(s,st), r=routeCalc(s,st,p); applyRouteMix(p,r,st); cache.set(s,p); rcache.set(s,r); } return cache.get(s); }
 function rcalc(s){ pred(s); return rcache.get(s); }
-function invalidate(){ cache.clear(); rcache.clear(); }
+function invalidate(){ cache.clear(); rcache.clear(); wxMemo.clear(); }
 
 /* ===== 画面切替 ===== */
 const TITLES={cal:['カレンダー','今月から3か月・店舗別の混雑予測'],day:['日別詳細',''],route:['路線・方向','空港別の到着・出発（2025年実績シェア＋推定）'],memo:['観測メモ','体感を記録して予測と比べる'],model:['前提','このアプリの説明書'],src:['情報源','この日の予測に使った情報'],set:['設定','記録の書き出しと消去']};
@@ -1110,9 +1394,9 @@ function renderCal(){
     for(let i=0;i<first.getDay();i++) html+='<div class="blank"></div>';
     for(let day=1; day<=days; day++){
       const d=new Date(first.getFullYear(), first.getMonth(), day), s=ymd(d), p=pred(s), v=p.stores[st.store], l=levelOf(v);
-      const hol=isHoliday(d); const memo=st.memos[s+'|'+st.store];
-      const cls=['cell',l.cls, s===today?'today':'', s<today?'past':'', memo?'memo':''].join(' ');
-      html+=`<button class="${cls}" data-d="${s}" aria-label="${jpDate(s)}${hol?' '+hol:''}、${storeName(st.store)} ${v}、${l.name}${memo?'、観測メモあり':''}"><span class="d">${s===today?'今日':day}</span><span class="s">${v}</span>${hol?'<span class="hol" aria-hidden="true">祝</span>':''}</button>`;
+      const hol=isHoliday(d); const memo=st.memos[s+'|'+st.store]; const wxb=p.wx && p.wx.big;
+      const cls=['cell',l.cls, s===today?'today':'', s<today?'past':'', memo?'memo':'', wxb?'wx':''].join(' ');
+      html+=`<button class="${cls}" data-d="${s}" aria-label="${jpDate(s)}${hol?' '+hol:''}、${storeName(st.store)} ${v}、${l.name}${memo?'、観測メモあり':''}${wxb?'、天気の影響大':''}"><span class="d">${s===today?'今日':day}</span><span class="s">${v}</span>${hol?'<span class="hol" aria-hidden="true">祝</span>':''}${wxb?'<svg class="wxm" aria-hidden="true"><use href="#i-wx"/></svg>':''}</button>`;
     }
     html+='</div></section>';
   }
@@ -1130,10 +1414,11 @@ function renderDay(){
   const notes={all:'季節（東京航空局の月別実績）・曜日・祝日・学校休暇・繁忙期から推定',biz:'平日、特に月・金に高く、休日に低い（曜日の型は仮置き）',prem:'推定。上級席の供給はT1（JAL系 12〜29％）がT2（ANA系 4〜7％）より厚い（機材仕様）。販売実績は非公開のため ビジネス65％＋全体35％ で代用',wom:'休日・連休・学校休暇・観光要因で高まる'};
   const max=Math.max(160,...Object.values(p.idx));
   $('dayBars').innerHTML=IDX.map(i=>{ const v=p.idx[i.id]; return `<div class="bar"><div class="row"><span>${i.name}指数</span><b>${v}</b></div><div class="track" role="img" aria-label="${i.name}指数 ${v}"><div class="fill" style="width:${Math.min(100,v/max*100)}%"></div><div class="ref" style="left:${100/max*100}%"></div></div><div class="note">${notes[i.id]}</div></div>`; }).join('');
-  $('dayTags').innerHTML=p.tags.map(t=>`<span class="tag ${t.dir||''}">${esc(t.t)}</span>`).join('') || '<span class="muted">特記事項なし</span>';
+  $('dayTags').innerHTML=[...p.tags, ...wxTags(p.wx)].map(t=>`<span class="tag ${t.dir||''}">${esc(t.t)}</span>`).join('') || '<span class="muted">特記事項なし</span>';
   const cc={高:'c-high',中:'c-mid',低:'c-low'}[p.conf];
   $('dayConf').innerHTML=`<div class="badge ${cc}">${p.conf}</div><div class="small">${p.confWhy.map(esc).join('<br>')}</div>`;
   renderDayRoute();
+  renderDayWx();
   renderSrcChip();
 }
 function biasHTML(b){ return `<span class="bias ${b.cls}">${b.ico?`<svg class="icon-xs"><use href="#${b.ico}"/></svg>`:''}${b.t}</span>`; }
@@ -1142,10 +1427,71 @@ function renderDayRoute(){
   const p=pred(selDate), r=rcalc(selDate);
   $('dayRoute').innerHTML=`<p class="small" style="margin:6px 0 4px">全路線の平均：<span class="dv-dep">↗出発 ${r.tDep}</span>・<span class="dv-arr">↙到着 ${r.tArr}</span>　${biasHTML(r.bias)}</p>`+
     STORES.map(s=>{ const rel=r.rel[s.id], b=p.storesBase[s.id], v=p.stores[s.id], dv=v-b;
-      return `<div class="storeline"><div class="main"><b>${smark(s.id)}${esc(s.name)}</b><p>関連路線指数 ${rel.v??'—'}（${rel.top.map(esc).join('・')||'—'}）<br>反映${Math.round(p.mix*100)}%：${b} → ${v}（${dv>0?'+':dv<0?'−':'±'}${Math.abs(dv)}）・${esc(STORE_LOC[s.id].gate)}</p></div><div class="num">${v}<small>スコア</small></div></div>`; }).join('')+
+      return `<div class="storeline"><div class="main"><b>${smark(s.id)}${esc(s.name)}</b><p>関連路線指数 ${rel.v??'—'}${rel.v0!=null&&rel.v0!==rel.v?'（天気の割引前 '+rel.v0+'）':''}（${rel.top.map(esc).join('・')||'—'}）<br>反映${Math.round(p.mix*100)}%：${b} → ${v}（${dv>0?'+':dv<0?'−':'±'}${Math.abs(dv)}）・${esc(STORE_LOC[s.id].gate)}</p></div><div class="num">${v}<small>スコア</small></div></div>`; }).join('')+
     `<div style="height:12px"></div>`;
 }
 $('toRoute').onclick=()=>show('route');
+/* v7：日別詳細の天気の節 */
+const wxBadge=lv=>`<span class="wxlv lv${lv}"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>${WX_LV[lv]}</span>`;
+const f1=x=>x==null?'—':(Math.round(x*10)/10).toString();
+// 値の並び（判定に効いた項目は太字）。降水確率は表示のみ
+function wxValText(x){
+  if(!x || !x.val) return x && x.why.some(w=>w.v==='tc') ? '数値予報なし（台風情報のみ）' : '数値予報なし';
+  const v=x.val, hit=id=>x.why.some(w=>w.v===id);
+  const e=(id,t)=>hit(id)?`<em>${t}</em>`:t;
+  return [e('wind','風速'+f1(v.wind)), e('gust','突風'+f1(v.gust))+'m/s', e('rain','雨'+f1(v.rain)+'mm')+(v.pp!=null?'（'+Math.round(v.pp)+'%）':''), v.snow>0||hit('snow')? e('snow','雪'+f1(v.snow)+'cm'):''].filter(Boolean).join('・');
+}
+const wxTcText=x=>{ const t=x && x.why.find(w=>w.v==='tc'); return t? esc(t.name)+'：'+(t.k===3?'予報円＋暴風域の内側':t.k===2?'予報円＋強風域の内側':'予報円＋暴風・強風域の外側'+st.wx.tcMargin+'km以内')+'（中心まで約'+t.d+'km）' : ''; };
+function wxTags(x){
+  if(!x) return [];
+  const out=[];
+  if(x.hnd.lv) out.push({t:'天気：羽田 '+WX_LV[x.hnd.lv]+'（出発を−'+Math.round(x.depCut*100)+'%）',dir:'down'});
+  REGIONS.filter(g=>x.reg[g.id].lv>=2).sort((a,b)=>x.reg[b.id].lv-x.reg[a.id].lv).slice(0,3).forEach(g=>out.push({t:'天気：'+g.name+'方面 '+WX_LV[x.reg[g.id].lv]+'（到着を割引）',dir:'down'}));
+  return out;
+}
+function renderDayWx(){
+  const el=$('dayWx');
+  const note=t=>`<p class="wxnote"><svg class="icon-xs" aria-hidden="true"><use href="#i-wx"/></svg><span>${t}</span></p>`;
+  try{
+    if(!st.wx.on){ el.innerHTML=note('天気レイヤーはオフです（前提 › 6 調整）。通常の予測を表示しています'); return; }
+    if(WX.status==='idle' || WX.status==='loading'){ el.innerHTML=note('天気を取得中…（取得できなくても予測はそのまま使えます）'); return; }
+    if(WX.status==='fail'){ el.innerHTML=note('天気を取得できなかったため、天気なしの通常の予測です'); return; }
+    const p=pred(selDate), r=rcalc(selDate), x=p.wx;
+    if(!x){ el.innerHTML=note(selDate<today ? '過去の日は天気を反映していません（通常の予測）' : 'この日は天気予報の範囲外です（'+WX_DAYS+'日先まで）。通常の予測です'); return; }
+    const apName=id=>(AIRPORTS.find(a=>a.id===id)||{}).name||id;
+    // 羽田
+    let rows=`<div class="wxrow"><div class="main"><b>羽田</b><p>${wxValText(x.hnd)}${wxTcText(x.hnd)?'<br>'+wxTcText(x.hnd):''}</p></div><div class="side">${wxBadge(x.hnd.lv)}<span class="cut">${x.hnd.lv?'出発 −'+Math.round(x.depCut*100)+'%':'出発 割引なし'}</span></div></div>`;
+    // 方面（リスクのある方面だけ行に出し、残りは1行にまとめる）
+    const hot=REGIONS.filter(g=>x.reg[g.id].lv>0).sort((a,b)=>x.reg[b.id].lv-x.reg[a.id].lv);
+    const calm=REGIONS.filter(g=>!x.reg[g.id].lv);
+    rows+=hot.map(g=>{ const R=x.reg[g.id], ids=R.aps, mx=Math.max(...AIRPORTS.filter(a=>a.r===g.id).map(a=>x.arrCut(a.id)));
+      const lead=ids[0], others=AIRPORTS.filter(a=>a.r===g.id && x.ap[a.id].lv>0 && !ids.includes(a.id));
+      return `<div class="wxrow"><div class="main"><b>${esc(g.name)}方面</b><p>${ids.map(apName).map(esc).join('・')}：${wxValText(x.ap[lead])}${wxTcText(x.ap[lead])?'<br>'+wxTcText(x.ap[lead]):''}${others.length?'<br>ほかに '+others.map(a=>esc(a.name)+' '+WX_LV[x.ap[a.id].lv]).join('・'):''}</p></div><div class="side">${wxBadge(R.lv)}<span class="cut">到着 ${ids.length+others.length>1?'最大':''}−${Math.round(mx*100)}%</span></div></div>`; }).join('');
+    if(calm.length) rows+=`<p class="wxquiet">目立つリスクなし：${calm.map(g=>esc(g.name)).join('・')}</p>`;
+    // 台風
+    let tc='';
+    if(x.tc){ const hit=[['羽田',x.hnd],...AIRPORTS.map(a=>[a.name,x.ap[a.id]])].filter(([,y])=>y.why.some(w=>w.v==='tc'));
+      tc=`<div class="wxtc"><svg class="icon-sm" aria-hidden="true"><use href="#i-typh"/></svg><span>台風の予報円・暴風域を空港の位置と照合：${hit.length? hit.slice(0,6).map(([n,y])=>esc(n)+' '+WX_LV[y.lv]).join('・')+(hit.length>6?' ほか'+(hit.length-6)+'空港':'') : 'この日に影響圏に入る空港はありません'}</span></div>`; }
+    // 割引の内訳
+    const cuts=[];
+    if(x.depCut) cuts.push(`<li><span>羽田 ${WX_LV[x.hnd.lv]}：全路線の<span class="dv-dep">↗出発</span>指数</span><b>×${(1-x.depCut).toFixed(2)}</b></li>`);
+    REGIONS.forEach(g=>{ const aps=AIRPORTS.filter(a=>a.r===g.id && x.arrCut(a.id)>0); if(!aps.length) return;
+      const byCut={}; aps.forEach(a=>{ const c=x.arrCut(a.id).toFixed(2); (byCut[c]=byCut[c]||[]).push(a.name); });
+      Object.keys(byCut).sort().forEach(c=>cuts.push(`<li><span>${esc(g.name)}（${byCut[c].map(esc).join('・')}）：<span class="dv-arr">↙到着</span>指数</span><b>×${(1-c).toFixed(2)}</b></li>`)); });
+    const eff=cuts.length? `<ul class="wxcuts">${cuts.join('')}</ul>
+      <div class="fx">全路線の平均：<span class="dv-dep">↗出発 ${r.tDep0} → ${r.tDep}</span>・<span class="dv-arr">↙到着 ${r.tArr0} → ${r.tArr}</span></div>
+      <table class="wxeff"><thead><tr><th>店舗</th><th>関連路線指数</th><th>スコア</th></tr></thead><tbody>
+      ${STORES.map(s=>{ const a=p.storesNoWx[s.id], b=p.stores[s.id], d=b-a; return `<tr><td>${smark(s.id)}${esc(s.name)}</td><td>${r.rel[s.id].v0} → ${r.rel[s.id].v}</td><td>${a} → <b>${b}</b><small>${d>0?'+':d<0?'−':'±'}${Math.abs(d)}</small></td></tr>`; }).join('')}</tbody></table>
+      <p class="xs" style="margin:8px 0 0">割引は空港ごとの路線指数で1回だけ掛け、関連路線指数と店舗スコア（路線の反映${Math.round(p.mix*100)}%分）にはその結果が伝わります。4指数そのものは割り引きません。</p>`
+      : '<p class="small muted" style="margin:4px 0 0">割引なし（どの空港も「注意」未満）</p>';
+    el.innerHTML=`<div class="card"><h2 class="wxh"><svg class="icon-sm" aria-hidden="true"><use href="#i-wx"/></svg>天気</h2>
+      <p class="wxst">${wxStatusText()}</p>
+      ${rows}${tc}
+      <h3>この日に効いた割引</h3>${eff}
+      <p class="wxfoot"><span class="k asm">仮置き</span>段階のしきい値と割引率（前提 › 6 調整で変更）。日別の最大値による機械的な判定で、気象庁の警報や航空会社の欠航発表ではありません。<br>
+      <span class="k src">出典</span><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a>（CC BY 4.0）・台風：気象庁</p></div>`;
+  }catch(e){ el.innerHTML=note('天気の表示でエラーが起きました。予測は通常どおりです'); }
+}
 
 /* ===== 2b. 路線・方向 ===== */
 let rDir='dep', rSort='vol', rFilter='all', rAll=false;
@@ -1171,7 +1517,7 @@ function renderRoute(){
   const shown=rAll?arr:arr.slice(0,10);
   $('rNote').textContent=(rSort==='vol'?'棒の長さ＝路線シェア（2025年実績）×指数':'棒の長さ＝規模込みの大きさ（参考）')+(w?'×'+storeName(rFilter)+'の方面の重み':'')+'。数字はその路線の'+(rDir==='dep'?'出発':'到着')+'指数（通常日＝100）。人数ではありません。シェア未取得の空港は規模込みでは末尾に並びます。';
   $('rList').innerHTML=shown.map((a,i)=>{ const b=biasOf(a.dep,a.arr), v=a[rDir], pct=vol(a)/maxV*100;
-    return `<li><span class="rk" aria-hidden="true">${i+1}</span><div class="main"><div class="rhead"><b>${esc(a.name)}</b><span class="rg">${regionName(a.r)}</span><span class="rv" aria-label="${rDir==='dep'?'出発':'到着'}指数 ${v}">${v}</span></div><div class="track" role="img" aria-label="規模込みの大きさ ${Math.round(pct)}%"><div class="fill" style="width:${pct.toFixed(1)}%"></div></div><div class="rsub"><span class="dv-dep">↗出発 ${a.dep}</span><span class="dv-arr">↙到着 ${a.arr}</span>${biasHTML(b)}${a.size?`<span>シェア ${a.share.toFixed(1)}%・座席利用率 ${a.lf.toFixed(1)}%</span>`:`<span>シェア未取得（${MISS_TXT[a.miss]}）</span>`}${a.rs!==1?`<span>${regionName(a.r)}の季節差 ${a.rs>1?'+':'−'}${Math.round(Math.abs(a.rs-1)*100)}%</span>`:''}</div></div></li>`; }).join('');
+    return `<li><span class="rk" aria-hidden="true">${i+1}</span><div class="main"><div class="rhead"><b>${esc(a.name)}</b><span class="rg">${regionName(a.r)}</span><span class="rv" aria-label="${rDir==='dep'?'出発':'到着'}指数 ${v}">${v}</span></div><div class="track" role="img" aria-label="規模込みの大きさ ${Math.round(pct)}%"><div class="fill" style="width:${pct.toFixed(1)}%"></div></div><div class="rsub"><span class="dv-dep">↗出発 ${a.dep}</span><span class="dv-arr">↙到着 ${a.arr}</span>${biasHTML(b)}${a.size?`<span>シェア ${a.share.toFixed(1)}%・座席利用率 ${a.lf.toFixed(1)}%</span>`:`<span>シェア未取得（${MISS_TXT[a.miss]}）</span>`}${a.rs!==1?`<span>${regionName(a.r)}の季節差 ${a.rs>1?'+':'−'}${Math.round(Math.abs(a.rs-1)*100)}%</span>`:''}${(rDir==='arr'?a.ac:a.dc)?`<span class="wxcut"><svg class="icon-xs" aria-hidden="true"><use href="#i-wx"/></svg>天気 ${rDir==='arr'?'到着':'出発'}−${Math.round((rDir==='arr'?a.ac:a.dc)*100)}%</span>`:''}</div></div></li>`; }).join('');
   $('rMore').style.display=arr.length>10?'':'none';
   $('rMore').textContent=rAll?'上位10件だけ表示':`すべて表示（${arr.length}空港）`;
 }
@@ -1236,6 +1582,20 @@ const SOURCES=[
    what:'仕事需要は羽田と地域基幹都市の路線、観光需要は北海道・沖縄路線で多いという傾向',
    use:'路線ごとのビジネス比率（仮置き）の大小の向きだけに使う。数値は取り込んでいない',
    freq:'更新なし（論文）', checked:'2026-12-06 確認'},
+  {id:'openmeteo', name:'天気の数値予報（Open-Meteo）', pub:'Open-Meteo.com（各国気象機関の数値予報モデルを統合した best match。Weather data by Open-Meteo.com、CC BY 4.0）', kind:'src',
+   links:[['Open-Meteo（Weather data by Open-Meteo.com）','https://open-meteo.com/'],['利用規約（無料枠は非商用）','https://open-meteo.com/en/terms'],['ライセンス CC BY 4.0','https://creativecommons.org/licenses/by/4.0/deed.ja']],
+   what:'羽田と就航地29空港の日別の最大風速・最大突風・降水量・降水確率・降雪量（今日から16日分）。アプリを開いたときにブラウザから直接取得し、3時間はこの端末に保存して再利用',
+   use:'空港ごと・日ごとに注意／警戒／影響大をしきい値（仮置き）で判定し、就航地のリスクでその空港からの到着指数、羽田のリスクで全路線の出発指数を割り引く。降水確率は表示のみ。取得できないときは天気なしで計算',
+   freq:'モデルは数時間ごとに更新。アプリは起動時と、3時間たってから画面に戻ったとき', checked:'2026-12-07 応答を確認。無料枠は非商用利用が条件（1日10,000回など）。店舗業務での利用が商用に当たるかは未確認のため、チーム利用に広げる前に有料プランの要否を確認する'},
+  {id:'jmatc', name:'気象庁 台風情報（台風JSON）', pub:'気象庁ホームページの台風情報データ（発生中一覧 targetTc.json と台風ごとの specifications.json）', kind:'src',
+   links:[['気象庁 台風情報','https://www.jma.go.jp/bosai/map.html#contents=typhoon'],['発生中の台風一覧（JSON）','https://www.jma.go.jp/bosai/typhoon/data/targetTc.json'],['気象庁ホームページ利用規約','https://www.jma.go.jp/jma/kishou/info/coment.html']],
+   what:'発生中の台風の中心位置・予報円の半径・暴風域と強風域の半径（5日先まで）',
+   use:'予報時刻の間を3時間ごとに補間し、空港が「予報円＋暴風域」の内側なら影響大、「予報円＋強風域」の内側なら警戒、その外側の余裕距離（仮置き）以内なら注意として、方面別に集約する。公式APIではなく表示用データのため、形式が変わって読めない台風は判定外になる',
+   freq:'通常3時間ごと（接近時は1時間ごとの推定位置あり）', checked:'2026-12-07 応答を確認（発生中の台風なし。台風ごとのJSONの読み取りは、発生中の実データでは未検証）'},
+  {id:'wxrule', name:'天気リスクのしきい値と割引率', pub:'本アプリの仮置き（「前提 › 6 調整」で変更可）', kind:'asm',
+   what:'注意／警戒／影響大のしきい値（初期値：最大風速 10／15／20 m/s、最大突風 17／25／30 m/s、降水量 30／80／150 mm/日、降雪量 5／15／30 cm/日）と割引率（初期値：到着 3／10／30％、出発 2／8／20％）。航空会社の運航基準は非公開',
+   use:'空港の段階＝各項目と台風の段階のうち最も高いもの。到着指数×（1−就航地の割引率）、出発指数×（1−羽田の割引率）。割引は路線指数で1回だけ掛け、関連路線指数と店舗スコアにはその結果が伝わる（二重に割り引かない）',
+   freq:'台風・大雪・強風の日の観測メモで校正する', checked:'2026-12-07 設定（実績未検証）'},
   {id:'dow', name:'曜日係数', pub:'本アプリの仮置き（参考：航空旅客動態調査 平成27年度の平日／休日の対比）', kind:'asm',
    what:'日〜土の係数を全体・ビジネス・女性旅行客の3種類（月・金に出張が集中する想定）。月〜日別の公表データは確認できない',
    use:'その曜日の係数を各指数に掛ける（平日の祝日・会社休業の平日のビジネス指数は別の基準値）',
@@ -1268,6 +1628,11 @@ const SOURCES=[
    what:'店舗ごとに、どの方面の路線を関連とみなすか（0〜100）と出発の比重。T1メンズ＝北ウイング方面を重く（北海道を最重）、T1レディース＝南ウイング方面を重く、T2メンズ＝北海道をやや重く（T2は方面割当が流動的なため差を弱く）。重みの数値の公開データはない',
    use:'店舗別の関連路線指数（店舗スコアに一部反映）と、路線ランキングの店舗絞り込み',
    freq:'観測が増えたら調整する（T2は観測メモでの校正が前提）', checked:'2026-12-06 v5で組み直し（実績未検証）'},
+  {id:'jmawarn', name:'気象庁 警報・注意報JSON／航空会社の運航の見通し', pub:'気象庁（bosai 警報JSON・防災情報XML）／JAL・ANA「運航の見通し」', kind:'plan',
+   links:[['気象庁 警報JSON（東京の例）','https://www.jma.go.jp/bosai/warning/data/warning/130000.json'],['JAL 運航状況（国内線）','https://www.jal.co.jp/jp/ja/other/weather_info_dom/'],['ANA 国内線運航状況','https://www.ana.co.jp/fs/dom/jp/']],
+   what:'就航地の暴風警報・大雪警報などの公式シグナルと、航空会社が前日夜に出す方面別の欠航見通し',
+   use:'天気の判定を公式発表で補強・上書きする予定（警報が出た方面は影響大、など）。今は使っていない',
+   freq:'随時（警報）・前日22時ごろと当日朝（運航の見通し）', checked:'2026-12-07 確認・未取込'},
   {id:'estat', name:'航空輸送統計 第3表（原表）', pub:'国土交通省「航空輸送統計調査」（e-Stat）', kind:'plan',
    links:[['公表元のページ','https://www.mlit.go.jp/k-toukei/koukuuyusoutoukei.html']],
    what:'羽田発着の路線別・区間別（往路・復路）・月別の旅客数・座席数・座席利用率',
@@ -1309,6 +1674,16 @@ function daySources(s){
   if(f.tobi) n.push('前後が休日の飛び石の平日');
   if(p.parts.B.kind==='holiday') n.push('ビジネス指数の基準を平日の祝日の値（'+p.parts.B.base.toFixed(2)+'）にする');
   add('cao', [...n, ...tr('cao')]);
+  // v7：天気（予報範囲内で取得できた日だけ）
+  const wx=p.wx;
+  if(wx){
+    if(wx.om){ const hot=REGIONS.filter(g=>wx.reg[g.id].lv>0).map(g=>g.name+' '+WX_LV[wx.reg[g.id].lv]);
+      add('openmeteo', ['羽田：'+WX_LV[wx.hnd.lv]+(wx.hnd.val?'（風速'+f1(wx.hnd.val.wind)+'・突風'+f1(wx.hnd.val.gust)+'m/s・雨'+f1(wx.hnd.val.rain)+'mm'+(wx.hnd.val.snow>0?'・雪'+f1(wx.hnd.val.snow)+'cm':'')+'）':''), '方面：'+(hot.length?hot.join('・'):'目立つリスクなし'), 'Open-Meteo '+hm(WX.omAt)+' 取得'+(WX.omStale?'（前回分）':'')]); }
+    if(wx.tc) add('jmatc', [wxTcText(wx.hnd) ? '羽田：'+wxTcText(wx.hnd) : '羽田は影響圏外', ...AIRPORTS.filter(a=>wxTcText(wx.ap[a.id])).slice(0,5).map(a=>a.name+'：'+wxTcText(wx.ap[a.id]))]);
+    const cutN=[]; if(wx.depCut) cutN.push('羽田 '+WX_LV[wx.hnd.lv]+'：全路線の出発'+x2(1-wx.depCut));
+    REGIONS.forEach(g=>{ const aps=AIRPORTS.filter(a=>a.r===g.id && wx.arrCut(a.id)>0); if(aps.length) cutN.push(g.name+'：'+aps.map(a=>a.name+' 到着'+x2(1-wx.arrCut(a.id))).join('・')); });
+    add('wxrule', [...(cutN.length?cutN:['割引なし（どの空港も「注意」未満）']), cutN.length?'全路線の平均：出発 '+r.tDep0+'→'+r.tDep+'・到着 '+r.tArr0+'→'+r.tArr+'、店舗スコア '+STORES.map(x=>x.name+' '+p.storesNoWx[x.id]+'→'+p.stores[x.id]).join('・'):null]);
+  }
   if(f.sch || rt('tokyo').length) add('tokyo', [f.sch?'東京都の'+f.sch.name+'の期間中と判定'+(f.sch.edge?'（'+(f.sch.edge==='start'?'始まり':'終わり')+'の3日以内）':''):null, ...tr('tokyo'), ...rt('tokyo')]);
   const P=p.parts;
   add('season', [(m+1)+'月の係数 '+P.S.toFixed(3)+(st.season[m]!==DEFAULT_SEASON[m]?'（手入力で変更済み。実績値は '+DEFAULT_SEASON[m].toFixed(3)+'）':'（国内線の実績。参考：国際線 '+SEASON_INTL[m].toFixed(3)+'）'), '全体・女性旅行客'+x2(P.A.s)+'、ビジネス'+x2(P.B.s)+'（効き方30％）'+(st.factors.season!==100?'。季節性の効き方 '+st.factors.season+'％を反映':'')]);
@@ -1338,8 +1713,8 @@ function daySources(s){
 }
 
 function renderSrcChip(){
-  const n=daySources(selDate).length;
-  $('srcChip').innerHTML=`<span>情報源：<b>${esc(srcOf('cao').name)}</b> ほか${n-1}件</span><svg class="icon-xs" aria-hidden="true"><use href="#i-right"/></svg>`;
+  const n=daySources(selDate).length, wx=pred(selDate).wx;
+  $('srcChip').innerHTML=`<span>情報源：<b>${esc(srcOf('cao').name)}</b>${wx?'・<b>天気</b>':''} ほか${n-(wx?2:1)}件</span>${wx?'<svg class="icon-xs" aria-hidden="true"><use href="#i-wx"/></svg>':''}<svg class="icon-xs" aria-hidden="true"><use href="#i-right"/></svg>`;
   $('srcChip').setAttribute('aria-label',`この日の情報源 ${n}件を見る`);
 }
 function renderSrc(){
@@ -1366,7 +1741,8 @@ function renderSrc(){
     <div class="fx">ビジネス指数 ＝ 100 × 基準 ${f2(P.B.base)} × 季節（30％）${f2(P.B.s)} × 暦 ${f2(P.B.c)} ＝ <b>${p.idx.biz}</b><small>基準＝${BKIND[P.B.kind]}</small></div>
     <div class="fx">上級クラス需要指数 ＝ 0.65 × ビジネス ＋ 0.35 × 全体 ＝ <b>${p.idx.prem}</b><small>推定（販売実績は非公開）。上級席の供給はT1（JAL系）12〜29％、T2（ANA系）4〜7％</small></div>
     ${STORES.map(x=>{ const wt=st.weights[x.id], sum=IDX.reduce((a,i)=>a+(+wt[i.id]||0),0)||1; return `<div class="fx">${smark(x.id)}${x.name} ＝ ${IDX.map(i=>`${i.name.replace('需要','').replace('旅行客','')} ${p.idx[i.id]}×${Math.round((+wt[i.id]||0)/sum*100)}%`).join(' ＋ ')} ＝ ${p.storesBase[x.id]}、${(1-p.mix).toFixed(2)} × ${p.storesBase[x.id]} ＋ ${p.mix.toFixed(2)} × 関連路線指数 ${r.rel[x.id].v} ＝ <b>${p.stores[x.id]}</b><small>4指数の加重平均に関連路線指数を${Math.round(p.mix*100)}%混ぜた値（重みと割合は「前提」で調整、仮置き）</small></div>`; }).join('')}
-    <div class="fx">${esc(ex.name)} 出発指数 ＝ 季節差 ${f2(ex.rs)} ×（${f2(ex.biz)} × ビジネス ${r.B} × ${f2(adj(D.depB,k))} ＋ ${f2(1-ex.biz)} × 観光 ${r.L} × ${f2(adj(D.depL,k))}）＝ <b>${ex.dep}</b><small>観光＝（全体＋女性旅行客）÷2。ビジネス比率 ${f2(ex.biz)} は仮置きを全体36％・上限50％で補正した値。並び順はこれに路線シェア ${ex.share.toFixed(2)}%（2025年実績）を掛けた値</small></div>`;
+    <div class="fx">${esc(ex.name)} 出発指数 ＝ 季節差 ${f2(ex.rs)} ×（${f2(ex.biz)} × ビジネス ${r.B} × ${f2(adj(D.depB,k))} ＋ ${f2(1-ex.biz)} × 観光 ${r.L} × ${f2(adj(D.depL,k))}）＝ ${ex.dc?`${ex.dep0}、天気（羽田）×${f2(1-ex.dc)} ＝ `:''}<b>${ex.dep}</b><small>観光＝（全体＋女性旅行客）÷2。ビジネス比率 ${f2(ex.biz)} は仮置きを全体36％・上限50％で補正した値。並び順はこれに路線シェア ${ex.share.toFixed(2)}%（2025年実績）を掛けた値</small></div>
+    ${p.wx && (p.wx.depCut || p.wx.arrW>0) ? `<div class="fx">天気の割引 ＝ 出発指数 ×（1 − 羽田の割引率 ${Math.round(p.wx.depCut*100)}%）、到着指数 ×（1 − 就航地の割引率）＝ 全路線の平均 出発 ${r.tDep0} → <b>${r.tDep}</b>・到着 ${r.tArr0} → <b>${r.tArr}</b><small>空港ごとの路線指数で1回だけ掛け、関連路線指数と店舗スコアにはその結果が伝わる（しきい値と割引率は仮置き）</small></div>`:''}`;
 }
 $('srcChip').onclick=()=>show('src');
 $('srcBack').onclick=()=>show('day');
@@ -1382,7 +1758,8 @@ function renderSourcesAll(){
       <td><b>${esc(x.name)}</b><small>公表元：${esc(x.pub)}</small><small>参照：${esc(x.what)}</small><small>使い方：${esc(x.use)}</small>${x.links?`<small>${x.links.map(([a,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(a)}</a>`).join('・')}</small>`:''}</td>
       <td>${kbadge(x.kind)}</td>
       <td><small style="margin:0">${esc(x.freq)}</small><small>${esc(x.checked)}</small></td></tr>`).join('')).join('')+
-    `</tbody></table><p class="xs">数値データは出典の定義のまま扱い、異なる定義の系列を混ぜない方針です。資料の表や文章の転載はしていません。</p>`;
+    `</tbody></table><p class="xs">数値データは出典の定義のまま扱い、異なる定義の系列を混ぜない方針です。資料の表や文章の転載はしていません。</p>
+    <p class="note-warn"><b>天気データの出典表示：</b><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a>（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>）。台風情報の出典：気象庁。<br><b>注意：</b>Open-Meteo の無料枠は<b>非商用利用</b>が条件です（1日10,000回などの上限あり）。店舗業務での利用が商用に当たるかは未確認のため、チームでの利用に広げる前に有料プランの要否を確認します。天気の判定は旅客の見込みを補正するための内部的なもので、天気予報として案内するものではありません。</p>`;
 }
 function renderFormula(){
   $('formula').innerHTML=`<p>すべて通常日＝100の相対指数です。各係数 x は「6 調整」の効き方 k（％）で <b>1＋(x−1)×k</b> に調整してから掛けます。</p>
@@ -1395,9 +1772,10 @@ function renderFormula(){
      <li><b>路線指数</b>（空港ごと、出発・到着別）＝方面の季節差×（ビジネス比率×ビジネス指数×ビジネスの方向係数＋（1−ビジネス比率）×観光指数×観光の方向係数）。観光指数＝（全体＋女性旅行客）÷2</li>
      <li><b>ビジネス比率</b>＝min（50％, 仮置き×${BIZ_K.toFixed(2)}）。倍率は20路線のシェア加重平均が36％になるように決める</li>
      <li><b>繁忙期ピークの方向係数</b>＝その日の下り（または上り）の搭乗率÷上下の平均（JALお盆2025実績）。平日・通常の連休の方向係数＝1＋（仮置き−1）×${DIR_SCALE.toFixed(3)}</li>
+     <li><b>天気の割引（v7）</b>：空港ごと・日ごとに、最大風速・最大突風・降水量・降雪量のそれぞれがしきい値以上なら段階（1注意・2警戒・3影響大）とし、台風の段階と合わせて最も高いものをその空港の段階にする。到着指数×（1−就航地の割引率）、出発指数×（1−羽田の割引率）。今日から${WX_DAYS}日先まで。現在の割引率：到着 ${st.wx.arr.join('／')}％、出発 ${st.wx.dep.join('／')}％ <span class="k asm">仮置き</span></li>
      <li><b>ランキングの「規模込み」</b>＝路線シェア（2025年実績、対象20路線内）×路線指数。<b>関連路線指数</b>＝Σ（方面の重み×路線シェア×（出発の比重×出発指数＋残り×到着指数））÷Σ（方面の重み×路線シェア）。シェア未取得の空港は含めない。店舗スコアに混合率の分だけ反映</li>
     </ul>
-    <p class="xs" style="margin:0"><span class="k src">出典</span>：祝日・学校休暇の日程、月別季節係数、路線シェア、繁忙期ピークの方向差、ビジネス比率の全体水準と上限、店舗の立地とウイングの方面。<span class="k asm">仮置き</span>：曜日係数、暦の倍率、店舗の重み、路線ごとのビジネス比率の大小、方面の季節差、平日・通常の連休の方向の型、店舗の方面の重み（数値）、路線の混合率。</p>`;
+    <p class="xs" style="margin:0"><span class="k src">出典</span>：祝日・学校休暇の日程、月別季節係数、路線シェア、繁忙期ピークの方向差、ビジネス比率の全体水準と上限、店舗の立地とウイングの方面、天気の数値予報（Open-Meteo）と台風情報（気象庁）。<span class="k asm">仮置き</span>：曜日係数、暦の倍率、店舗の重み、路線ごとのビジネス比率の大小、方面の季節差、平日・通常の連休の方向の型、店舗の方面の重み（数値）、路線の混合率、天気のしきい値と割引率。</p>`;
 }
 /* ===== SOURCES-END ===== */
 
@@ -1468,6 +1846,39 @@ function renderRouteW(){
   $('rw-mix').oninput=e=>{ st.route.mixK=+e.target.value; $('rwv-mix').textContent=e.target.value+'%'; invalidate(); save(); };
   $('rwReset').onclick=()=>{ st.route=JSON.parse(JSON.stringify(DEFAULT_ROUTE)); invalidate(); save(); renderRouteW(); toast('初期値に戻しました'); };
 }
+// v7：6 調整「天気の判定と割引」（すべて仮置き）
+function renderWxSet(){
+  const W=st.wx, col=['注意','警戒','影響大'];
+  const inp=(key,i,val,min,max,step,lbl)=>`<input type="number" inputmode="decimal" min="${min}" max="${max}" step="${step}" value="${val}" data-wk="${key}" data-wi="${i}" aria-label="${lbl}">`;
+  $('wxSet').innerHTML=`<h2>天気の判定と割引</h2>
+    <p class="xs" style="margin:0 0 6px">空港ごとの日別の最大値がしきい値以上なら、その段階になります（いちばん高い段階を採用）。航空会社の運航基準は非公開のため、どの値も<span class="k asm">仮置き</span>です。台風・大雪の日の観測メモで校正してください。</p>
+    <div class="seg two" role="group" aria-label="天気レイヤー" id="wxOnSeg"><button data-x="on" aria-pressed="${W.on}">天気を使う</button><button data-x="off" aria-pressed="${!W.on}">使わない</button></div>
+    <p class="xs" id="wxStat" style="margin:6px 2px 0">${wxStatusText()}</p>
+    <h3>しきい値 <span class="k asm">仮置き</span></h3>
+    <div class="wxgrid"><span></span>${col.map(c=>`<span class="hd">${c}</span>`).join('')}
+      ${WX_VARS.map(v=>`<label>${v.name}<small>${v.unit}</small></label>${W.th[v.id].map((x,i)=>inp('th.'+v.id,i,x,0,500,v.id==='rain'?5:1,v.name+' '+col[i])).join('')}`).join('')}</div>
+    <h3>割引率（％） <span class="k asm">仮置き</span></h3>
+    <div class="wxgrid"><span></span>${col.map(c=>`<span class="hd">${c}</span>`).join('')}
+      <label><span class="dv-arr">↙到着</span><small>就航地のリスク</small></label>${W.arr.map((x,i)=>inp('arr',i,x,0,90,1,'到着の割引率 '+col[i])).join('')}
+      <label><span class="dv-dep">↗出発</span><small>羽田のリスク</small></label>${W.dep.map((x,i)=>inp('dep',i,x,0,90,1,'出発の割引率 '+col[i])).join('')}</div>
+    <p class="xs" style="margin:6px 0 0">到着はその空港から羽田に着く便の指数、出発は羽田から出る全路線の指数を割り引きます。割引は路線指数で1回だけ掛け、関連路線指数と店舗スコア（路線の反映の割合分）に伝わります。</p>
+    <h3>台風 <span class="k asm">仮置き</span></h3>
+    <div class="wxgrid" style="grid-template-columns:minmax(5.8em,auto) 1fr"><label>注意の余裕距離<small>km</small></label><input type="number" inputmode="numeric" min="0" max="1000" step="10" value="${W.tcMargin}" data-wk="tcMargin" aria-label="台風の注意の余裕距離（km）"></div>
+    <p class="xs" style="margin:6px 0 12px">予報円＋暴風域の内側＝影響大、予報円＋強風域の内側＝警戒、その外側のこの距離以内＝注意。</p>
+    <button class="btn sub" id="wxReload">天気を取り直す</button>
+    <button class="btn sub" id="wxReset">天気のしきい値と割引率を初期値に戻す</button>
+    <p class="xs" style="margin:10px 0 0">天気データ：<a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a>（CC BY 4.0、無料枠は非商用が条件）・台風情報：気象庁</p>`;
+  $('wxOnSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{ st.wx.on=b.dataset.x==='on'; save(); invalidate(); if(st.wx.on && !WX.om && !WX.tc) WX.status='idle'; renderWxSet(); if(st.wx.on) loadWeather(false); else WX.status='off'; });
+  $('wxSet').querySelectorAll('input[data-wk]').forEach(n=>n.onchange=()=>{
+    const v=parseFloat(n.value), k=n.dataset.wk, i=+n.dataset.wi, max=+n.max;
+    const get=()=> k==='tcMargin'? st.wx.tcMargin : k.startsWith('th.')? st.wx.th[k.slice(3)][i] : st.wx[k][i];
+    if(!isFinite(v) || v<0 || v>max){ n.value=get(); toast('0〜'+max+'の範囲で入力してください'); return; }
+    if(k==='tcMargin') st.wx.tcMargin=v; else if(k.startsWith('th.')) st.wx.th[k.slice(3)][i]=v; else st.wx[k][i]=v;
+    invalidate(); save(); toast('保存しました');
+  });
+  $('wxReload').onclick=()=>{ if(!st.wx.on){ toast('天気を使う設定にしてください'); return; } loadWeather(true).then(()=>toast(WX.status==='ok'?'天気を取り直しました':'取得できませんでした')); };
+  $('wxReset').onclick=()=>{ const on=st.wx.on; st.wx=JSON.parse(JSON.stringify(DEFAULT_WX)); st.wx.on=on; invalidate(); save(); renderWxSet(); toast('初期値に戻しました'); };
+}
 function renderModel(){
   const wt=st.weights[wStore], sum=IDX.reduce((a,i)=>a+(+wt[i.id]||0),0)||1;
   $('weights').innerHTML=`<h2>店舗ごとの重み</h2><p class="xs" style="margin:0 0 6px">4つの指数をどの割合で混ぜて店舗スコアにするか。合計は自動で100％に換算されます。<span class="k asm">仮置き</span></p><div class="seg" role="group" aria-label="店舗" id="wSeg">${segHTML(wStore)}</div>`+
@@ -1486,6 +1897,7 @@ function renderModel(){
   $('fReset').onclick=()=>{ st.factors={season:100,dow:100,holiday:100,school:100,peak:100}; st.season=DEFAULT_SEASON.slice(); invalidate(); save(); renderModel(); toast('初期値に戻しました'); };
 
   renderRouteW();
+  renderWxSet();
 
   const pct=x=>{ const v=Math.round((x-1)*100); return (v>0?'+':v<0?'−':'±')+Math.abs(v)+'%'; };
   $('coef').innerHTML=`
@@ -1575,6 +1987,7 @@ function renderColorKey(){
     <dt>根拠</dt><dd>${kbadge('src')}${kbadge('asm')}${kbadge('plan')}<span class="xs">緑＝出典、琥珀＝仮置き、グレー＝未取得・予定。枠線の実線・破線・点線でも区別</span></dd>
     <dt>方向</dt><dd><span class="bias dep"><svg class="icon-xs" aria-hidden="true"><use href="#i-dep"/></svg>出発</span><span class="bias arr"><svg class="icon-xs" aria-hidden="true"><use href="#i-arr"/></svg>到着</span><span class="xs">青緑＝出発（↗）、紫＝到着（↙）</span></dd>
     <dt>店舗</dt><dd>${STORES.map(s=>`<span class="sp">${smark(s.id)}${s.name}</span>`).join('')}<span class="xs">●◆■の形と色で固定。T1メンズ＝赤（JALのイメージ）、T1レディース＝オレンジ、T2メンズ＝青（ANAのイメージ）</span></dd>
+    <dt>天気</dt><dd>${wxBadge(1)}${wxBadge(2)}${wxBadge(3)}<span class="xs">藍鼠の濃淡と点の数（●○○〜●●●）で段階を表します。警告の赤は使いません。カレンダーでは影響の大きい日にだけ <svg class="icon-xs" aria-hidden="true"><use href="#i-wx"/></svg> を付けます</span></dd>
     <dt>警告</dt><dd><span class="warnchip">！大きくずれ</span><span class="xs">警告の赤は、観測が予測の区分から2段ずれた記録など本当の警告と、元に戻せない消去ボタンだけに使い、必ず「！」やラベルを添えます。T1メンズの赤は●印と店舗名を伴う店舗の色で、警告ではありません</span></dd>`;
 }
 // v6：4 限界と仮置き：未取得・取り込み予定の一覧
@@ -1585,7 +1998,8 @@ function renderMissing(){
     SOURCES.filter(x=>x.kind==='plan').map(x=>`<li>${kbadge('plan')}<b>${esc(x.name)}</b>：${esc(x.use)}</li>`).join('')+
     `<li>${kbadge('plan')}<b>路線シェア未取得の空港</b>：${esc(byM('top50'))}（上位50路線表の対象外）、${esc(byM('scope'))}（今回の調査対象外）。規模込みの並びと関連路線指数から外しています</li>
      <li>${kbadge('plan')}<b>方向別（羽田発／羽田着）・曜日別の旅客数</b>：公表表になく未取得</li>
-     <li>${kbadge('plan')}<b>2028年の祝日</b>：2027年2月に公表予定。それまで2028年の日は信頼度「低」で表示</li>`;
+     <li>${kbadge('plan')}<b>2028年の祝日</b>：2027年2月に公表予定。それまで2028年の日は信頼度「低」で表示</li>
+     <li>${kbadge('plan')}<b>空港の予報（TAF）・欠航の確定情報</b>：ブラウザから直接取れない（CORS非対応）か公開APIがないため未取込。天気は日別の数値予報と台風情報だけで判定しています</li>`;
 }
 // v6：7 更新の仕組み（アプリ内のデータ更新日 DATA_VERSION と連動）
 function renderUpdate(){
@@ -1621,10 +2035,13 @@ $('exCsv').onclick=()=>{
 $('exJson').onclick=()=>download(`haneda-forecast-${stamp()}.json`, JSON.stringify(st,null,2), 'application/json');
 $('exCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(JSON.stringify(st,null,2)); toast('コピーしました'); }catch(e){ toast('コピーできませんでした'); } };
 $('clrMemo').onclick=()=>{ if(confirm('観測メモをすべて消去します。元に戻せません。よろしいですか？')){ st.memos={}; save(); renderSet(); toast('消去しました'); } };
-$('clrW').onclick=()=>{ if(confirm('重み・要因・季節係数・路線の重みを初期値に戻しますか？')){ const d=defaults(); st.weights=d.weights; st.factors=d.factors; st.season=d.season; st.route=d.route; invalidate(); save(); toast('初期値に戻しました'); } };
-$('clrAll').onclick=()=>{ if(confirm('観測メモと重みを含むすべてのデータを消去します。元に戻せません。よろしいですか？')){ localStorage.removeItem(KEY); st=defaults(); invalidate(); renderSet(); toast('すべて消去しました'); } };
+$('clrW').onclick=()=>{ if(confirm('重み・要因・季節係数・路線の重み・天気のしきい値と割引率を初期値に戻しますか？')){ const d=defaults(); st.weights=d.weights; st.factors=d.factors; st.season=d.season; st.route=d.route; st.wx=d.wx; invalidate(); save(); toast('初期値に戻しました'); } };
+$('clrAll').onclick=()=>{ if(confirm('観測メモと重みを含むすべてのデータを消去します。元に戻せません。よろしいですか？')){ localStorage.removeItem(KEY); try{ localStorage.removeItem(WX_CACHE_KEY); }catch(e){} st=defaults(); invalidate(); renderSet(); toast('すべて消去しました'); } };
 
 show('cal');
+// v7：天気は表示のあとで非同期に取得する（失敗しても通常の予測のまま）。3時間たったら画面に戻ったときに取り直す
+setTimeout(()=>{ loadWeather(false); }, 0);
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && st.wx.on && (!WX.omAt || Date.now()-WX.omAt>WX_TTL)) loadWeather(false); });
 </script>
 </body>
 </html>
