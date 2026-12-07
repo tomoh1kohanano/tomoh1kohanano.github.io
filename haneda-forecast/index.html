@@ -288,6 +288,28 @@ table.srctab .k{white-space:nowrap;margin:0}
 .store .sm{box-shadow:0 0 0 2px var(--surface)}
 .seg button{white-space:nowrap;font-size:clamp(13px,3.7vw,15px);letter-spacing:-.01em}
 .seg button .sm{margin-right:5px}
+/* v6.2：カレンダーの店舗選択（大きめ・見出し付き・選択中は色＋形で明示） */
+.picker{margin:8px 0 6px}
+.picker-lbl{margin:0 0 8px;font-size:17px;font-weight:700;color:var(--text);line-height:1.3}
+.picker-lbl span{display:block;font-size:13px;font-weight:500;color:var(--text2);margin-top:2px}
+.picker-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pk{--pc:var(--st-t1);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:96px;padding:10px 4px 8px;
+  border:2px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer;
+  box-shadow:0 1px 2px rgba(0,0,0,.06);transition:transform .12s,box-shadow .12s,border-color .12s,background-color .12s}
+.pk-lad{--pc:var(--st-lad)} .pk-t2{--pc:var(--st-t2)}
+.pk:active{transform:scale(.97)}
+.pk:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pk-top{display:flex;align-items:center;gap:0}
+.pk-top b{font-size:22px;font-weight:800;line-height:1.1;letter-spacing:-.01em}
+.pk .sm{width:14px;height:14px;flex:0 0 14px;margin-right:6px}
+.pk-kind{font-size:clamp(13px,3.6vw,15px);font-weight:700;white-space:nowrap;line-height:1.2}
+.pk-st{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px;min-height:24px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;color:var(--text3)}
+.pk-dot{display:inline-block;width:14px;height:14px;flex:0 0 14px;border:2px solid var(--text3);border-radius:50%}
+.pk[aria-pressed="true"]{border:3px solid var(--pc);background:var(--surface);background:color-mix(in srgb,var(--pc) 13%,var(--surface));
+  box-shadow:0 4px 12px color-mix(in srgb,var(--pc) 28%,transparent);padding:9px 3px 7px}
+.pk[aria-pressed="true"] .pk-st{background:var(--pc);color:#fff;font-weight:700}
+.pk-ic{width:16px;height:16px;flex:0 0 16px;display:block}
+@media (prefers-color-scheme: dark){ .pk[aria-pressed="true"] .pk-st{color:#0b0b0d} .pk{box-shadow:none} }
 .storeline{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
 .storeline:first-of-type{border-top:0}
 .storeline .main{flex:1;min-width:0}
@@ -332,7 +354,6 @@ table.srctab .k{white-space:nowrap;margin:0}
 .updbox dl{margin:8px 0 0;display:grid;grid-template-columns:6.4em 1fr;gap:6px 10px;font-size:15px}
 .updbox dt{color:var(--text3);font-size:13px;font-weight:600;padding-top:2px}
 .updbox dd{margin:0;min-width:0;overflow-wrap:anywhere}
-#updBanner{background:var(--surface)!important;border:1px solid var(--line)}
 
 /* タブバー */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);
@@ -365,17 +386,20 @@ table.srctab .k{white-space:nowrap;margin:0}
     <symbol id="i-dep" viewBox="0 0 24 24"><path d="M6 18L18 6M9 6h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-arr" viewBox="0 0 24 24"><path d="M18 6L6 18M15 18H6V9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="9.8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
 
 <header class="top"><h1 id="ttl">カレンダー</h1><p id="sub"></p></header>
-<div id="updBanner" style="display:none;margin:10px 16px 0;padding:12px 14px;border-radius:14px;background:rgba(10,132,255,.14);font-size:15px;line-height:1.5"></div>
 
 <main class="wrap">
   <!-- 1. カレンダー -->
   <section class="view" id="v-cal" aria-label="カレンダー">
-    <div class="seg" role="group" aria-label="店舗" id="calStore"></div>
+    <div class="picker">
+      <p class="picker-lbl" id="calStoreLbl">店舗を選んでください<span>タップすると切り替わります</span></p>
+      <div class="picker-btns" role="group" aria-labelledby="calStoreLbl" id="calStore"></div>
+    </div>
     <div class="legend" id="legend" aria-label="凡例"></div>
     <div class="legend2" aria-label="凡例"><span>数字＝通常日100の相対指数</span><span><i aria-hidden="true"></i>観測メモあり</span><span>薄色＝過去</span></div>
     <div id="months"></div>
@@ -610,9 +634,9 @@ table.srctab .k{white-space:nowrap;margin:0}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-/* データ更新アナウンス：更新のたびに DATA_VERSION と DATA_NOTE を書き換える */
-const DATA_VERSION='2026-12-06 v6.1';
-const DATA_NOTE='店舗の色を変えました（予測の計算と数値は変わりません）。T1メンズ●＝赤（JALのイメージ）、T1レディース◆＝オレンジ、T2メンズ■＝青（ANAのイメージ）で、全画面で同じ色です。警告は引き続き赤ですが、必ず「！」とラベルが付くので、●印と店舗名が付く店舗の赤とは見分けられます。観測メモと重みはそのまま残っています';
+/* データ更新の記録：更新のたびに DATA_VERSION と DATA_NOTE を書き換える。表示は「前提 › 7 更新の仕組み」だけ（カレンダー・起動時には出さない） */
+const DATA_VERSION='2026-12-07 v6.2';
+const DATA_NOTE='カレンダーの店舗の選び方を分かりやすくしました（「店舗を選んでください」の見出しと、選択中に✓と「表示中」が付く大きなボタン）。更新のお知らせはカレンダーと起動時には出さず、この「更新の仕組み」にまとめました。予測の計算と数値は変わりません。観測メモと重みはそのまま残っています';
 /* ===== モデル（MODEL-START） ===== */
 // 内閣府「国民の祝日について」掲載の2026・2027年分を手入力（振替休日・国民の休日を含む）。要：公式CSVとの照合
 const HOLIDAYS = {
@@ -1067,11 +1091,14 @@ function show(v){
 }
 document.querySelectorAll('.tabbar button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
 
+// v6.2：カレンダーの店舗選択。選択中は「色の枠＋淡い色の面＋✓の丸＋表示中」、未選択は「灰色の枠＋空の丸＋選ぶ」で、色と形の両方で区別する
+function pickerHTML(sel){ return STORES.map(s=>{ const on=s.id===sel;
+  return `<button class="pk pk-${s.id}" data-s="${s.id}" aria-pressed="${on}" aria-label="${s.name}${on?'（表示中）':'を表示する'}"><span class="pk-top">${smark(s.id)}<b>${s.term}</b></span><span class="pk-kind">${s.kind}</span><span class="pk-st">${on?'<svg class="pk-ic" aria-hidden="true"><use href="#i-check"/></svg>表示中':'<span class="pk-dot" aria-hidden="true"></span>選ぶ'}</span></button>`; }).join(''); }
 function segHTML(sel){ return STORES.map(s=>`<button data-s="${s.id}" aria-pressed="${s.id===sel}">${smark(s.id)}${s.short}</button>`).join(''); }
 
 /* ===== 1. カレンダー ===== */
 function renderCal(){
-  $('calStore').innerHTML=segHTML(st.store);
+  $('calStore').innerHTML=pickerHTML(st.store);
   $('calStore').querySelectorAll('button').forEach(b=>b.onclick=()=>{ st.store=b.dataset.s; save(); renderCal(); });
   $('legend').innerHTML=LEVELS.map((l,i)=>`<div class="${l.cls}">${l.short}<small>${i===0?'〜79':i===4?'125〜':LEVELS[i-1].max+'〜'+(l.max-1)}</small></div>`).join('');
   const now=new Date(); let html='';
@@ -1567,7 +1594,7 @@ function renderUpdate(){
     <ol class="howto">
       <li><b>確認</b>：「2 情報源」の更新頻度に合わせて、公表元のページを確認する</li>
       <li><b>再計算</b>：新しい値があれば係数（季節係数・路線シェアなど）を同じ方法で計算し直す</li>
-      <li><b>反映</b>：アプリを更新し、データ更新日を新しくする。次に開いたとき、画面上部に「データを更新しました」と変更点を表示する</li>
+      <li><b>反映</b>：アプリを更新し、この節の「データ更新日」と「今回の変更」を書き換える。更新のお知らせはこの節にだけ載せ、カレンダーや起動時には表示しない</li>
       <li><b>校正</b>：観測メモの傾向から重みの調整案を出す。重みは自動では変えず、人が確認してから「6 調整」で直す</li>
     </ol>
     <dl>
@@ -1598,17 +1625,6 @@ $('clrW').onclick=()=>{ if(confirm('重み・要因・季節係数・路線の�
 $('clrAll').onclick=()=>{ if(confirm('観測メモと重みを含むすべてのデータを消去します。元に戻せません。よろしいですか？')){ localStorage.removeItem(KEY); st=defaults(); invalidate(); renderSet(); toast('すべて消去しました'); } };
 
 show('cal');
-</script>
-<script>
-try{
-  const seen=localStorage.getItem('haneda-forecast-data-version');
-  const b=document.getElementById('updBanner');
-  if(seen!==DATA_VERSION){
-    b.innerHTML=(seen?'データを更新しました（'+DATA_VERSION+'）。':'データ更新日：'+DATA_VERSION+'。')+DATA_NOTE+' <button id="updOk" style="margin-left:8px;padding:6px 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font-size:14px">OK</button>';
-    b.style.display='block';
-    document.getElementById('updOk').onclick=()=>{ localStorage.setItem('haneda-forecast-data-version',DATA_VERSION); b.style.display='none'; };
-  }
-}catch(e){}
 </script>
 </body>
 </html>
