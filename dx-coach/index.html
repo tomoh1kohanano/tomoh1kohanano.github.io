@@ -25,6 +25,7 @@
   --g-soft:rgba(91,91,214,.11); --ip-soft:rgba(15,155,142,.11); --ds-soft:rgba(217,105,43,.12);
   --ok:#1E8E4E; --ok-soft:rgba(30,142,78,.10); --ng:#C8423B; --ng-soft:rgba(200,66,59,.09); --warn:#A86B00; --warn-soft:rgba(200,138,18,.13);
   --accent:var(--text); --accent-soft:var(--surface2);
+  --crown:#B08A2E;
   --shadow:0 1px 2px rgba(20,20,30,.04),0 8px 24px rgba(20,20,30,.05);
   --r-lg:24px; --r:18px; --r-sm:12px;
   --tab-h:64px;
@@ -41,6 +42,7 @@
     --g-soft:rgba(134,134,242,.15); --ip-soft:rgba(34,175,160,.15); --ds-soft:rgba(224,122,60,.15);
     --ok:#3DBE73; --ok-soft:rgba(61,190,115,.13); --ng:#F06B62; --ng-soft:rgba(240,107,98,.13); --warn:#E5A83A; --warn-soft:rgba(229,168,58,.15);
     --shadow:0 1px 0 rgba(255,255,255,.03) inset;
+    --crown:#D6B45E;
   }
 }
 [data-exam="g"]{--accent:var(--g);--accent-soft:var(--g-soft)}
@@ -133,6 +135,10 @@ h1,h2,h3,p{margin:0}
 .exam-card{display:block;width:100%;text-align:left;padding:18px}
 .exam-head{display:flex;align-items:center;gap:16px}
 .exam-name{font-size:19px;font-weight:750;line-height:1.3}
+/* 合格の王冠（合格済みの資格だけ） */
+.exam-name .crown{display:inline-block;width:18px;height:18px;margin-left:6px;vertical-align:-2px;color:var(--crown);flex:none}
+.exam-name .crown.crown-new{animation:crownIn 1.1s var(--ease) both}
+@keyframes crownIn{0%{opacity:0;transform:translateY(3px) scale(.85)}60%{opacity:1;transform:none}100%{opacity:1;transform:none}}
 .exam-meta{font-size:13px;color:var(--text2);margin-top:2px}
 .status{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--surface2);color:var(--text2);margin-top:6px}
 .status.passed{background:var(--accent-soft);color:var(--accent)}
@@ -1165,7 +1171,7 @@ function load(){ try { const raw = localStorage.getItem(KEY); return raw ? norma
 let S = load();
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast('記録を保存できませんでした。端末の空き容量をご確認ください'); } }
 
-const ui = { tab:'home', exam:'g', stage:false, result:null, lastAct:now(), tick:0, ringPrev:{}, plan:null, awards:[], mockNav:false };
+const ui = { tab:'home', exam:'g', stage:false, result:null, lastAct:now(), tick:0, ringPrev:{}, plan:null, awards:[], mockNav:false, crowned:null };
 
 /* ---------- モード ---------- */
 function autoMode(){ const d=new Date(), h=d.getHours(), wd=d.getDay(); const weekday = wd>=1 && wd<=5; return weekday && ((h>=6&&h<10)||(h>=17&&h<22)) ? 'commute' : 'home'; }
@@ -1432,10 +1438,16 @@ function weekBlock(){
   h += '<p class="small muted" style="margin-top:10px">解答 '+w.q+'問・カード '+w.k+'枚・学習時間 '+fmtDur(w.s)+'</p></section>';
   return h;
 }
+const CROWN_SVG = '<path d="M3.5 17.5 2.6 7.8l5.3 4.1L12 4.6l4.1 7.3 5.3-4.1-.9 9.7z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 20.2h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>';
+function crownMark(ex){
+  if (S.status[ex]!=='passed') return '';
+  const fresh = ui.crowned===ex; if (fresh) ui.crowned = null;
+  return '<svg class="crown'+(fresh?' crown-new':'')+'" viewBox="0 0 24 24" role="img" aria-label="合格済み" focusable="false"><title>合格済み</title>'+CROWN_SVG+'</svg>';
+}
 function examCard(ex, m){
   const E = EXAMS[ex]; const st = examStats(ex);
   let h = '<div class="card exam-card" data-exam="'+ex+'" role="button" tabindex="0" data-act="openExam" data-arg="'+ex+'" aria-label="'+E.name+'の詳細を開く">';
-  h += '<div class="exam-head">'+ring(st.m,'sm','home-'+ex, pct(st.m)+'<small style="font-size:10px">%</small>','')+'<div class="grow"><div class="exam-name">'+E.name+'</div><div class="exam-meta">習熟 '+pct(st.m)+'%・復習待ち '+st.due+'問・用語 期限'+st.cdue+'</div>'+statusBtn(ex)+'</div>'+ic('chevR','ic-sm')+'</div>';
+  h += '<div class="exam-head">'+ring(st.m,'sm','home-'+ex, pct(st.m)+'<small style="font-size:10px">%</small>','')+'<div class="grow"><div class="exam-name">'+E.name+crownMark(ex)+'</div><div class="exam-meta">習熟 '+pct(st.m)+'%・復習待ち '+st.due+'問・用語 期限'+st.cdue+'</div>'+statusBtn(ex)+'</div>'+ic('chevR','ic-sm')+'</div>';
   if (m==='home'){
     h += '<div class="dbars">'+E.domains.map(d => { const ds=domStats(d.id); return '<div class="dbar"><b>'+d.short+'</b>'+bar(ds.m)+'<span class="pct">'+pct(ds.m)+'%</span></div>'; }).join('')+'</div>';
   }
@@ -1776,7 +1788,9 @@ const ACTS = {
   examTab: a => { ui.exam = a; render(); },
   focus: a => { S.focus = a; save(); render(); },
   statusSheet: a => statusSheet(a),
-  setStatus: a => { const [ex,k] = a.split(':'); S.status[ex] = k; save(); closeSheet(); render(); },
+  setStatus: a => { const [ex,k] = a.split(':'); const was = S.status[ex]; S.status[ex] = k; save(); closeSheet();
+    if (k==='passed' && was!=='passed'){ ui.crowned = ex; render(); toast(EXAMS[ex].name+'の合格を記録しました'); }
+    else { if (ui.crowned===ex) ui.crowned = null; render(); } },
   modeSheet: () => modeSheet(),
   setMode: a => { S.mode = a; save(); closeSheet(); render(); toast(a==='auto'?'時間帯で自動切り替えします':a==='commute'?'通勤モードにしました':'自宅モードにしました'); },
   goal: a => { S.goalDays = Math.max(1, Math.min(7, S.goalDays + Number(a))); save(); render(); },
