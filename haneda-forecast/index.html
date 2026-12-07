@@ -76,7 +76,7 @@ svg{overflow:visible}
   -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
   padding:calc(var(--safe-t) + 10px) 20px 10px}
 .top h1{margin:0;font-size:30px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
-.top p{margin:2px 0 0;color:var(--text2);font-size:15px}
+.top p{margin:2px 0 0;color:var(--text2);font-size:clamp(13px,3.8vw,15px);text-wrap:pretty}
 .wrap{padding:0 16px;max-width:640px;margin:0 auto}
 .view{display:none}
 .view.on{display:block;animation:fade .18s ease-out}
@@ -130,7 +130,8 @@ svg{overflow:visible}
 .daynav .title span{font-size:14px;color:var(--text2)}
 .stores{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .store{border-radius:14px;padding:12px 8px;text-align:center}
-.store .n{font-size:13px;font-weight:600;opacity:.9}
+.store .n{font-size:13px;font-weight:600;opacity:.9;line-height:1.3}
+.store .n .kd{display:block;white-space:nowrap;font-size:clamp(12px,3.4vw,13px);letter-spacing:-.01em}
 .store .v{font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;margin:4px 0 2px}
 .store .lv{font-size:13px;font-weight:600}
 .bars{display:flex;flex-direction:column;gap:14px;margin-top:6px}
@@ -247,8 +248,8 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--accent);bac
 .more{min-height:44px;width:100%;border:0;border-radius:12px;background:var(--surface2);font-weight:600;font-size:15px;color:var(--accent);margin-top:8px}
 
 /* 情報源（v3） */
-.srcchip{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin:0 0 2px;padding:0 12px 0 14px;border:0;border-radius:12px;background:var(--surface);color:var(--text2);font-size:14px;font-weight:600;text-align:left}
-.srcchip span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srcchip{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin:0 0 2px;padding:8px 12px 8px 14px;line-height:1.4;border:0;border-radius:12px;background:var(--surface);color:var(--text2);font-size:14px;font-weight:600;text-align:left}
+.srcchip span{flex:1;min-width:0}
 .srcchip b{color:var(--text);font-weight:700}
 .srcchip .icon-xs{width:16px;height:16px;flex:0 0 16px;color:var(--text3)}
 .k.plan{background:var(--ev-plan-bg);border:1.5px dotted var(--ev-plan);color:var(--ev-plan)}
@@ -280,7 +281,7 @@ table.srctab td small{display:block;color:var(--text2);font-size:13px;line-heigh
 table.srctab td:nth-child(2){width:1%;white-space:nowrap}
 table.srctab td:nth-child(3){width:34%}
 table.srctab .k{white-space:nowrap;margin:0}
-.srcitem h3 .k,.srcchip,.fx .k{white-space:nowrap}
+.srcitem h3 .k,.fx .k{white-space:nowrap}
 #srcAllTitle{scroll-margin-top:110px}
 
 /* v6：店舗の固定アクセント（形＋色＋名前） */
@@ -395,7 +396,7 @@ table.wxeff td,table.wxeff th{padding:8px 4px;white-space:nowrap}
 table.wxeff td:first-child{white-space:normal}
 table.wxeff td small{display:block;font-size:11px;font-weight:600;color:var(--text3)}
 .wxfoot{margin:12px 0 0;font-size:12px;color:var(--text3);line-height:1.55}
-.wxfoot a{display:inline-flex;align-items:center;min-height:32px;font-weight:600}
+.wxfoot a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .wxcut{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;background:var(--wx-bg);color:var(--wx)}
 .wxcut .icon-xs{width:14px;height:14px;flex:0 0 14px;vertical-align:-2px}
 .wxgrid{display:grid;grid-template-columns:minmax(5.8em,auto) repeat(3,1fr);gap:6px 8px;align-items:center;margin:6px 0 0}
@@ -404,11 +405,33 @@ table.wxeff td small{display:block;font-size:11px;font-weight:600;color:var(--te
 .wxgrid label small{display:block;font-size:11px;color:var(--text3)}
 .wxgrid input{min-height:44px;padding:6px 8px;text-align:right;font-size:16px}
 
+/* v7.1：iPhone幅（360〜430px）のレスポンシブ調整 */
+.list .main .diff{display:inline-block;margin-top:6px}
+table.season th,table.season td{padding:7px 2px}
+table.season td:first-child{font-size:12px;line-height:1.35}
+@media (max-width:480px){
+  /* 情報源一覧：3列の表をカード状に積む（区分は名前の右、更新頻度は下） */
+  table.srctab thead{display:none}
+  table.srctab,table.srctab tbody{display:block}
+  table.srctab tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;border-top:1px solid var(--line);padding:10px 0}
+  table.srctab tr.grp{border-top:0;padding:14px 0 0}
+  table.srctab td,table.srctab th{display:block;border-top:0;padding:0!important}
+  table.srctab td:nth-child(2){width:auto}
+  table.srctab td:nth-child(3){grid-column:1/-1;width:auto;margin-top:6px;padding:6px 10px!important;border-radius:10px;background:var(--surface2)}
+  table.srctab td:nth-child(3)::before{content:"更新頻度・確認日";display:block;font-size:11px;font-weight:700;color:var(--text3)}
+  table.srctab .grp td{grid-column:1/-1}
+}
+@media (max-width:399px){
+  /* カレンダー：日付セルの幅を44px以上に（左右の余白を詰める） */
+  .month{margin-left:-8px;margin-right:-8px;padding-left:4px;padding-right:4px}
+  .month h2{margin-left:8px;margin-right:8px}
+}
+
 /* タブバー */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);
   background:var(--tab-bg);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
   border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
-.tabbar button{min-height:var(--tabh);border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--text3)}
+.tabbar button{min-width:0;min-height:var(--tabh);padding:0 1px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;letter-spacing:0;white-space:nowrap;color:var(--text3)}
 .tabbar button[aria-current="page"]{color:var(--accent)}
 .toast{position:fixed;left:50%;bottom:calc(var(--tabh) + var(--safe-b) + 14px);transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
   background:var(--text);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;font-weight:600;transition:.2s;z-index:40;white-space:nowrap}
@@ -672,7 +695,7 @@ table.wxeff td small{display:block;font-size:11px;font-weight:600;color:var(--te
     </div>
     <div class="card prose small">
       <p style="margin:0">記録はこの端末のブラウザ内（localStorage、キー <code>haneda-forecast-v1</code>）にだけ保存され、外部へ送信されません。ブラウザのデータ消去やプライベートブラウズでは消えることがあります。</p>
-      <p class="xs" style="margin:8px 0 0">試作版 v7（天気レイヤー）／ 祝日データ：2026・2027年分（手入力）。天気の取得結果は別のキー（haneda-forecast-wx-cache）に3時間だけ保存し、記録には混ぜません</p>
+      <p class="xs" style="margin:8px 0 0">試作版 v7.1（天気レイヤー・iPhone表示の調整）／ 祝日データ：2026・2027年分（手入力）。天気の取得結果は別のキー（haneda-forecast-wx-cache）に3時間だけ保存し、記録には混ぜません</p>
     </div>
   </section>
 </main>
@@ -689,8 +712,8 @@ table.wxeff td small{display:block;font-size:11px;font-weight:600;color:var(--te
 
 <script>
 /* データ更新の記録：更新のたびに DATA_VERSION と DATA_NOTE を書き換える。表示は「前提 › 7 更新の仕組み」だけ（カレンダー・起動時には出さない） */
-const DATA_VERSION='2026-12-07 v7';
-const DATA_NOTE='天気レイヤーを追加しました。Open-Meteo（16日先までの風速・突風・降水量・降雪量）と気象庁の台風情報を開いたときに取得し、空港ごとに注意／警戒／影響大を判定します。就航地のリスクでその空港からの到着指数、羽田のリスクで出発指数を割り引き、関連路線指数と店舗スコアに伝わります（二重には割り引きません）。しきい値と割引率は仮置きで「6 調整」から変えられます。取得できないときは天気なしの通常の予測です。観測メモと重みはそのまま残っています';
+const DATA_VERSION='2026-12-07 v7.1';
+const DATA_NOTE='v7.1：iPhoneの画面幅（360〜430）で全画面の表示を点検し、タブ名の折り返し、カレンダーの日付の押しにくさ、店舗名の折り返し、情報源の表の窮屈さなどを直しました（予測の計算とデータは変わりません）。v7：天気レイヤーを追加しました。Open-Meteo（16日先までの風速・突風・降水量・降雪量）と気象庁の台風情報を開いたときに取得し、空港ごとに注意／警戒／影響大を判定します。就航地のリスクでその空港からの到着指数、羽田のリスクで出発指数を割り引き、関連路線指数と店舗スコアに伝わります（二重には割り引きません）。しきい値と割引率は仮置きで「6 調整」から変えられます。取得できないときは天気なしの通常の予測です。観測メモと重みはそのまま残っています';
 /* ===== モデル（MODEL-START） ===== */
 // 内閣府「国民の祝日について」掲載の2026・2027年分を手入力（振替休日・国民の休日を含む）。要：公式CSVとの照合
 const HOLIDAYS = {
@@ -1410,7 +1433,7 @@ function renderDay(){
   $('dayTitle').textContent=d.getFullYear()+'年'+jpDate(selDate);
   $('daySub').textContent=(selDate===today?'今日':'')+(hol?(selDate===today?'・':'')+hol:'');
   $('sub').textContent='通常日＝100の相対指数（推定）';
-  $('dayStores').innerHTML=STORES.map(s=>{ const v=p.stores[s.id], l=levelOf(v); return `<div class="store ${l.cls}"><div class="n">${smark(s.id)}${s.name}</div><div class="v">${v}</div><div class="lv">${l.name}</div></div>`; }).join('');
+  $('dayStores').innerHTML=STORES.map(s=>{ const v=p.stores[s.id], l=levelOf(v); return `<div class="store ${l.cls}"><div class="n">${smark(s.id)}${s.term}<span class="kd">${s.kind}</span></div><div class="v">${v}</div><div class="lv">${l.name}</div></div>`; }).join('');
   const notes={all:'季節（東京航空局の月別実績）・曜日・祝日・学校休暇・繁忙期から推定',biz:'平日、特に月・金に高く、休日に低い（曜日の型は仮置き）',prem:'推定。上級席の供給はT1（JAL系 12〜29％）がT2（ANA系 4〜7％）より厚い（機材仕様）。販売実績は非公開のため ビジネス65％＋全体35％ で代用',wom:'休日・連休・学校休暇・観光要因で高まる'};
   const max=Math.max(160,...Object.values(p.idx));
   $('dayBars').innerHTML=IDX.map(i=>{ const v=p.idx[i.id]; return `<div class="bar"><div class="row"><span>${i.name}指数</span><b>${v}</b></div><div class="track" role="img" aria-label="${i.name}指数 ${v}"><div class="fill" style="width:${Math.min(100,v/max*100)}%"></div><div class="ref" style="left:${100/max*100}%"></div></div><div class="note">${notes[i.id]}</div></div>`; }).join('');
@@ -1499,7 +1522,7 @@ function renderRoute(){
   const r=rcalc(selDate), d=parse(selDate), hol=isHoliday(d);
   $('rTitle').textContent=d.getFullYear()+'年'+jpDate(selDate);
   $('rSub').textContent=(selDate===today?'今日':'')+(hol?(selDate===today?'・':'')+hol:'');
-  $('rStores').innerHTML=STORES.map(s=>{ const x=r.rel[s.id], l=levelOf(x.v); return `<div class="store ${l.cls}"><div class="n">${smark(s.id)}${s.name}</div><div class="v">${x.v}</div><div class="lv">${l.name}</div><div class="rel">${x.top.map(esc).join('・')}</div></div>`; }).join('');
+  $('rStores').innerHTML=STORES.map(s=>{ const x=r.rel[s.id], l=levelOf(x.v); return `<div class="store ${l.cls}"><div class="n">${smark(s.id)}${s.term}<span class="kd">${s.kind}</span></div><div class="v">${x.v}</div><div class="lv">${l.name}</div><div class="rel">${x.top.map(esc).join('・')}</div></div>`; }).join('');
   $('rBias').innerHTML=`全路線の平均（規模で加重）：<span class="dv-dep">↗出発 ${r.tDep}</span>・<span class="dv-arr">↙到着 ${r.tArr}</span>　${biasHTML(r.bias)}`;
   $('rTags').innerHTML=r.tags.map(t=>`<span class="tag ${t.dir||''}">${esc(t.t)}</span>`).join('') || '<span class="muted small">方向の偏りを生む暦の要因はありません（平日の火〜木など）</span>';
 
@@ -1818,7 +1841,7 @@ function renderMemoList(){
   $('mStats').innerHTML=`<div><b>${arr.length}</b><span>記録数</span></div><div><b>${Math.round(ok/arr.length*100)}%</b><span>一致率</span></div><div><b style="font-size:17px;line-height:1.7">${bias}</b><span>ずれの傾向</span></div>`;
   const hints=[]; for(const t in byType){ const [n,s]=byType[t]; if(n>=3 && Math.abs(s/n)>=0.5) hints.push(`${t}は実際の方が${s>0?'混む':'空く'}傾向（${n}件）。「前提」画面で${t==='平日'?'ビジネス':'女性旅行客・全体'}の重みを${s>0?'上げる':'下げる'}ことを検討してください。`); }
   $('mHint').textContent= hints.join(' ') || '比較は現在の重みでの予測と行います。記録が増えると平日／休日ごとの傾向を表示します（各3件以上）。';
-  $('mList').innerHTML=arr.map(m=>{ const x=diffOf(m); return `<li><div class="main"><b>${jpDate(m.date)}・${smark(m.store)}${storeName(m.store)}</b><p>体感：${FEEL[m.feel].n}／予測 ${x.v}（${levelOf(x.v).name}）${m.predAtSave!=null&&m.predAtSave!==x.v?'・記録時 '+m.predAtSave:''}${m.weather?'・'+esc(m.weather):''}${m.note?'<br>'+esc(m.note):''}</p></div><span class="diff${x.big?' warn':''}">${x.label}</span><button class="iconbtn" data-k="${esc(m.date+'|'+m.store)}" aria-label="${jpDate(m.date)} ${storeName(m.store)}の記録を削除" style="background:transparent;color:var(--text3)"><svg class="icon-sm"><use href="#i-x"/></svg></button></li>`; }).join('');
+  $('mList').innerHTML=arr.map(m=>{ const x=diffOf(m); return `<li><div class="main"><b>${jpDate(m.date)}・${smark(m.store)}${storeName(m.store)}</b><p>体感：${FEEL[m.feel].n}／予測 ${x.v}（${levelOf(x.v).name}）${m.predAtSave!=null&&m.predAtSave!==x.v?'・記録時 '+m.predAtSave:''}${m.weather?'・'+esc(m.weather):''}${m.note?'<br>'+esc(m.note):''}</p><span class="diff${x.big?' warn':''}">${x.label}</span></div><button class="iconbtn" data-k="${esc(m.date+'|'+m.store)}" aria-label="${jpDate(m.date)} ${storeName(m.store)}の記録を削除" style="background:transparent;color:var(--text3)"><svg class="icon-sm"><use href="#i-x"/></svg></button></li>`; }).join('');
   $('mList').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{ if(confirm('この記録を削除しますか？')){ delete st.memos[b.dataset.k]; save(); renderMemoList(); loadMemoForm(); } });
 }
 
@@ -1928,7 +1951,7 @@ function renderModel(){
    <li>連休の外側の繁忙期（年末年始 12/26〜1/4、お盆 8/8〜17、GW 4/29〜5/6）：全体${pct(1.05)}、その平日はビジネス${pct(0.75)}。会社休業（想定）の平日はビジネスを通常平日の30％、1/5〜1/8の平日はビジネス${pct(0.88)} <span class="k asm">仮置き</span></li>
    <li>航空会社の予約状況は期間の約1週間前に発表されるため、その時点でピーク日を確認し、重みで補正してください。</li></ul></details>
   <details><summary>季節性（月別）</summary>
-   ${[[0,6],[6,12]].map(([a,b],j)=>`<table${j?' style="margin-top:6px"':''}><thead><tr><th>月</th>${DEFAULT_SEASON.slice(a,b).map((_,i)=>`<th>${a+i+1}</th>`).join('')}</tr></thead><tbody>
+   ${[[0,6],[6,12]].map(([a,b],j)=>`<table class="season"${j?' style="margin-top:6px"':''}><thead><tr><th>月</th>${DEFAULT_SEASON.slice(a,b).map((_,i)=>`<th>${a+i+1}</th>`).join('')}</tr></thead><tbody>
      <tr><td>国内線（使用）</td>${st.season.slice(a,b).map((v,i)=>`<td>${v.toFixed(3)}${v!==DEFAULT_SEASON[a+i]?'*':''}</td>`).join('')}</tr>
      <tr><td>国際線（参考）</td>${SEASON_INTL.slice(a,b).map(v=>`<td>${v.toFixed(3)}</td>`).join('')}</tr></tbody></table>`).join('')}
    <p class="xs"><span class="k src">出典</span>東京航空局「管内空港の利用概況集計表」（FY2024＋暦年2025）の羽田の月別旅客数を日数で割り、同じ月の2系列を平均して年間平均＝1.000に正規化した値です。1〜3月は両系列とも2025年の同じ実績のため実質1年分です。国内線は4月が最小・8月が最大、国際線は平坦です。ビジネス指数には季節性の30％だけを効かせています（この30％は仮置き）。${st.season.some((v,i)=>v!==DEFAULT_SEASON[i])?'＊は手入力で変更した月です。':''}</p></details>
