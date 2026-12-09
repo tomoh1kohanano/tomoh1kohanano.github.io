@@ -117,7 +117,7 @@ svg{overflow:visible}
 .cell.past{opacity:.5}
 .cell.today{outline:3px solid var(--text);outline-offset:1px}
 .cell.memo::before{content:"";position:absolute;top:4px;left:5px;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.85}
-.blank{min-height:54px}
+.blank{min-height:60px}
 .l1{background:var(--h1);color:var(--h1t)} .l2{background:var(--h2);color:var(--h2t)}
 .l3{background:var(--h3);color:var(--h3t)} .l4{background:var(--h4);color:var(--h4t)}
 .l5{background:var(--h5);color:var(--h5t)}
@@ -427,6 +427,35 @@ table.season td:first-child{font-size:12px;line-height:1.35}
   .month h2{margin-left:8px;margin-right:8px}
 }
 
+
+/* v8：時間帯別の見込み（出発＝青緑・到着＝紫の積み上げ。色だけに頼らず ↗↙ の凡例・数値の表を併記） */
+.hrpeak{margin:6px 0 2px;font-size:17px;line-height:1.45}
+.hrpeak b{font-size:20px}
+.hrpeak small{display:block;font-size:13px;color:var(--text2);font-variant-numeric:tabular-nums}
+.hrlegend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 6px;font-size:13px;color:var(--text2)}
+.hrlegend span{display:inline-flex;align-items:center;gap:5px}
+.hrlegend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.hrlegend .ld{background:var(--dep)} .hrlegend .la{background:var(--arr)}
+.hrwrap{position:relative;margin:18px 0 0}
+.hrgrid{position:absolute;left:0;right:0;border-top:1px dashed var(--line);pointer-events:none}
+.hrgrid span{position:absolute;right:0;top:-15px;font-size:11px;color:var(--text3);font-variant-numeric:tabular-nums}
+.hrchart{position:relative;display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1.5px solid var(--text3)}
+.hc{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:2px;padding:0;border:0;background:transparent;border-radius:4px 4px 0 0;position:relative}
+.hc .a{background:var(--arr);border-radius:4px 4px 0 0}
+.hc .d{background:var(--dep)}
+.hc .a+.d{border-radius:0}
+.hc .d:first-child{border-radius:4px 4px 0 0}
+.hc[aria-pressed="true"]{background:var(--surface2)}
+.hc .pv{position:absolute;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hx{display:flex;gap:2px;margin-top:3px}
+.hx span{flex:1 1 0;min-width:0;text-align:center;font-size:10px;color:var(--text3);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.hx span.hpk{color:var(--text);font-weight:700}
+.hxcap{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:1px}
+.hrread{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:var(--surface2);font-size:14px;font-variant-numeric:tabular-nums;line-height:1.5;min-height:44px}
+.hrsrc{margin:10px 0 0;font-size:12px;color:var(--text3);line-height:1.55}
+table.hrtab td,table.hrtab th{padding:6px 4px}
+.rhr{color:var(--text2)}
+
 /* タブバー */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);
   background:var(--tab-bg);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
@@ -488,6 +517,7 @@ table.season td:first-child{font-size:12px;line-height:1.35}
     </div>
     <div class="stores" id="dayStores"></div>
     <button class="srcchip" id="srcChip"></button>
+    <div class="card" id="dayHourly"></div>
     <div class="card"><h2>指数の内訳</h2><p class="xs" style="margin:0">縦線＝通常日（100）。すべて推定の相対値です。</p><div class="bars" id="dayBars"></div></div>
     <div class="card"><h2>理由</h2><div class="tags" id="dayTags"></div></div>
     <div id="dayWx"></div>
@@ -504,7 +534,7 @@ table.season td:first-child{font-size:12px;line-height:1.35}
       <button class="iconbtn" id="rNext" aria-label="次の日"><svg class="icon-sm"><use href="#i-right"/></svg></button>
     </div>
     <div class="card"><h2>店舗別 関連路線指数</h2><div class="stores" id="rStores"></div></div>
-    <div class="card"><h2>この日の方向</h2><div id="rBias" class="small" style="margin-bottom:10px"></div><div class="tags" id="rTags"></div></div>
+    <div class="card"><h2>この日の方向</h2><div id="rBias" class="small" style="margin-bottom:10px"></div><div class="tags" id="rTags"></div><div id="rHr"></div></div>
     <div class="card">
       <h2>空港ランキング</h2>
       <div class="seg two" role="group" aria-label="方向" id="rDirSeg"></div>
@@ -593,7 +623,7 @@ table.season td:first-child{font-size:12px;line-height:1.35}
       <h3>どう使うか</h3>
       <ol class="howto">
         <li><svg class="icon-sm" aria-hidden="true"><use href="#i-cal"/></svg><b>カレンダー</b>で3か月分の混み具合を見渡す</li>
-        <li><svg class="icon-sm" aria-hidden="true"><use href="#i-day"/></svg><b>日別詳細</b>で、その日の予測と理由・信頼度を確かめる（情報源へも進める）</li>
+        <li><svg class="icon-sm" aria-hidden="true"><use href="#i-day"/></svg><b>日別詳細</b>で、その日の予測と理由・信頼度、時間帯別の見込み（ピークの時間帯）を確かめる（情報源へも進める）</li>
         <li><svg class="icon-sm" aria-hidden="true"><use href="#i-route"/></svg><b>路線</b>で、どの方面の出発・到着が多い日かを見る</li>
         <li><svg class="icon-sm" aria-hidden="true"><use href="#i-memo"/></svg><b>観測メモ</b>に体感を残し、予測とのずれを確かめる</li>
         <li><svg class="icon-sm" aria-hidden="true"><use href="#i-model"/></svg>ずれが続くときは、この画面の<b>6 調整</b>で重みを直す</li>
@@ -618,6 +648,7 @@ table.season td:first-child{font-size:12px;line-height:1.35}
         <li><b>② 係数</b><span>季節（月別）・曜日・暦（連休・祝日・学校休暇・繁忙期）・方向（出発／到着）・方面の重み</span></li>
         <li><b>③ 指数</b><span>全体・ビジネス・上級クラス需要・女性旅行客の4指数と、空港ごとの路線指数（すべて通常日＝100）。天気のリスクがある日は、路線指数の到着（就航地側）・出発（羽田側）を1回だけ割り引く</span></li>
         <li><b>④ 店舗スコア</b><span>4指数を店舗ごとの重みで平均し、関連路線指数を一部（初期値15％）混ぜた値。天気の割引は関連路線指数を通じてここに伝わります。カレンダーと日別詳細に出る数字です</span></li>
+        <li><b>⑤ 時間帯（v8）</b><span>④の店舗スコアを、時間帯の配分係数（T2＝ANA系の時刻表の実数、T1＝仮置き）で6〜22時台へ1時間刻みに割り振る。出発と到着を別々に配分し、出発の比重（初期値80％）で合成。日別の計算には手を入れません</span></li>
       </ol>
     </div>
     <div class="card prose small" id="formula"></div>
@@ -639,8 +670,8 @@ table.season td:first-child{font-size:12px;line-height:1.35}
         <li><span class="k plan">予定</span>まだ取り込んでいない資料・未取得の値</li>
       </ul>
       <h3>いまの状態</h3>
-      <p><b>出典に置き換え済み：</b>月別季節係数・路線シェア・繁忙期ピークの方向差（v4）、店舗の立地とT1ウイングの方面（v5）。</p>
-      <p style="margin:0"><b>仮置きのまま：</b>曜日係数・暦の倍率・平日の方向の型・店舗の重み・方面の重みの数値・路線の混合率・天気のしきい値と割引率（v7）。観測メモと「6 調整」で現場感覚に合わせて校正してください。</p>
+      <p><b>出典に置き換え済み：</b>月別季節係数・路線シェア・繁忙期ピークの方向差（v4）、店舗の立地とT1ウイングの方面（v5）、T2（ANA系）の時間帯の配分係数（v8、時刻表の便数）。</p>
+      <p style="margin:0"><b>仮置きのまま：</b>曜日係数・暦の倍率・平日の方向の型・店舗の重み・方面の重みの数値・路線の混合率・天気のしきい値と割引率（v7）・T1（JAL系）の時間帯の配分係数（v8）。観測メモと「6 調整」で現場感覚に合わせて校正してください。</p>
     </div>
     <div class="card prose">
       <h3 style="margin-top:0">未取得・取り込み予定</h3>
@@ -656,6 +687,7 @@ table.season td:first-child{font-size:12px;line-height:1.35}
         <li><b>天気の数値は日別の最大値です。</b>風が強いのが夜だけでも、その日全体を割り引きます。羽田の天気は出発だけ、就航地の天気はその空港からの到着だけを割り引き、欠航の機材繰りによる翌日への波及は入れていません。16日先より後の日と過去の日は天気なし（通常の予測）です。</li>
         <li><b>路線シェアは2025年暦年の往復合計です。</b>方向別（羽田発／羽田着）の内訳と曜日別の座席利用率は公表表にありません。青森・宮古は上位50路線表の対象外で未取得です。方面別の季節差は算出しておらず仮置きです。空港ごとの就航会社・ターミナル（T1／T2）の割り当ても未取込で、店舗との関係は方面の重み（立地に合わせた推定、数値の公開データなし）だけで表しています。<span class="k asm">仮置き</span></li>
         <li><b>ゲート番号と方面の対応は便ごとに変わります。</b>T1のウイングと方面の対応はJAL公式で明示されていますが、何番ゲートから北ウイングかの境界は公式テキストで未確認です。T2は方面別のウイング分けがなく、ゲートは便ごとの割当です。2026年9月1日からT1北側サテライトの利用が始まり、ゲート構成が変わった可能性があります。<span class="k src">出典</span></li>
+        <li><b>時間帯の配分は便数の構成比です（v8）。</b>T2はANA系の2026年夏ダイヤの時刻表を数えた実数、T1は実数の数え上げができておらず仮置きです。<b>曜日による差（平日と休日の朝の出張の山など）と、夏ダイヤ・冬ダイヤの差は反映していません。</b>座席数（機材の大小）や搭乗率の時間帯差も入っていません。店舗の時間帯はターミナル別の形だけで、方面の偏り（那覇線の朝出発・夜到着など）は路線の表示で見せています。ダイヤ改正（3月最終日曜・10月最終日曜）に合わせ、改正の約1か月前に新しい時刻表で係数を見直す運用です。<span class="k asm">仮置き</span></li>
         <li><b>月別の季節係数は東京航空局の実績から算出しています。</b>国内線の月別旅客数を日数で割った1日あたりの値を、FY2024と暦年2025で平均し、年間平均＝1.000に正規化しました。1〜3月は両系列とも2025年の同じ実績なので、実質1年分です。<span class="k src">出典</span></li>
       </ul>
     </div>
@@ -695,7 +727,7 @@ table.season td:first-child{font-size:12px;line-height:1.35}
     </div>
     <div class="card prose small">
       <p style="margin:0">記録はこの端末のブラウザ内（localStorage、キー <code>haneda-forecast-v1</code>）にだけ保存され、外部へ送信されません。ブラウザのデータ消去やプライベートブラウズでは消えることがあります。</p>
-      <p class="xs" style="margin:8px 0 0">試作版 v7.1（天気レイヤー・iPhone表示の調整）／ 祝日データ：2026・2027年分（手入力）。天気の取得結果は別のキー（haneda-forecast-wx-cache）に3時間だけ保存し、記録には混ぜません</p>
+      <p class="xs" style="margin:8px 0 0">試作版 v8（時間帯別の見込み・天気レイヤー）／ 祝日データ：2026・2027年分（手入力）。天気の取得結果は別のキー（haneda-forecast-wx-cache）に3時間だけ保存し、記録には混ぜません</p>
     </div>
   </section>
 </main>
@@ -712,8 +744,8 @@ table.season td:first-child{font-size:12px;line-height:1.35}
 
 <script>
 /* データ更新の記録：更新のたびに DATA_VERSION と DATA_NOTE を書き換える。表示は「前提 › 7 更新の仕組み」だけ（カレンダー・起動時には出さない） */
-const DATA_VERSION='2026-12-07 v7.1';
-const DATA_NOTE='v7.1：iPhoneの画面幅（360〜430）で全画面の表示を点検し、タブ名の折り返し、カレンダーの日付の押しにくさ、店舗名の折り返し、情報源の表の窮屈さなどを直しました（予測の計算とデータは変わりません）。v7：天気レイヤーを追加しました。Open-Meteo（16日先までの風速・突風・降水量・降雪量）と気象庁の台風情報を開いたときに取得し、空港ごとに注意／警戒／影響大を判定します。就航地のリスクでその空港からの到着指数、羽田のリスクで出発指数を割り引き、関連路線指数と店舗スコアに伝わります（二重には割り引きません）。しきい値と割引率は仮置きで「6 調整」から変えられます。取得できないときは天気なしの通常の予測です。観測メモと重みはそのまま残っています';
+const DATA_VERSION='2026-12-09 v8';
+const DATA_NOTE='v8：時間帯別（6〜22時台）の混雑予想を追加しました。日別の店舗スコア（天気の割引込み）を、時間帯の配分係数で1時間刻みに割り振り、出発と到着を出発の比重（初期値80％）で合成します。T2（ANA系）は2026年夏ダイヤの時刻表の便数による実数、T1（JAL系）は仮置きです。日別詳細に時間帯のグラフとピーク、路線の画面に路線ごとの山の時間帯（那覇線・福岡線は方面の偏りを反映）を出しています。カレンダーにはピークの時間帯を出さず、従来の表示のままです。日別の計算は変わりません。観測メモと重みはそのまま残っています。v7.1：iPhoneの画面幅（360〜430）で全画面の表示を点検し、タブ名の折り返し、カレンダーの日付の押しにくさ、店舗名の折り返し、情報源の表の窮屈さなどを直しました（予測の計算とデータは変わりません）。v7：天気レイヤーを追加しました。Open-Meteo（16日先までの風速・突風・降水量・降雪量）と気象庁の台風情報を開いたときに取得し、空港ごとに注意／警戒／影響大を判定します。就航地のリスクでその空港からの到着指数、羽田のリスクで出発指数を割り引き、関連路線指数と店舗スコアに伝わります（二重には割り引きません）。しきい値と割引率は仮置きで「6 調整」から変えられます。取得できないときは天気なしの通常の予測です。観測メモと重みはそのまま残っています';
 /* ===== モデル（MODEL-START） ===== */
 // 内閣府「国民の祝日について」掲載の2026・2027年分を手入力（振替休日・国民の休日を含む）。要：公式CSVとの照合
 const HOLIDAYS = {
@@ -1114,6 +1146,70 @@ function applyRouteMix(p, r, st){
 }
 /* ===== ROUTE-END ===== */
 
+/* ===== 時間帯レイヤー（v8、HOURLY-START） =====
+   その日の店舗スコア（日別計算・天気割引込み）を、ターミナル別の時間帯配分係数で1時間刻みに割り振る。
+   出発・到着を別々に配分し、店舗の出発比重（st.route.depShare、初期値80％）で合成する。日別計算には手を入れない（二重計算しない）。
+   係数：research/hourly-pattern.md 第6節の叩き台。T2＝ANA公式時刻表（2026年夏ダイヤ）の便数の実数、T1＝T2の形を土台にした仮置き */
+const HR_FROM=6;                 // 係数表は6時台〜23時台の18区分
+const HR_SHOW_TO=22;             // 表示は営業時間を想定した6〜22時台。23時台は参考扱いで既定の表示に含めない
+const HOURLY={
+  T2:{kind:'src', label:'実数ベース', name:'ANA系（T2）',
+      note:'ANA公式時刻表（2026年夏ダイヤ・東京エリア版）の羽田発着全路線を1便ずつ数えた構成比（出発236便・到着237便。ANA・ANAウィングス・エア・ドゥ・ソラシドエア）',
+      dep:[6.4,8.5,5.5,8.5,6.8,5.9,5.9,6.8,5.9,6.4,7.6,5.9,5.9,7.2,5.9,0.9,0.0,0.0],
+      arr:[0.0,0.4,6.8,6.3,7.2,5.9,7.2,5.5,6.3,5.5,6.3,5.9,8.5,6.3,5.9,8.0,4.2,3.8]},
+  T1:{kind:'asm', label:'仮置き', name:'JAL系（T1）',
+      note:'JALは全路線一括の時刻表がなく、実数の数え上げは未実施。T2の実数の形を土台に、朝の始発（6〜7時台）をわずかに厚くした仮置き。観測メモと現場の体感で校正する前提',
+      dep:[7.0,9.0,6.0,8.0,7.0,6.0,6.0,7.0,6.0,6.0,7.0,6.0,6.0,7.0,5.0,1.0,0.0,0.0],
+      arr:[0.0,0.0,6.0,7.0,7.0,6.0,7.0,6.0,6.0,6.0,6.0,6.0,8.0,7.0,6.0,8.0,5.0,3.0]}
+};
+const HR_HOURS=HOURLY.T2.dep.map((_,i)=>HR_FROM+i);
+const hrSum=a=>a.reduce((x,y)=>x+y,0);
+// 係数の合計（100.0％の確認用）。丸めの誤差があっても配分の合計が日別指数と一致するよう、合計で割って使う
+const hrNorm=a=>{ const s=hrSum(a)||1; return a.map(v=>v/s); };
+// 路線（方面）の時間帯の偏り。実数で確認できた路線だけ、T2の実数の形を指定の時間帯の構成比に寄せる（その範囲の中と外をそれぞれ比例で伸縮）
+const ROUTE_HR_TILT={
+  OKA:{dep:{from:6,to:9,pct:35}, arr:{from:22,to:23,pct:37}, note:'那覇線：出発は6〜9時台に約35％、羽田到着は22〜23時台に約37％（ANA系の実数）'},
+  FUK:{dep:{from:6,to:8,pct:32}, note:'福岡線：出発は6〜8時台に約3割（ANA系の実数、19便中6便）'}
+};
+// 方面ごとの傾向（文章のみ。係数には入れない）。research/hourly-pattern.md 第5節
+const REGION_HR_NOTE={
+  hok:'北海道：出発は始発から最終まで全時間帯にほぼ均等。到着は昼から夜に厚い',
+  kin:'近畿：伊丹線は約1時間おきのシャトル型で、出発・到着とも平坦',
+  kyu:'九州：福岡線の出発は朝寄り、到着は夕方〜23時台まで分散。北九州線（SFJ、T1）は夜遅い便あり',
+  oki:'沖縄：出発は朝、羽田到着は夜（22〜23時台）に偏る',
+  toh:'地方路線：羽田発は朝と夕方、羽田着は午前と夜に分かれる傾向',
+  hkr:'地方路線：羽田発は朝と夕方、羽田着は午前と夜に分かれる傾向',
+  chu:'地方路線：羽田発は朝と夕方、羽田着は午前と夜に分かれる傾向',
+  shi:'地方路線：羽田発は朝と夕方、羽田着は午前と夜に分かれる傾向'
+};
+function hrTilt(base, t){
+  const n=hrNorm(base); if(!t) return n;
+  const inR=h=>h>=t.from && h<=t.to;
+  const sIn=HR_HOURS.reduce((x,h,i)=>x+(inR(h)?n[i]:0),0), sOut=1-sIn, p=t.pct/100;
+  return n.map((v,i)=>inR(HR_HOURS[i]) ? (sIn? v*p/sIn : 0) : (sOut? v*(1-p)/sOut : 0));
+}
+// 表示範囲（6〜22時台）で最大の時間帯
+function hrPeak(vals){ let b=0; HR_HOURS.forEach((h,i)=>{ if(h<=HR_SHOW_TO && vals[i]>vals[b]) b=i; }); return HR_HOURS[b]; }
+const routeHrProf=id=>{ const t=ROUTE_HR_TILT[id]||{}; return {dep:hrTilt(HOURLY.T2.dep,t.dep), arr:hrTilt(HOURLY.T2.arr,t.arr), tilt:!!ROUTE_HR_TILT[id]}; };
+const ROUTE_HR=Object.fromEntries(AIRPORTS.map(a=>[a.id, routeHrProf(a.id)]));
+// 路線の時間帯：その日の出発・到着の路線指数を時間帯へ配分し、ピークを返す
+function routeHourly(a){
+  const P=ROUTE_HR[a.id], dep=P.dep.map(v=>a.dep*v), arr=P.arr.map(v=>a.arr*v);
+  return {dep, arr, depPeak:hrPeak(dep), arrPeak:hrPeak(arr), tilt:P.tilt};
+}
+const storeTerm=id=>STORES.find(s=>s.id===id).term;
+// 店舗の時間帯別の見込み。値＝店舗スコア×（出発比重×出発の配分＋（1−出発比重）×到着の配分）。18区分の合計＝店舗スコア
+function storeHourly(sid, p){
+  const T=HOURLY[storeTerm(sid)], v=p.stores[sid];
+  const ds=Math.min(100,Math.max(0,st.route.depShare??DEFAULT_ROUTE.depShare))/100;
+  const nd=hrNorm(T.dep), na=hrNorm(T.arr);
+  const rows=HR_HOURS.map((h,i)=>{ const dep=v*ds*nd[i], arr=v*(1-ds)*na[i]; return {h, dep, arr, tot:dep+arr, show:h<=HR_SHOW_TO}; });
+  const peak=hrPeak(rows.map(r=>r.tot));
+  const shown=rows.filter(r=>r.show), shownSum=hrSum(shown.map(r=>r.tot));
+  return {sid, T, v, ds, rows, shown, peak, peakRow:rows.find(r=>r.h===peak), shownSum, refSum:v-shownSum, total:hrSum(rows.map(r=>r.tot))};
+}
+/* ===== HOURLY-END ===== */
+
 /* ===== 天気レイヤー（v7、WEATHER-START） =====
    データ：Open-Meteo（数値予報、CC BY 4.0、キー不要・CORS可）と気象庁の台風JSON（bosai、CORS可を2026-12-07に確認）。
    どちらもアプリを開いたときにブラウザから取得し、失敗しても天気なしの通常の予測で動く（エラーで止めない）。
@@ -1440,9 +1536,48 @@ function renderDay(){
   $('dayTags').innerHTML=[...p.tags, ...wxTags(p.wx)].map(t=>`<span class="tag ${t.dir||''}">${esc(t.t)}</span>`).join('') || '<span class="muted">特記事項なし</span>';
   const cc={高:'c-high',中:'c-mid',低:'c-low'}[p.conf];
   $('dayConf').innerHTML=`<div class="badge ${cc}">${p.conf}</div><div class="small">${p.confWhy.map(esc).join('<br>')}</div>`;
+  renderDayHourly();
   renderDayRoute();
   renderDayWx();
   renderSrcChip();
+}
+// v8：日別詳細「時間帯別の見込み」。選択中の店舗（カレンダーと共通の st.store）を1時間刻みの積み上げ棒で表示する
+let hrSel=null;
+const f1h=x=>(Math.round(x*10)/10).toFixed(1);
+function renderDayHourly(){
+  const el=$('dayHourly'), p=pred(selDate), H=storeHourly(st.store,p), T=H.T;
+  if(hrSel==null || hrSel>HR_SHOW_TO) hrSel=H.peak;
+  const mx=Math.max(...H.shown.map(r=>r.tot));
+  const top=Math.max(1,Math.ceil(mx/2)*2);       // 目盛り上端（2刻みに切り上げ）
+  const px=x=>(x/top*100).toFixed(2)+'%';
+  const bars=H.shown.map(r=>{
+    const lbl=`${r.h}時台 ${f1h(r.tot)}（出発${f1h(r.dep)}・到着${f1h(r.arr)}）${r.h===H.peak?'、ピーク':''}`;
+    return `<button class="hc" data-h="${r.h}" aria-pressed="${r.h===hrSel}" aria-label="${lbl}" title="${lbl}">`+
+      (r.h===H.peak?`<span class="pv" style="bottom:calc(${px(r.tot)} + 3px)">${f1h(r.tot)}</span>`:'')+
+      (r.arr>0.05?`<span class="a" style="height:${px(r.arr)}"></span>`:'')+
+      (r.dep>0.05?`<span class="d" style="height:${px(r.dep)}"></span>`:'')+`</button>`; }).join('');
+  const sel=H.rows.find(r=>r.h===hrSel);
+  const r23=H.rows.find(r=>r.h===23);
+  el.innerHTML=`<h2>時間帯別の見込み</h2>
+    <div class="seg" role="group" aria-label="店舗" id="hrStore">${segHTML(st.store)}</div>
+    <p class="hrpeak">${smark(st.store)}${esc(storeName(st.store))}：ピークは<b>${H.peak}時台</b><small>${H.peak}時台 ${f1h(H.peakRow.tot)}（<span class="dv-dep">↗出発 ${f1h(H.peakRow.dep)}</span>・<span class="dv-arr">↙到着 ${f1h(H.peakRow.arr)}</span>）。日別のスコア ${H.v} を時間帯へ割り振った値です</small></p>
+    <div class="hrlegend" aria-hidden="true"><span><i class="ld"></i>↗出発（比重${Math.round(H.ds*100)}%）</span><span><i class="la"></i>↙到着（${100-Math.round(H.ds*100)}%）</span></div>
+    <div class="hrwrap">
+      <div class="hrgrid" style="top:0"><span>${top}</span></div>
+      <div class="hrgrid" style="top:75px"><span>${top/2}</span></div>
+      <div class="hrchart" role="group" aria-label="${esc(storeName(st.store))}の時間帯別の見込み（6〜22時台）">${bars}</div>
+    </div>
+    <div class="hx" aria-hidden="true">${H.shown.map(r=>`<span class="${r.h===H.peak?'hpk':''}">${r.h}</span>`).join('')}</div>
+    <div class="hxcap" aria-hidden="true"><span>時台</span><span>棒をタップで内訳</span></div>
+    <p class="hrread" aria-live="polite"><b>${sel.h}時台</b>：${f1h(sel.tot)}（<span class="dv-dep">↗出発 ${f1h(sel.dep)}</span>・<span class="dv-arr">↙到着 ${f1h(sel.arr)}</span>）${sel.h===H.peak?'・この日のピーク':''}</p>
+    <p class="xs" style="margin:8px 0 0">6〜22時台の合計 ${f1h(H.shownSum)}（日別のスコア ${H.v}。23時台の ${f1h(r23.tot)} は参考として表示外）。曜日・夏冬ダイヤによる時間帯の形の違いは入っていません。</p>
+    <details style="margin-top:6px"><summary>数値の表</summary>
+      <table class="hrtab"><thead><tr><th>時間帯</th><th>出発</th><th>到着</th><th>合計</th></tr></thead><tbody>
+      ${H.rows.map(r=>`<tr${r.show?'':' style="color:var(--text3)"'}><td>${r.h}時台${r.show?'':'（参考）'}${r.h===H.peak?' ピーク':''}</td><td>${f1h(r.dep)}</td><td>${f1h(r.arr)}</td><td>${f1h(r.tot)}</td></tr>`).join('')}
+      <tr><td><b>合計</b></td><td>${f1h(hrSum(H.rows.map(r=>r.dep)))}</td><td>${f1h(hrSum(H.rows.map(r=>r.arr)))}</td><td><b>${f1h(H.total)}</b></td></tr></tbody></table></details>
+    <p class="hrsrc">${kbadge(T.kind)}配分係数：${esc(T.name)}・${T.label}。${esc(T.note)}。</p>`;
+  $('hrStore').querySelectorAll('button').forEach(b=>b.onclick=()=>{ st.store=b.dataset.s; save(); hrSel=null; renderDayHourly(); });
+  el.querySelectorAll('.hc').forEach(b=>b.onclick=()=>{ hrSel=+b.dataset.h; renderDayHourly(); });
 }
 function biasHTML(b){ return `<span class="bias ${b.cls}">${b.ico?`<svg class="icon-xs"><use href="#${b.ico}"/></svg>`:''}${b.t}</span>`; }
 // v6：日別詳細は「予測と理由」に絞る。路線はこの日のスコアへの反映（理由）だけを示し、ランキングは「路線」、立地の詳細は「前提」へ
@@ -1524,6 +1659,7 @@ function renderRoute(){
   $('rSub').textContent=(selDate===today?'今日':'')+(hol?(selDate===today?'・':'')+hol:'');
   $('rStores').innerHTML=STORES.map(s=>{ const x=r.rel[s.id], l=levelOf(x.v); return `<div class="store ${l.cls}"><div class="n">${smark(s.id)}${s.term}<span class="kd">${s.kind}</span></div><div class="v">${x.v}</div><div class="lv">${l.name}</div><div class="rel">${x.top.map(esc).join('・')}</div></div>`; }).join('');
   $('rBias').innerHTML=`全路線の平均（規模で加重）：<span class="dv-dep">↗出発 ${r.tDep}</span>・<span class="dv-arr">↙到着 ${r.tArr}</span>　${biasHTML(r.bias)}`;
+  renderRouteHr(r);
   $('rTags').innerHTML=r.tags.map(t=>`<span class="tag ${t.dir||''}">${esc(t.t)}</span>`).join('') || '<span class="muted small">方向の偏りを生む暦の要因はありません（平日の火〜木など）</span>';
 
   const seg=(id,items,cur,set)=>{ $(id).innerHTML=items.map(([v,t,sub])=>`<button data-x="${v}" aria-pressed="${v===cur}">${t}${sub?`<span class="sub">${sub}</span>`:''}</button>`).join(''); $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{ set(b.dataset.x); renderRoute(); }); };
@@ -1540,15 +1676,26 @@ function renderRoute(){
   const shown=rAll?arr:arr.slice(0,10);
   $('rNote').textContent=(rSort==='vol'?'棒の長さ＝路線シェア（2025年実績）×指数':'棒の長さ＝規模込みの大きさ（参考）')+(w?'×'+storeName(rFilter)+'の方面の重み':'')+'。数字はその路線の'+(rDir==='dep'?'出発':'到着')+'指数（通常日＝100）。人数ではありません。シェア未取得の空港は規模込みでは末尾に並びます。';
   $('rList').innerHTML=shown.map((a,i)=>{ const b=biasOf(a.dep,a.arr), v=a[rDir], pct=vol(a)/maxV*100;
-    return `<li><span class="rk" aria-hidden="true">${i+1}</span><div class="main"><div class="rhead"><b>${esc(a.name)}</b><span class="rg">${regionName(a.r)}</span><span class="rv" aria-label="${rDir==='dep'?'出発':'到着'}指数 ${v}">${v}</span></div><div class="track" role="img" aria-label="規模込みの大きさ ${Math.round(pct)}%"><div class="fill" style="width:${pct.toFixed(1)}%"></div></div><div class="rsub"><span class="dv-dep">↗出発 ${a.dep}</span><span class="dv-arr">↙到着 ${a.arr}</span>${biasHTML(b)}${a.size?`<span>シェア ${a.share.toFixed(1)}%・座席利用率 ${a.lf.toFixed(1)}%</span>`:`<span>シェア未取得（${MISS_TXT[a.miss]}）</span>`}${a.rs!==1?`<span>${regionName(a.r)}の季節差 ${a.rs>1?'+':'−'}${Math.round(Math.abs(a.rs-1)*100)}%</span>`:''}${(rDir==='arr'?a.ac:a.dc)?`<span class="wxcut"><svg class="icon-xs" aria-hidden="true"><use href="#i-wx"/></svg>天気 ${rDir==='arr'?'到着':'出発'}−${Math.round((rDir==='arr'?a.ac:a.dc)*100)}%</span>`:''}</div></div></li>`; }).join('');
+    return `<li><span class="rk" aria-hidden="true">${i+1}</span><div class="main"><div class="rhead"><b>${esc(a.name)}</b><span class="rg">${regionName(a.r)}</span><span class="rv" aria-label="${rDir==='dep'?'出発':'到着'}指数 ${v}">${v}</span></div><div class="track" role="img" aria-label="規模込みの大きさ ${Math.round(pct)}%"><div class="fill" style="width:${pct.toFixed(1)}%"></div></div><div class="rsub"><span class="dv-dep">↗出発 ${a.dep}</span><span class="dv-arr">↙到着 ${a.arr}</span>${biasHTML(b)}${(h=>`<span class="rhr">時間帯の山：<span class="dv-dep">↗${h.depPeak}時台</span>・<span class="dv-arr">↙${h.arrPeak}時台</span>${h.tilt?'（この路線の偏りを反映）':''}</span>`)(routeHourly(a))}${a.size?`<span>シェア ${a.share.toFixed(1)}%・座席利用率 ${a.lf.toFixed(1)}%</span>`:`<span>シェア未取得（${MISS_TXT[a.miss]}）</span>`}${a.rs!==1?`<span>${regionName(a.r)}の季節差 ${a.rs>1?'+':'−'}${Math.round(Math.abs(a.rs-1)*100)}%</span>`:''}${(rDir==='arr'?a.ac:a.dc)?`<span class="wxcut"><svg class="icon-xs" aria-hidden="true"><use href="#i-wx"/></svg>天気 ${rDir==='arr'?'到着':'出発'}−${Math.round((rDir==='arr'?a.ac:a.dc)*100)}%</span>`:''}</div></div></li>`; }).join('');
   $('rMore').style.display=arr.length>10?'':'none';
   $('rMore').textContent=rAll?'上位10件だけ表示':`すべて表示（${arr.length}空港）`;
+}
+// v8：路線の時間帯の偏り（グラフは出さず、山の時間帯と方面の傾向を文章で添える）
+function renderRouteHr(r){
+  const S=r.list.filter(a=>a.size), dep=HR_HOURS.map(()=>0), arr=HR_HOURS.map(()=>0);
+  S.forEach(a=>{ const h=routeHourly(a); h.dep.forEach((v,i)=>dep[i]+=a.size*v); h.arr.forEach((v,i)=>arr[i]+=a.size*v); });
+  const dp=hrPeak(dep), ap=hrPeak(arr);
+  $('rHr').innerHTML=`<h3 style="margin:14px 0 4px;font-size:15px">時間帯の偏り</h3>
+    <p class="small" style="margin:0">全路線（規模で加重）：<span class="dv-dep">↗出発の山 ${dp}時台</span>・<span class="dv-arr">↙到着の山 ${ap}時台</span>。出発は6〜20時台ほぼ平坦で21時台に急減、到着は朝が薄く夕方〜夜に厚い形です。</p>
+    <ul class="small" style="margin:6px 0 0;padding-left:1.2em">${Object.values(ROUTE_HR_TILT).map(t=>`<li>${esc(t.note)}。路線ごとの山の時間帯に反映</li>`).join('')}</ul>
+    <details><summary class="small">方面ごとの傾向</summary><ul class="small" style="margin:0 0 6px;padding-left:1.2em">${[...new Set(Object.values(REGION_HR_NOTE))].map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>
+    <p class="xs" style="margin:4px 0 0">${kbadge('src')}ANA系の時刻表の便数（2026年夏ダイヤ）。JAL系の路線別の実数は未取得のため、路線の時間帯はANA系の形で代表させています。</p>`;
 }
 $('rMore').onclick=()=>{ rAll=!rAll; renderRoute(); };
 $('toRouteHow').onclick=()=>goModel('m-calc');
 function shiftRoute(n){ selDate=ymd(addDays(parse(selDate),n)); renderRoute(); }
 $('rPrev').onclick=()=>shiftRoute(-1); $('rNext').onclick=()=>shiftRoute(1);
-function shiftDay(n){ selDate=ymd(addDays(parse(selDate),n)); renderDay(); }
+function shiftDay(n){ selDate=ymd(addDays(parse(selDate),n)); hrSel=null; renderDay(); }
 $('prevDay').onclick=()=>shiftDay(-1); $('nextDay').onclick=()=>shiftDay(1);
 $('toMemo').onclick=()=>{ $('mDate').value=selDate; memoStore=st.store; show('memo'); };
 
@@ -1605,6 +1752,11 @@ const SOURCES=[
    what:'仕事需要は羽田と地域基幹都市の路線、観光需要は北海道・沖縄路線で多いという傾向',
    use:'路線ごとのビジネス比率（仮置き）の大小の向きだけに使う。数値は取り込んでいない',
    freq:'更新なし（論文）', checked:'2026-12-06 確認'},
+  {id:'hourT2', name:'時間帯の配分係数（T2・ANA系、時刻表の便数）', pub:'ANA「国内線時刻表 東京エリア」（2026/07/01〜2026/10/24、2026年夏ダイヤ）／国土交通省の羽田の時間帯区分（羽田空港発着枠の配分基準検討懇談会資料）', kind:'src',
+   links:[['ANA国内線時刻表（PDF）','https://www.ana.co.jp/guide/plan/airinfo/dom-timetable/pdf/timetable_tokyo_20260701_20261024.pdf'],['ANA 時刻表（国内線）ページ','https://www.ana.co.jp/ja/jp/guide/plan/airinfo/dom-timetable/']],
+   what:'羽田発着の全路線（ANA・ANAウィングス・エア・ドゥ・ソラシドエア、いずれもT2発着）を1便ずつ数えた時間帯別の構成比。出発236便・到着237便。出発は6〜20時台ほぼ平坦で21時台に急減、到着は7時台が薄く18時台・21時台が山。那覇線（朝出発・夜到着）と福岡線（朝出発）の偏りも同じ数え上げから',
+   use:'T2メンズの時間帯別の見込みとピーク、路線ごとの山の時間帯に使う。読み取り誤差として各時間帯±1〜2便程度あり得る。短期の臨時便も1便として含む',
+   freq:'ダイヤ改正ごと（3月最終日曜・10月最終日曜）。改正の約1か月前（2月・9月）に新しい時刻表で数え直す', checked:'2026-12-09 取得・集計（夏ダイヤのみ。冬ダイヤとの比較は未実施）'},
   {id:'openmeteo', name:'天気の数値予報（Open-Meteo）', pub:'Open-Meteo.com（各国気象機関の数値予報モデルを統合した best match。Weather data by Open-Meteo.com、CC BY 4.0）', kind:'src',
    links:[['Open-Meteo（Weather data by Open-Meteo.com）','https://open-meteo.com/'],['利用規約（無料枠は非商用）','https://open-meteo.com/en/terms'],['ライセンス CC BY 4.0','https://creativecommons.org/licenses/by/4.0/deed.ja']],
    what:'羽田と就航地29空港の日別の最大風速・最大突風・降水量・降水確率・降雪量（今日から16日分）。アプリを開いたときにブラウザから直接取得し、3時間はこの端末に保存して再利用',
@@ -1615,6 +1767,10 @@ const SOURCES=[
    what:'発生中の台風の中心位置・予報円の半径・暴風域と強風域の半径（5日先まで）',
    use:'予報時刻の間を3時間ごとに補間し、空港が「予報円＋暴風域」の内側なら影響大、「予報円＋強風域」の内側なら警戒、その外側の余裕距離（仮置き）以内なら注意として、方面別に集約する。公式APIではなく表示用データのため、形式が変わって読めない台風は判定外になる',
    freq:'通常3時間ごと（接近時は1時間ごとの推定位置あり）', checked:'2026-12-07 応答を確認（発生中の台風なし。台風ごとのJSONの読み取りは、発生中の実データでは未検証）'},
+  {id:'hourT1', name:'時間帯の配分係数（T1・JAL系）', pub:'本アプリの仮置き（research/hourly-pattern.md 第6-2表。T2の実数の形を土台に調整）', kind:'asm',
+   what:'6〜23時台の出発・到着の構成比（各100％）。T2の実数の形に、朝の始発（6〜7時台）をわずかに厚くしたもの。参考サンプルはスターフライヤー（T1発着）の便とJAL広島線の時刻のみ',
+   use:'T1メンズ・T1レディースの時間帯別の見込みとピークに使う。JALは全路線一括の時刻表を公開しておらず、実数の数え上げは未実施。観測メモと現場の体感で校正する前提',
+   freq:'ダイヤ改正（3月最終日曜・10月最終日曜）に合わせて見直す。就航地空港の時刻表の合算で実数化するのが課題', checked:'2026-12-09 作成（実数での検証は未実施）'},
   {id:'wxrule', name:'天気リスクのしきい値と割引率', pub:'本アプリの仮置き（「前提 › 6 調整」で変更可）', kind:'asm',
    what:'注意／警戒／影響大のしきい値（初期値：最大風速 10／15／20 m/s、最大突風 17／25／30 m/s、降水量 30／80／150 mm/日、降雪量 5／15／30 cm/日）と割引率（初期値：到着 3／10／30％、出発 2／8／20％）。航空会社の運航基準は非公開',
    use:'空港の段階＝各項目と台風の段階のうち最も高いもの。到着指数×（1−就航地の割引率）、出発指数×（1−羽田の割引率）。割引は路線指数で1回だけ掛け、関連路線指数と店舗スコアにはその結果が伝わる（二重に割り引かない）',
@@ -1731,6 +1887,9 @@ function daySources(s){
   add('obs', ['関連路線指数：'+STORES.map(x=>x.name+' '+r.rel[x.id].v+'（上位：'+r.rel[x.id].top.join('・')+'）').join('／'), '出発の比重 '+Math.round(r.ds*100)+'%（残りが到着）、店舗スコアへの反映 '+Math.round(p.mix*100)+'%']);
   add('loc', STORES.map(x=>x.name+'：'+STORE_LOC[x.id].place+'・'+STORE_LOC[x.id].gate));
   add('wing', ['T1メンズ＝北ウイング（北海道・東北・北陸・東海・近畿）、T1レディース＝南ウイング（中国・四国・九州・沖縄）、T2＝方面別のウイングなし（AIRDOの動線は北側）', SATELLITE_NOTE]);
+  { const hs=STORES.map(x=>[x, storeHourly(x.id,p)]);
+    add('hourT2', [...hs.filter(([x])=>x.term==='T2').map(([x,h])=>x.name+'：ピーク'+h.peak+'時台（'+f1h(h.peakRow.tot)+'）、6〜22時台の合計 '+f1h(h.shownSum)+'／日別 '+h.v), '出発の比重 '+Math.round(hs[0][1].ds*100)+'%で出発・到着の配分を合成', '路線の時間帯：那覇線・福岡線は方面の偏りを反映（路線の画面）']);
+    add('hourT1', hs.filter(([x])=>x.term==='T1').map(([x,h])=>x.name+'：ピーク'+h.peak+'時台（'+f1h(h.peakRow.tot)+'）、6〜22時台の合計 '+f1h(h.shownSum)+'／日別 '+h.v)); }
   add('cinii', ['ビジネス比率の仮置き値の向き（基幹都市路線は高め、北海道・沖縄は低め）を決める根拠']);
   return out;
 }
@@ -1796,9 +1955,11 @@ function renderFormula(){
      <li><b>ビジネス比率</b>＝min（50％, 仮置き×${BIZ_K.toFixed(2)}）。倍率は20路線のシェア加重平均が36％になるように決める</li>
      <li><b>繁忙期ピークの方向係数</b>＝その日の下り（または上り）の搭乗率÷上下の平均（JALお盆2025実績）。平日・通常の連休の方向係数＝1＋（仮置き−1）×${DIR_SCALE.toFixed(3)}</li>
      <li><b>天気の割引（v7）</b>：空港ごと・日ごとに、最大風速・最大突風・降水量・降雪量のそれぞれがしきい値以上なら段階（1注意・2警戒・3影響大）とし、台風の段階と合わせて最も高いものをその空港の段階にする。到着指数×（1−就航地の割引率）、出発指数×（1−羽田の割引率）。今日から${WX_DAYS}日先まで。現在の割引率：到着 ${st.wx.arr.join('／')}％、出発 ${st.wx.dep.join('／')}％ <span class="k asm">仮置き</span></li>
+     <li><b>時間帯別の見込み（v8）</b>＝店舗スコア×（出発の比重×出発の配分係数＋（1−出発の比重）×到着の配分係数）。配分係数は6〜23時台の18区分で、出発・到着それぞれ合計100％（T2：出発${hrSum(HOURLY.T2.dep).toFixed(1)}％・到着${hrSum(HOURLY.T2.arr).toFixed(1)}％、T1：出発${hrSum(HOURLY.T1.dep).toFixed(1)}％・到着${hrSum(HOURLY.T1.arr).toFixed(1)}％）なので、18区分の合計は日別の店舗スコアと一致します。表示は6〜22時台で、23時台は参考。ピーク＝6〜22時台で最大の時間帯。T1の2店舗はT1の係数、T2メンズはT2の係数を使い、方面の偏りは店舗には入れず路線の表示で見せます（現在の出発の比重${Math.round((st.route.depShare??DEFAULT_ROUTE.depShare))}％）</li>
+     <li><b>路線の時間帯</b>＝その日の路線指数×ANA系の配分係数。那覇線（出発6〜9時台に35％・到着22〜23時台に37％）と福岡線（出発6〜8時台に32％）は、その範囲の構成比に合わせて係数を伸縮してから掛けます</li>
      <li><b>ランキングの「規模込み」</b>＝路線シェア（2025年実績、対象20路線内）×路線指数。<b>関連路線指数</b>＝Σ（方面の重み×路線シェア×（出発の比重×出発指数＋残り×到着指数））÷Σ（方面の重み×路線シェア）。シェア未取得の空港は含めない。店舗スコアに混合率の分だけ反映</li>
     </ul>
-    <p class="xs" style="margin:0"><span class="k src">出典</span>：祝日・学校休暇の日程、月別季節係数、路線シェア、繁忙期ピークの方向差、ビジネス比率の全体水準と上限、店舗の立地とウイングの方面、天気の数値予報（Open-Meteo）と台風情報（気象庁）。<span class="k asm">仮置き</span>：曜日係数、暦の倍率、店舗の重み、路線ごとのビジネス比率の大小、方面の季節差、平日・通常の連休の方向の型、店舗の方面の重み（数値）、路線の混合率、天気のしきい値と割引率。</p>`;
+    <p class="xs" style="margin:0"><span class="k src">出典</span>：祝日・学校休暇の日程、月別季節係数、路線シェア、繁忙期ピークの方向差、ビジネス比率の全体水準と上限、店舗の立地とウイングの方面、天気の数値予報（Open-Meteo）と台風情報（気象庁）、T2（ANA系）の時間帯の配分係数（時刻表の便数）。<span class="k asm">仮置き</span>：曜日係数、暦の倍率、店舗の重み、路線ごとのビジネス比率の大小、方面の季節差、平日・通常の連休の方向の型、店舗の方面の重み（数値）、路線の混合率、天気のしきい値と割引率、T1（JAL系）の時間帯の配分係数。</p>`;
 }
 /* ===== SOURCES-END ===== */
 
@@ -1962,6 +2123,16 @@ function renderModel(){
    <li>上級クラスの販売数・搭乗率は両社とも非公開のため、この指数は需要実績ではなく推定です。供給の差は店舗の重みを読む前提で、便スケジュールが未取込のため式には入れていません</li>
    <li>色の区分：80未満 空いている／80〜94 やや空き／95〜109 通常／110〜124 やや混雑／125以上 混雑</li>
    <li>信頼度は「暦の要因がどれだけ単純か」を表す目安で、統計的な精度ではありません。高：通常の平日・週末、中：連休・学校休暇の始終・繁忙期、低：帰省ピーク日・飛び石・祝日データ範囲外</li></ul></details>
+  <details><summary>時間帯の配分係数（v8）</summary>
+   <p class="xs" style="margin:4px 0 6px">6〜23時台の構成比（％）。${kbadge('src')}T2＝ANA系の時刻表（2026年夏ダイヤ）の便数、${kbadge('asm')}T1＝T2の形を土台にした仮置き。23時台は参考で、既定の表示には含めません。</p>
+   <table class="hrtab"><thead><tr><th>時間帯</th><th>T2出発</th><th>T2到着</th><th>T1出発</th><th>T1到着</th></tr></thead><tbody>
+   ${HR_HOURS.map((h,i)=>`<tr${h>HR_SHOW_TO?' style="color:var(--text3)"':''}><td>${h}時台${h>HR_SHOW_TO?'（参考）':''}</td><td>${HOURLY.T2.dep[i].toFixed(1)}</td><td>${HOURLY.T2.arr[i].toFixed(1)}</td><td>${HOURLY.T1.dep[i].toFixed(1)}</td><td>${HOURLY.T1.arr[i].toFixed(1)}</td></tr>`).join('')}
+   <tr><td><b>合計</b></td>${['T2','T1'].flatMap(k=>['dep','arr'].map(d=>`<td><b>${hrSum(HOURLY[k][d]).toFixed(1)}</b></td>`)).join('')}</tr></tbody></table>
+   <ul class="small">
+    <li>T2の出発は6〜20時台がほぼ平坦（5.5〜8.5％）で、21時台0.9％・22時台以降は定期便なし。到着は7時台0.4％と薄く、18時台8.5％・21時台8.0％が山。羽田の発着枠の時間帯区分（国土交通省：到着は8時半まで特定時間帯）とも整合します <span class="k src">出典</span></li>
+    <li>T1はJALの全路線の数え上げができていないため、T2の形を土台に6〜7時台の出発を厚くした仮置きです <span class="k asm">仮置き</span></li>
+    <li>${esc(ROUTE_HR_TILT.OKA.note)}／${esc(ROUTE_HR_TILT.FUK.note)} <span class="k src">出典</span></li>
+   </ul></details>
   <details><summary>路線・方向</summary><ul class="small">
    <li>空港ごとの指数＝方面の季節差 ×（ビジネス比率 × ビジネス指数 × ビジネスの方向係数 ＋（1−ビジネス比率）× 観光指数 × 観光の方向係数）。観光指数＝全体指数と女性旅行客指数の平均</li>
    <li>路線シェア・座席利用率：国土交通省「航空輸送統計速報（令和7年分）」上位50路線表の2025年暦年値（往復合計）。シェアは対象20路線（計${(53692957).toLocaleString()}人）内の割合。方面別では九州36.81％、北海道23.35％、関西圏＋中国19.19％、沖縄14.17％、四国4.90％、北陸1.58％ <span class="k src">出典</span></li>
@@ -2021,6 +2192,7 @@ function renderMissing(){
     SOURCES.filter(x=>x.kind==='plan').map(x=>`<li>${kbadge('plan')}<b>${esc(x.name)}</b>：${esc(x.use)}</li>`).join('')+
     `<li>${kbadge('plan')}<b>路線シェア未取得の空港</b>：${esc(byM('top50'))}（上位50路線表の対象外）、${esc(byM('scope'))}（今回の調査対象外）。規模込みの並びと関連路線指数から外しています</li>
      <li>${kbadge('plan')}<b>方向別（羽田発／羽田着）・曜日別の旅客数</b>：公表表になく未取得</li>
+     <li>${kbadge('plan')}<b>T1（JAL系）の時間帯の実数</b>：就航地空港の時刻表を合算すれば実数化できるが未実施。冬ダイヤ（2026/10/25〜）の時刻表での再集計も未実施</li>
      <li>${kbadge('plan')}<b>2028年の祝日</b>：2027年2月に公表予定。それまで2028年の日は信頼度「低」で表示</li>
      <li>${kbadge('plan')}<b>空港の予報（TAF）・欠航の確定情報</b>：ブラウザから直接取れない（CORS非対応）か公開APIがないため未取込。天気は日別の数値予報と台風情報だけで判定しています</li>`;
 }
