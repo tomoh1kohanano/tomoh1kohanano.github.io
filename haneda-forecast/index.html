@@ -124,6 +124,13 @@ svg{overflow:visible}
 
 /* 日別詳細 */
 .daynav{display:flex;align-items:center;gap:8px;margin:4px 0 0}
+/* v8.1：カレンダーの月の移動（過去12か月まで。未来側は今月から3か月の範囲のまま） */
+.calnav{display:flex;align-items:center;gap:8px;margin:12px 0 0}
+.calnav .iconbtn:disabled{color:var(--text3);opacity:.45}
+.calnav .title{flex:1;text-align:center;font-size:15px;line-height:1.35}
+.calnav .title b{display:block;font-size:17px}
+.calnav .title span{font-size:13px;color:var(--text2)}
+.calhome{display:block;margin:8px auto 0;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--surface);color:var(--accent);font-size:15px;font-weight:600}
 .iconbtn{min-width:44px;min-height:44px;border:0;border-radius:12px;background:var(--surface);display:inline-flex;align-items:center;justify-content:center;color:var(--accent)}
 .daynav .title{flex:1;text-align:center}
 .daynav .title b{display:block;font-size:20px;line-height:1.3}
@@ -500,6 +507,12 @@ table.hrtab td,table.hrtab th{padding:6px 4px}
     </div>
     <div class="legend" id="legend" aria-label="凡例"></div>
     <div class="legend2" aria-label="凡例"><span>数字＝通常日100の相対指数</span><span><i aria-hidden="true"></i>観測メモあり</span><span><svg class="wxm-lg" aria-hidden="true"><use href="#i-wx"/></svg>天気の影響大（16日先まで）</span><span>薄色＝過去</span></div>
+    <div class="calnav">
+      <button class="iconbtn" id="calPrev" aria-label="前の月へ（過去12か月まで）"><svg class="icon-sm"><use href="#i-left"/></svg></button>
+      <div class="title" aria-live="polite" id="calRange"></div>
+      <button class="iconbtn" id="calNext" aria-label="次の月へ"><svg class="icon-sm"><use href="#i-right"/></svg></button>
+    </div>
+    <button class="calhome" id="calHome" hidden>今月に戻る</button>
     <div id="months"></div>
   </section>
 
@@ -617,7 +630,7 @@ table.hrtab td,table.hrtab th{padding:6px 4px}
       <p>店舗で働くスタッフが、スマートフォンで片手で見ることを想定しています。現在は試作で、チームでの試用は許可を得てから行います。</p>
       <h3>どう使うか</h3>
       <ol class="howto">
-        <li><svg class="icon-sm" aria-hidden="true"><use href="#i-cal"/></svg><b>カレンダー</b>で3か月分の混み具合を見渡す</li>
+        <li><svg class="icon-sm" aria-hidden="true"><use href="#i-cal"/></svg><b>カレンダー</b>で3か月分の混み具合を見渡す（左右の矢印で過去12か月まで遡って見返せる）</li>
         <li><svg class="icon-sm" aria-hidden="true"><use href="#i-day"/></svg><b>日別詳細</b>で、その日の予測と理由・信頼度、時間帯別の見込みを確かめる（情報源へも進める）</li>
         <li><svg class="icon-sm" aria-hidden="true"><use href="#i-route"/></svg><b>路線</b>で、どの方面の出発・到着が多い日かを見る</li>
         <li><svg class="icon-sm" aria-hidden="true"><use href="#i-memo"/></svg><b>観測メモ</b>に体感を残し、予測とのずれを確かめる</li>
@@ -739,8 +752,8 @@ table.hrtab td,table.hrtab th{padding:6px 4px}
 
 <script>
 /* データ更新の記録：更新のたびに DATA_VERSION と DATA_NOTE を書き換える。表示は「前提 › 7 更新の仕組み」だけ（カレンダー・起動時には出さない） */
-const DATA_VERSION='2026-12-09 v8';
-const DATA_NOTE='v8（12月9日追記2）：日別詳細の「時間帯別の見込み」で、最も多い時間帯を示す表示（棒の強調と数値ラベル、内訳と数値の表の印）と、使い方・情報源・計算式の該当の説明を外しました（グラフの棒・数値・内訳と路線の画面の「時間帯の山」はそのままです）。v8（12月9日追記）：日別詳細の「時間帯別の見込み」から「ピークは○時台」の文を外しました（グラフ・内訳・数値の表と路線の画面の「時間帯の山」はそのままです）。v8：時間帯別（6〜22時台）の混雑予想を追加しました。日別の店舗スコア（天気の割引込み）を、時間帯の配分係数で1時間刻みに割り振り、出発と到着を出発の比重（初期値80％）で合成します。T2（ANA系）は2026年夏ダイヤの時刻表の便数による実数、T1（JAL系）は仮置きです。日別詳細に時間帯のグラフとピーク、路線の画面に路線ごとの山の時間帯（那覇線・福岡線は方面の偏りを反映）を出しています。カレンダーにはピークの時間帯を出さず、従来の表示のままです。日別の計算は変わりません。観測メモと重みはそのまま残っています。v7.1：iPhoneの画面幅（360〜430）で全画面の表示を点検し、タブ名の折り返し、カレンダーの日付の押しにくさ、店舗名の折り返し、情報源の表の窮屈さなどを直しました（予測の計算とデータは変わりません）。v7：天気レイヤーを追加しました。Open-Meteo（16日先までの風速・突風・降水量・降雪量）と気象庁の台風情報を開いたときに取得し、空港ごとに注意／警戒／影響大を判定します。就航地のリスクでその空港からの到着指数、羽田のリスクで出発指数を割り引き、関連路線指数と店舗スコアに伝わります（二重には割り引きません）。しきい値と割引率は仮置きで「6 調整」から変えられます。取得できないときは天気なしの通常の予測です。観測メモと重みはそのまま残っています';
+const DATA_VERSION='2026-12-09 v8.1';
+const DATA_NOTE='v8.1（12月9日）：カレンダーに月の移動（左右の矢印と「今月に戻る」）を付け、過去12か月まで遡って見返せるようにしました。未来側の表示範囲（今月から3か月）は従来どおりです。過去の日も日別詳細（指数・路線・理由・時間帯別の見込み）を表示し、観測メモの閲覧・記録ができます。過去の日には天気レイヤーを適用しない（従来どおり）ことを、日別詳細の天気の欄と日付の下に明記しました。予測の計算は変わりません。観測メモと重みはそのまま残っています。v8（12月9日追記2）：日別詳細の「時間帯別の見込み」で、最も多い時間帯を示す表示（棒の強調と数値ラベル、内訳と数値の表の印）と、使い方・情報源・計算式の該当の説明を外しました（グラフの棒・数値・内訳と路線の画面の「時間帯の山」はそのままです）。v8（12月9日追記）：日別詳細の「時間帯別の見込み」から「ピークは○時台」の文を外しました（グラフ・内訳・数値の表と路線の画面の「時間帯の山」はそのままです）。v8：時間帯別（6〜22時台）の混雑予想を追加しました。日別の店舗スコア（天気の割引込み）を、時間帯の配分係数で1時間刻みに割り振り、出発と到着を出発の比重（初期値80％）で合成します。T2（ANA系）は2026年夏ダイヤの時刻表の便数による実数、T1（JAL系）は仮置きです。日別詳細に時間帯のグラフとピーク、路線の画面に路線ごとの山の時間帯（那覇線・福岡線は方面の偏りを反映）を出しています。カレンダーにはピークの時間帯を出さず、従来の表示のままです。日別の計算は変わりません。観測メモと重みはそのまま残っています。v7.1：iPhoneの画面幅（360〜430）で全画面の表示を点検し、タブ名の折り返し、カレンダーの日付の押しにくさ、店舗名の折り返し、情報源の表の窮屈さなどを直しました（予測の計算とデータは変わりません）。v7：天気レイヤーを追加しました。Open-Meteo（16日先までの風速・突風・降水量・降雪量）と気象庁の台風情報を開いたときに取得し、空港ごとに注意／警戒／影響大を判定します。就航地のリスクでその空港からの到着指数、羽田のリスクで出発指数を割り引き、関連路線指数と店舗スコアに伝わります（二重には割り引きません）。しきい値と割引率は仮置きで「6 調整」から変えられます。取得できないときは天気なしの通常の予測です。観測メモと重みはそのまま残っています';
 /* ===== モデル（MODEL-START） ===== */
 // 内閣府「国民の祝日について」掲載の2026・2027年分を手入力（振替休日・国民の休日を含む）。要：公式CSVとの照合
 const HOLIDAYS = {
@@ -1495,13 +1508,23 @@ function pickerHTML(sel){ return STORES.map(s=>{ const on=s.id===sel;
 function segHTML(sel){ return STORES.map(s=>`<button data-s="${s.id}" aria-pressed="${s.id===sel}">${smark(s.id)}${s.short}</button>`).join(''); }
 
 /* ===== 1. カレンダー ===== */
+// v8.1：月の移動。calBack＝今月から何か月前を先頭に表示するか（0〜12、保存はしない）。表示の最も先の月は常に「今月＋2か月」以内（未来側の範囲は従来どおり）
+const CAL_BACK_MAX=12;
+let calBack=0;
+function shiftCal(n){ calBack+=n; renderCal(); }
+$('calPrev').onclick=()=>shiftCal(1); $('calNext').onclick=()=>shiftCal(-1); $('calHome').onclick=()=>{ calBack=0; renderCal(); };
 function renderCal(){
   $('calStore').innerHTML=pickerHTML(st.store);
   $('calStore').querySelectorAll('button').forEach(b=>b.onclick=()=>{ st.store=b.dataset.s; save(); renderCal(); });
   $('legend').innerHTML=LEVELS.map((l,i)=>`<div class="${l.cls}">${l.short}<small>${i===0?'〜79':i===4?'125〜':LEVELS[i-1].max+'〜'+(l.max-1)}</small></div>`).join('');
   const now=new Date(); let html='';
+  calBack=Math.max(0,Math.min(CAL_BACK_MAX,calBack));
+  const m0=new Date(now.getFullYear(), now.getMonth()-calBack, 1), m2=new Date(now.getFullYear(), now.getMonth()-calBack+2, 1);
+  $('calRange').innerHTML=`<b>${m0.getFullYear()}年${m0.getMonth()+1}月〜${m2.getFullYear()!==m0.getFullYear()?m2.getFullYear()+'年':''}${m2.getMonth()+1}月</b><span>${calBack? calBack+'か月前から表示中（過去は天気なしの予測）':'今月から3か月'}</span>`;
+  $('calPrev').disabled=calBack>=CAL_BACK_MAX; $('calNext').disabled=calBack<=0; $('calHome').hidden=calBack<=0;
+  if(view==='cal') $('sub').textContent=calBack? '過去の月を表示中・店舗別の混雑予測' : TITLES.cal[1];
   for(let k=0;k<3;k++){
-    const first=new Date(now.getFullYear(), now.getMonth()+k, 1);
+    const first=new Date(now.getFullYear(), now.getMonth()-calBack+k, 1);
     const days=new Date(first.getFullYear(), first.getMonth()+1, 0).getDate();
     html+=`<section class="month" aria-label="${first.getFullYear()}年${first.getMonth()+1}月"><h2>${first.getMonth()+1}月<span>${first.getFullYear()}年・${smark(st.store)}${storeName(st.store)}</span></h2><div class="grid">`;
     html+=DOW_JA.map((x,i)=>`<div class="dow${i===0?' sun':''}" aria-hidden="true">${x}</div>`).join('');
@@ -1522,7 +1545,7 @@ function renderCal(){
 function renderDay(){
   const p=pred(selDate), d=parse(selDate), hol=isHoliday(d);
   $('dayTitle').textContent=d.getFullYear()+'年'+jpDate(selDate);
-  $('daySub').textContent=(selDate===today?'今日':'')+(hol?(selDate===today?'・':'')+hol:'');
+  $('daySub').textContent=[selDate===today?'今日':selDate<today?'過去の日（天気なしの予測）':'', hol||''].filter(Boolean).join('・');
   $('sub').textContent='通常日＝100の相対指数（推定）';
   $('dayStores').innerHTML=STORES.map(s=>{ const v=p.stores[s.id], l=levelOf(v); return `<div class="store ${l.cls}"><div class="n">${smark(s.id)}${s.term}<span class="kd">${s.kind}</span></div><div class="v">${v}</div><div class="lv">${l.name}</div></div>`; }).join('');
   const notes={all:'季節（東京航空局の月別実績）・曜日・祝日・学校休暇・繁忙期から推定',biz:'平日、特に月・金に高く、休日に低い（曜日の型は仮置き）',prem:'推定。上級席の供給はT1（JAL系 12〜29％）がT2（ANA系 4〜7％）より厚い（機材仕様）。販売実績は非公開のため ビジネス65％＋全体35％ で代用',wom:'休日・連休・学校休暇・観光要因で高まる'};
@@ -1604,6 +1627,8 @@ function renderDayWx(){
   const el=$('dayWx');
   const note=t=>`<p class="wxnote"><svg class="icon-xs" aria-hidden="true"><use href="#i-wx"/></svg><span>${t}</span></p>`;
   try{
+    // v8.1：過去の日は天気レイヤーの取得状況・オンオフに関係なく、適用しないことを先に示す
+    if(selDate<today){ el.innerHTML=note('<b>過去の日には天気レイヤーを適用しません。</b>この日の数値は天気による割引のない通常の予測で、当日の実際の天気や欠航の影響は入っていません（観測メモで実際の様子を残せます）'); return; }
     if(!st.wx.on){ el.innerHTML=note('天気レイヤーはオフです（前提 › 6 調整）。通常の予測を表示しています'); return; }
     if(WX.status==='idle' || WX.status==='loading'){ el.innerHTML=note('天気を取得中…（取得できなくても予測はそのまま使えます）'); return; }
     if(WX.status==='fail'){ el.innerHTML=note('天気を取得できなかったため、天気なしの通常の予測です'); return; }
