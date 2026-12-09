@@ -124,7 +124,7 @@ svg{overflow:visible}
 
 /* 日別詳細 */
 .daynav{display:flex;align-items:center;gap:8px;margin:4px 0 0}
-/* v8.1：カレンダーの月の移動（過去12か月まで。未来側は今月から3か月の範囲のまま） */
+/* v8.2：カレンダーの月の移動（過去は2025年1月まで、未来は今月から6か月先まで） */
 .calnav{display:flex;align-items:center;gap:8px;margin:12px 0 0}
 .calnav .iconbtn:disabled{color:var(--text3);opacity:.45}
 .calnav .title{flex:1;text-align:center;font-size:15px;line-height:1.35}
@@ -170,6 +170,18 @@ svg{overflow:visible}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-size:15px;font-weight:600}
 .chips button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+/* v8.2：観測メモの出来事プリセット（押すとメモ本文に文言が入る） */
+.chips.mpre{margin:0 0 8px;gap:6px}
+.chips.mpre button{min-height:44px;padding:0 12px;font-size:14px;line-height:1.3;text-align:left}
+/* v8.2：過去の日別詳細の振り返り（観測メモ）の節 */
+.review{border:1.5px solid var(--accent)}
+.review h2{display:flex;align-items:center;gap:6px}
+.review .rvrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.review .rvrow:first-of-type{border-top:0}
+.review .rvrow .main{flex:1;min-width:0}
+.review .rvrow .main p{margin:2px 0 0;font-size:14px;color:var(--text2);overflow-wrap:anywhere}
+.review .rvrow .rvbtn{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--surface2);color:var(--accent);font-size:14px;font-weight:600}
+.review .diff{display:inline-block;padding:1px 6px;font-size:12px;white-space:normal}
 label.f{display:block;font-size:15px;font-weight:600;margin:16px 0 8px}
 input[type=date],textarea,input[type=number]{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);padding:10px 12px;font-size:17px}
 textarea{min-height:96px;resize:vertical}
@@ -508,9 +520,9 @@ table.hrtab td,table.hrtab th{padding:6px 4px}
     <div class="legend" id="legend" aria-label="凡例"></div>
     <div class="legend2" aria-label="凡例"><span>数字＝通常日100の相対指数</span><span><i aria-hidden="true"></i>観測メモあり</span><span><svg class="wxm-lg" aria-hidden="true"><use href="#i-wx"/></svg>天気の影響大（16日先まで）</span><span>薄色＝過去</span></div>
     <div class="calnav">
-      <button class="iconbtn" id="calPrev" aria-label="前の月へ（過去12か月まで）"><svg class="icon-sm"><use href="#i-left"/></svg></button>
+      <button class="iconbtn" id="calPrev" aria-label="前の月へ（2025年1月まで）"><svg class="icon-sm"><use href="#i-left"/></svg></button>
       <div class="title" aria-live="polite" id="calRange"></div>
-      <button class="iconbtn" id="calNext" aria-label="次の月へ"><svg class="icon-sm"><use href="#i-right"/></svg></button>
+      <button class="iconbtn" id="calNext" aria-label="次の月へ（6か月先まで）"><svg class="icon-sm"><use href="#i-right"/></svg></button>
     </div>
     <button class="calhome" id="calHome" hidden>今月に戻る</button>
     <div id="months"></div>
@@ -525,6 +537,7 @@ table.hrtab td,table.hrtab th{padding:6px 4px}
     </div>
     <div class="stores" id="dayStores"></div>
     <button class="srcchip" id="srcChip"></button>
+    <div class="card review" id="dayReview" hidden></div>
     <div class="card" id="dayHourly"></div>
     <div class="card"><h2>指数の内訳</h2><p class="xs" style="margin:0">縦線＝通常日（100）。すべて推定の相対値です。</p><div class="bars" id="dayBars"></div></div>
     <div class="card"><h2>理由</h2><div class="tags" id="dayTags"></div></div>
@@ -600,6 +613,8 @@ table.hrtab td,table.hrtab th{padding:6px 4px}
         <button data-v="荒天・欠航" aria-pressed="false">荒天・欠航</button>
       </div>
       <label class="f" for="mNote">メモ</label>
+      <p class="xs" id="mPresetLbl" style="margin:0 0 6px">よくある出来事（タップでメモに入ります。もう一度タップで外せます）</p>
+      <div class="chips mpre" role="group" aria-labelledby="mPresetLbl" id="mPreset"></div>
       <textarea id="mNote" placeholder="例：夕方に出張客が多い、団体客、イベント帰りなど"></textarea>
       <div style="margin-top:16px"><button class="btn" id="mSave">保存</button></div>
     </div>
@@ -630,7 +645,7 @@ table.hrtab td,table.hrtab th{padding:6px 4px}
       <p>店舗で働くスタッフが、スマートフォンで片手で見ることを想定しています。現在は試作で、チームでの試用は許可を得てから行います。</p>
       <h3>どう使うか</h3>
       <ol class="howto">
-        <li><svg class="icon-sm" aria-hidden="true"><use href="#i-cal"/></svg><b>カレンダー</b>で3か月分の混み具合を見渡す（左右の矢印で過去12か月まで遡って見返せる）</li>
+        <li><svg class="icon-sm" aria-hidden="true"><use href="#i-cal"/></svg><b>カレンダー</b>で3か月分の混み具合を見渡す（左右の矢印で、先は今月から6か月先まで、過去は2025年1月まで移動できる）</li>
         <li><svg class="icon-sm" aria-hidden="true"><use href="#i-day"/></svg><b>日別詳細</b>で、その日の予測と理由・信頼度、時間帯別の見込みを確かめる（情報源へも進める）</li>
         <li><svg class="icon-sm" aria-hidden="true"><use href="#i-route"/></svg><b>路線</b>で、どの方面の出発・到着が多い日かを見る</li>
         <li><svg class="icon-sm" aria-hidden="true"><use href="#i-memo"/></svg><b>観測メモ</b>に体感を残し、予測とのずれを確かめる</li>
@@ -752,11 +767,16 @@ table.hrtab td,table.hrtab th{padding:6px 4px}
 
 <script>
 /* データ更新の記録：更新のたびに DATA_VERSION と DATA_NOTE を書き換える。表示は「前提 › 7 更新の仕組み」だけ（カレンダー・起動時には出さない） */
-const DATA_VERSION='2026-12-09 v8.1';
-const DATA_NOTE='v8.1（12月9日）：カレンダーに月の移動（左右の矢印と「今月に戻る」）を付け、過去12か月まで遡って見返せるようにしました。未来側の表示範囲（今月から3か月）は従来どおりです。過去の日も日別詳細（指数・路線・理由・時間帯別の見込み）を表示し、観測メモの閲覧・記録ができます。過去の日には天気レイヤーを適用しない（従来どおり）ことを、日別詳細の天気の欄と日付の下に明記しました。予測の計算は変わりません。観測メモと重みはそのまま残っています。v8（12月9日追記2）：日別詳細の「時間帯別の見込み」で、最も多い時間帯を示す表示（棒の強調と数値ラベル、内訳と数値の表の印）と、使い方・情報源・計算式の該当の説明を外しました（グラフの棒・数値・内訳と路線の画面の「時間帯の山」はそのままです）。v8（12月9日追記）：日別詳細の「時間帯別の見込み」から「ピークは○時台」の文を外しました（グラフ・内訳・数値の表と路線の画面の「時間帯の山」はそのままです）。v8：時間帯別（6〜22時台）の混雑予想を追加しました。日別の店舗スコア（天気の割引込み）を、時間帯の配分係数で1時間刻みに割り振り、出発と到着を出発の比重（初期値80％）で合成します。T2（ANA系）は2026年夏ダイヤの時刻表の便数による実数、T1（JAL系）は仮置きです。日別詳細に時間帯のグラフとピーク、路線の画面に路線ごとの山の時間帯（那覇線・福岡線は方面の偏りを反映）を出しています。カレンダーにはピークの時間帯を出さず、従来の表示のままです。日別の計算は変わりません。観測メモと重みはそのまま残っています。v7.1：iPhoneの画面幅（360〜430）で全画面の表示を点検し、タブ名の折り返し、カレンダーの日付の押しにくさ、店舗名の折り返し、情報源の表の窮屈さなどを直しました（予測の計算とデータは変わりません）。v7：天気レイヤーを追加しました。Open-Meteo（16日先までの風速・突風・降水量・降雪量）と気象庁の台風情報を開いたときに取得し、空港ごとに注意／警戒／影響大を判定します。就航地のリスクでその空港からの到着指数、羽田のリスクで出発指数を割り引き、関連路線指数と店舗スコアに伝わります（二重には割り引きません）。しきい値と割引率は仮置きで「6 調整」から変えられます。取得できないときは天気なしの通常の予測です。観測メモと重みはそのまま残っています';
+const DATA_VERSION='2026-12-09 v8.2';
+const DATA_NOTE='v8.2（12月9日）：カレンダーの月の移動を広げ、先は今月から6か月先まで（従来は3か月の範囲）、過去は2025年1月まで遡れるようにしました。内閣府の祝日CSV（syukujitsu.csv）から2025年の祝日を取り込み、2025年の日に「祝日データ範囲外」と信頼度「低」が出なくなりました（2026・2027年分もCSVと照合し、一致を確認）。観測メモに出来事のプリセット（台風・悪天候で欠航多発／システム障害で欠航多発／大幅な遅延が多い日／平常どおり／予想より混んだ／予想より空いていた）を付けました。押すとメモ本文に文言が入り、保存形式は従来どおりです。過去の日の日別詳細では「振り返り（この日の観測メモ）」の節を時間帯別の見込みより上に出します。前提の情報源に祝日2025年分を、更新の仕組みに「予測と実績の振り返り」（月次は東京航空局の月別公表との照合を係数に反映、日単位は公表がないため観測メモで振り返る）を追記しました。予測の計算式は変わりません。観測メモと重みはそのまま残っています。v8.1（12月9日）：カレンダーに月の移動（左右の矢印と「今月に戻る」）を付け、過去12か月まで遡って見返せるようにしました。未来側の表示範囲（今月から3か月）は従来どおりです。過去の日も日別詳細（指数・路線・理由・時間帯別の見込み）を表示し、観測メモの閲覧・記録ができます。過去の日には天気レイヤーを適用しない（従来どおり）ことを、日別詳細の天気の欄と日付の下に明記しました。予測の計算は変わりません。観測メモと重みはそのまま残っています。v8（12月9日追記2）：日別詳細の「時間帯別の見込み」で、最も多い時間帯を示す表示（棒の強調と数値ラベル、内訳と数値の表の印）と、使い方・情報源・計算式の該当の説明を外しました（グラフの棒・数値・内訳と路線の画面の「時間帯の山」はそのままです）。v8（12月9日追記）：日別詳細の「時間帯別の見込み」から「ピークは○時台」の文を外しました（グラフ・内訳・数値の表と路線の画面の「時間帯の山」はそのままです）。v8：時間帯別（6〜22時台）の混雑予想を追加しました。日別の店舗スコア（天気の割引込み）を、時間帯の配分係数で1時間刻みに割り振り、出発と到着を出発の比重（初期値80％）で合成します。T2（ANA系）は2026年夏ダイヤの時刻表の便数による実数、T1（JAL系）は仮置きです。日別詳細に時間帯のグラフとピーク、路線の画面に路線ごとの山の時間帯（那覇線・福岡線は方面の偏りを反映）を出しています。カレンダーにはピークの時間帯を出さず、従来の表示のままです。日別の計算は変わりません。観測メモと重みはそのまま残っています。v7.1：iPhoneの画面幅（360〜430）で全画面の表示を点検し、タブ名の折り返し、カレンダーの日付の押しにくさ、店舗名の折り返し、情報源の表の窮屈さなどを直しました（予測の計算とデータは変わりません）。v7：天気レイヤーを追加しました。Open-Meteo（16日先までの風速・突風・降水量・降雪量）と気象庁の台風情報を開いたときに取得し、空港ごとに注意／警戒／影響大を判定します。就航地のリスクでその空港からの到着指数、羽田のリスクで出発指数を割り引き、関連路線指数と店舗スコアに伝わります（二重には割り引きません）。しきい値と割引率は仮置きで「6 調整」から変えられます。取得できないときは天気なしの通常の予測です。観測メモと重みはそのまま残っています';
 /* ===== モデル（MODEL-START） ===== */
-// 内閣府「国民の祝日について」掲載の2026・2027年分を手入力（振替休日・国民の休日を含む）。要：公式CSVとの照合
+// 内閣府「国民の祝日について」の公式CSV（syukujitsu.csv）から2025〜2027年分（振替休日・国民の休日を含む）。v8.2：2025年分を追加し、2026・2027年分もCSVと照合済み（2026-12-09）
 const HOLIDAYS = {
+  '2025-01-01':'元日','2025-01-13':'成人の日','2025-02-11':'建国記念の日','2025-02-23':'天皇誕生日',
+  '2025-02-24':'休日','2025-03-20':'春分の日','2025-04-29':'昭和の日','2025-05-03':'憲法記念日',
+  '2025-05-04':'みどりの日','2025-05-05':'こどもの日','2025-05-06':'休日','2025-07-21':'海の日',
+  '2025-08-11':'山の日','2025-09-15':'敬老の日','2025-09-23':'秋分の日','2025-10-13':'スポーツの日',
+  '2025-11-03':'文化の日','2025-11-23':'勤労感謝の日','2025-11-24':'休日',
   '2026-01-01':'元日','2026-01-12':'成人の日','2026-02-11':'建国記念の日','2026-02-23':'天皇誕生日',
   '2026-03-20':'春分の日','2026-04-29':'昭和の日','2026-05-03':'憲法記念日','2026-05-04':'みどりの日',
   '2026-05-05':'こどもの日','2026-05-06':'休日','2026-07-20':'海の日','2026-08-11':'山の日',
@@ -768,7 +788,7 @@ const HOLIDAYS = {
   '2027-09-20':'敬老の日','2027-09-23':'秋分の日','2027-10-11':'スポーツの日','2027-11-03':'文化の日',
   '2027-11-23':'勤労感謝の日'
 };
-const HOLIDAY_YEARS = [2026, 2027];
+const HOLIDAY_YEARS = [2025, 2026, 2027];
 // 月別季節係数（v4：出典）。東京航空局「管内空港の利用概況集計表」の羽田・国内線の月別旅客数から、
 // 1日あたり旅客数をFY2024と暦年2025で平均し、年間平均=1.000に正規化した値（research/coefficients-monthly.md）
 const DEFAULT_SEASON = [0.930,1.022,1.040,0.868,0.936,0.932,0.983,1.100,1.051,1.074,1.076,0.989];
@@ -1508,8 +1528,11 @@ function pickerHTML(sel){ return STORES.map(s=>{ const on=s.id===sel;
 function segHTML(sel){ return STORES.map(s=>`<button data-s="${s.id}" aria-pressed="${s.id===sel}">${smark(s.id)}${s.short}</button>`).join(''); }
 
 /* ===== 1. カレンダー ===== */
-// v8.1：月の移動。calBack＝今月から何か月前を先頭に表示するか（0〜12、保存はしない）。表示の最も先の月は常に「今月＋2か月」以内（未来側の範囲は従来どおり）
-const CAL_BACK_MAX=12;
+// v8.1：月の移動。calBack＝今月から何か月前を先頭に表示するか（保存はしない）。
+// v8.2：範囲を拡張。過去は2025年1月が先頭になるところまで、未来は表示の最も先の月が「今月＋6か月」になるところまで（calBackは負にもなる）
+const CAL_MIN_Y=2025, CAL_MIN_M=0, CAL_AHEAD=6, CAL_SPAN=3;
+const calBackMax=()=>{ const n=new Date(); return (n.getFullYear()-CAL_MIN_Y)*12+(n.getMonth()-CAL_MIN_M); };
+const calBackMin=-(CAL_AHEAD-(CAL_SPAN-1));
 let calBack=0;
 function shiftCal(n){ calBack+=n; renderCal(); }
 $('calPrev').onclick=()=>shiftCal(1); $('calNext').onclick=()=>shiftCal(-1); $('calHome').onclick=()=>{ calBack=0; renderCal(); };
@@ -1518,11 +1541,11 @@ function renderCal(){
   $('calStore').querySelectorAll('button').forEach(b=>b.onclick=()=>{ st.store=b.dataset.s; save(); renderCal(); });
   $('legend').innerHTML=LEVELS.map((l,i)=>`<div class="${l.cls}">${l.short}<small>${i===0?'〜79':i===4?'125〜':LEVELS[i-1].max+'〜'+(l.max-1)}</small></div>`).join('');
   const now=new Date(); let html='';
-  calBack=Math.max(0,Math.min(CAL_BACK_MAX,calBack));
+  calBack=Math.max(calBackMin,Math.min(calBackMax(),calBack));
   const m0=new Date(now.getFullYear(), now.getMonth()-calBack, 1), m2=new Date(now.getFullYear(), now.getMonth()-calBack+2, 1);
-  $('calRange').innerHTML=`<b>${m0.getFullYear()}年${m0.getMonth()+1}月〜${m2.getFullYear()!==m0.getFullYear()?m2.getFullYear()+'年':''}${m2.getMonth()+1}月</b><span>${calBack? calBack+'か月前から表示中（過去は天気なしの予測）':'今月から3か月'}</span>`;
-  $('calPrev').disabled=calBack>=CAL_BACK_MAX; $('calNext').disabled=calBack<=0; $('calHome').hidden=calBack<=0;
-  if(view==='cal') $('sub').textContent=calBack? '過去の月を表示中・店舗別の混雑予測' : TITLES.cal[1];
+  $('calRange').innerHTML=`<b>${m0.getFullYear()}年${m0.getMonth()+1}月〜${m2.getFullYear()!==m0.getFullYear()?m2.getFullYear()+'年':''}${m2.getMonth()+1}月</b><span>${calBack>0? calBack+'か月前から表示中（過去は天気なしの予測）': calBack<0? (-calBack)+'か月先から表示中（天気は16日先まで）' :'今月から3か月'}</span>`;
+  $('calPrev').disabled=calBack>=calBackMax(); $('calNext').disabled=calBack<=calBackMin; $('calHome').hidden=calBack===0;
+  if(view==='cal') $('sub').textContent=calBack>0? '過去の月を表示中・店舗別の混雑予測' : calBack<0? '先の月を表示中・店舗別の混雑予測' : TITLES.cal[1];
   for(let k=0;k<3;k++){
     const first=new Date(now.getFullYear(), now.getMonth()-calBack+k, 1);
     const days=new Date(first.getFullYear(), first.getMonth()+1, 0).getDate();
@@ -1554,6 +1577,7 @@ function renderDay(){
   $('dayTags').innerHTML=[...p.tags, ...wxTags(p.wx)].map(t=>`<span class="tag ${t.dir||''}">${esc(t.t)}</span>`).join('') || '<span class="muted">特記事項なし</span>';
   const cc={高:'c-high',中:'c-mid',低:'c-low'}[p.conf];
   $('dayConf').innerHTML=`<div class="badge ${cc}">${p.conf}</div><div class="small">${p.confWhy.map(esc).join('<br>')}</div>`;
+  renderDayReview();
   renderDayHourly();
   renderDayRoute();
   renderDayWx();
@@ -1716,15 +1740,29 @@ $('rPrev').onclick=()=>shiftRoute(-1); $('rNext').onclick=()=>shiftRoute(1);
 function shiftDay(n){ selDate=ymd(addDays(parse(selDate),n)); hrSel=null; renderDay(); }
 $('prevDay').onclick=()=>shiftDay(-1); $('nextDay').onclick=()=>shiftDay(1);
 $('toMemo').onclick=()=>{ $('mDate').value=selDate; memoStore=st.store; show('memo'); };
+// v8.2：過去の日は「振り返り（観測メモ）」の節を時間帯別の見込みより上に出す。今日・未来は従来どおり（節は出さず、下の記録ボタンだけ）
+function renderDayReview(){
+  const el=$('dayReview'), past=selDate<today;
+  el.hidden=!past; $('toMemo').style.display=past?'none':'';
+  if(!past){ el.innerHTML=''; return; }
+  const rows=STORES.map(s=>{ const m=st.memos[selDate+'|'+s.id];
+    if(!m) return `<div class="rvrow"><div class="main"><b>${smark(s.id)}${esc(s.name)}</b><p>まだ記録がありません</p></div><button class="rvbtn" data-s="${s.id}">記録する</button></div>`;
+    const x=diffOf(m);
+    return `<div class="rvrow"><div class="main"><b>${smark(s.id)}${esc(s.name)}</b><p>体感：${FEEL[m.feel].n}／予測 ${x.v}（${levelOf(x.v).name}）・<span class="diff${x.big?' warn':''}">${x.label}</span>${m.weather?'・'+esc(m.weather):''}${m.note?'<br>'+esc(m.note):''}</p></div><button class="rvbtn" data-s="${s.id}">編集</button></div>`; }).join('');
+  const n=STORES.filter(s=>st.memos[selDate+'|'+s.id]).length;
+  el.innerHTML=`<h2><svg class="icon-sm" aria-hidden="true"><use href="#i-memo"/></svg>振り返り（この日の観測メモ）</h2>
+    <p class="xs" style="margin:0 0 4px">過去の日です。日単位の実績は公表されていないため、予測と実際の様子の違いは観測メモで振り返ります（記録 ${n}／${STORES.length}店舗）。</p>${rows}`;
+  el.querySelectorAll('.rvbtn').forEach(b=>b.onclick=()=>{ $('mDate').value=selDate; memoStore=b.dataset.s; show('memo'); });
+}
 
 /* ===== 情報源（v3、SOURCES-START） =====
    kind：src＝出典（公表データ・資料）、asm＝仮置き（実績未検証の係数やシェア）、plan＝取り込み予定（まだ予測に使っていない） */
 const SOURCES=[
   {id:'cao', name:'内閣府 祝日データ', pub:'内閣府「国民の祝日について」', kind:'src',
-   links:[['公表元のページ','https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html']],
-   what:'祝日・振替休日・国民の休日の日付（2026・2027年分を手入力）',
+   links:[['公表元のページ','https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html'],['祝日CSV（syukujitsu.csv）','https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv']],
+   what:'祝日・振替休日・国民の休日の日付（2025〜2027年分。v8.2で2025年分を公式CSV（syukujitsu.csv）から追加）',
    use:'日ごとに祝日・週末・平日を判定し、連休の長さと何日目か、連休前日・連休明け・飛び石を決める。その判定で暦要因の係数（仮置き）を選ぶ',
-   freq:'年1回（翌年分を毎年2月に掲載。2028年分は2027年2月の予定）', checked:'2026-12-06 確認（公式CSVとの機械照合は未実施）'},
+   freq:'年1回（翌年分を毎年2月に掲載。2028年分は2027年2月の予定）', checked:'2026-12-09 公式CSVから2025年分を取得・2026・2027年分も照合済み'},
   {id:'tokyo', name:'東京都立学校の休業日程', pub:'東京都「東京都立学校の管理運営に関する規則」', kind:'src',
    links:[['公表元のページ','https://www.reiki.metro.tokyo.lg.jp/reiki/reiki_honbun/g101RG00002049.html?id=j34_k1']],
    what:'都立高校の休業日（夏 7/21〜8/31、冬 12/26〜1/7、春 3/26〜4/5）',
@@ -1984,9 +2022,21 @@ function renderFormula(){
 /* ===== 3. 観測メモ ===== */
 const FEEL={busy:{n:'混んだ',v:1},normal:{n:'普通',v:0},quiet:{n:'空いた',v:-1}};
 const predClass=v=> v>=110?1:(v<95?-1:0);
+// v8.2：出来事のプリセット。押すとメモ本文（note）に文言を足す／もう一度押すと外す。保存形式は従来どおり note の文字列だけ
+const MEMO_PRESETS=['台風・悪天候で欠航多発','システム障害で欠航多発','大幅な遅延が多い日','平常どおり','予想より混んだ','予想より空いていた'];
+function presetSync(){ const t=$('mNote').value; $('mPreset').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', t.includes(b.dataset.p))); }
+function presetToggle(ph){
+  let t=$('mNote').value;
+  if(t.includes(ph)){ t=t.split(ph+'。').join('').split(ph).join('').replace(/^[。\s]+/,'').replace(/\s+$/,''); }
+  else { t=t.replace(/\s+$/,''); if(t && !/[。．.!！?？\n]$/.test(t)) t+='。'; t+=ph+'。'; }
+  $('mNote').value=t; presetSync();
+}
+$('mPreset').innerHTML=MEMO_PRESETS.map(x=>`<button type="button" data-p="${esc(x)}" aria-pressed="false">${esc(x)}</button>`).join('');
+$('mPreset').querySelectorAll('button').forEach(b=>b.onclick=()=>presetToggle(b.dataset.p));
+$('mNote').addEventListener('input',presetSync);
 function loadMemoForm(){
   const key=$('mDate').value+'|'+memoStore, m=st.memos[key];
-  feelSel=m?m.feel:null; wxSel=m?m.weather:''; $('mNote').value=m?m.note:'';
+  feelSel=m?m.feel:null; wxSel=m?m.weather:''; $('mNote').value=m?m.note:''; presetSync();
   $('feel').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===feelSel));
   $('wx').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===wxSel));
   $('memoStore').innerHTML=segHTML(memoStore);
@@ -2115,7 +2165,7 @@ function renderModel(){
    <li>平日の祝日：ビジネス 通常平日の45％ <span class="k asm">仮置き</span></li>
    <li>3日以上の連休でない祝日：全体${pct(1.05)}・女性${pct(1.10)} <span class="k asm">仮置き</span></li>
    <li>連休前日：全体${pct(1.05)}・女性${pct(1.08)}・ビジネス${pct(1.03)}、連休明け：全体${pct(1.03)}・ビジネス${pct(1.08)}、飛び石の平日：ビジネス${pct(0.80)} <span class="k asm">仮置き</span></li>
-   <li>祝日一覧は内閣府「国民の祝日について」の2026・2027年分を手入力（振替休日・国民の休日を含む）。2028年分は2027年2月に公表予定 <span class="k src">出典</span></li></ul></details>
+   <li>祝日一覧は内閣府「国民の祝日について」の公式CSV（syukujitsu.csv）の2025〜2027年分（振替休日・国民の休日を含む。2025年分はv8.2で追加し、2026・2027年分もCSVと照合済み）。2028年分は2027年2月に公表予定 <span class="k src">出典</span></li></ul></details>
   <details><summary>学校休暇（東京都の代表日程）</summary><ul class="small">
    <li>夏 7/21〜8/31、冬 12/26〜1/7、春 3/26〜4/5（東京都立学校の管理運営に関する規則） <span class="k src">出典</span></li>
    <li>期間中：全体${pct(1.05)}・女性${pct(1.10)}、開始・終了の3日以内：全体${pct(1.10)}・女性${pct(1.15)} <span class="k asm">仮置き</span></li>
@@ -2229,7 +2279,12 @@ function renderUpdate(){
       <dt>最新の確認</dt><dd>${esc(latest)}（各情報源の確認日は「2 情報源」）</dd>
       <dt>今回の変更</dt><dd class="small">${esc(DATA_NOTE)}</dd>
       <dt>記録</dt><dd class="small">観測メモと手で変えた重みは、この端末（キー haneda-forecast-v1）に残り、データ更新で消えません</dd>
-    </dl>`;
+    </dl>
+    <h3 style="margin:16px 0 4px;font-size:16px">予測と実績の振り返り</h3>
+    <ul class="small" style="margin:0;padding-left:1.2em">
+      <li><b>月単位</b>：国交省 東京航空局「管内空港の利用概況集計表」の羽田の月別旅客数（月次の公表）との照合は、上の月次更新の仕組み（確認→再計算）で行い、その結果を月別の季節係数に反映しています ${kbadge('src')}</li>
+      <li><b>日単位</b>：日別・曜日別の旅客数の実績は公表されていないため、日ごとの予測と実績を数値で突き合わせることはできません。日単位の振り返りは<b>観測メモ</b>（体感・天気と運航・出来事）で行う設計です。過去の日の日別詳細では「振り返り」の節を上に出しています</li>
+    </ul>`;
 }
 
 /* ===== 5. 設定 ===== */
