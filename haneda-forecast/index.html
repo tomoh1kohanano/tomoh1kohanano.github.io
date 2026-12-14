@@ -726,6 +726,7 @@ table.hrtab td,table.hrtab th{padding:6px 4px}
     <div class="card" id="factors"></div>
     <div class="card" id="routeW"></div>
     <div class="card" id="wxSet"></div>
+    <div class="card prose" id="calibInfo"></div>
 
     <!-- 7. 更新の仕組み -->
     <h2 class="sec" id="m-update"><span class="num">7</span>更新の仕組み</h2>
@@ -741,6 +742,7 @@ table.hrtab td,table.hrtab th{padding:6px 4px}
       <button class="btn sub" id="exJson"><svg class="icon-sm"><use href="#i-down"/></svg>すべて（重み含む）をJSONで書き出す</button>
       <button class="btn sub" id="exCopy">JSONをクリップボードにコピー</button>
     </div>
+    <div class="card" id="calibSet"></div>
     <div class="card">
       <h2>記録の消去</h2>
       <p class="muted small" style="margin:0 0 14px">消去は元に戻せません。先に書き出しておくと安全です。</p>
@@ -750,7 +752,7 @@ table.hrtab td,table.hrtab th{padding:6px 4px}
     </div>
     <div class="card prose small">
       <p style="margin:0">記録はこの端末のブラウザ内（localStorage、キー <code>haneda-forecast-v1</code>）にだけ保存され、外部へ送信されません。ブラウザのデータ消去やプライベートブラウズでは消えることがあります。</p>
-      <p class="xs" style="margin:8px 0 0">試作版 v8（時間帯別の見込み・天気レイヤー）／ 祝日データ：2026・2027年分（手入力）。天気の取得結果は別のキー（haneda-forecast-wx-cache）に3時間だけ保存し、記録には混ぜません</p>
+      <p class="xs" style="margin:8px 0 0">試作版 v8.3（時間帯別の見込み・天気レイヤー・あなたの調整）／ 祝日データ：2026・2027年分（手入力）。天気の取得結果は別のキー（haneda-forecast-wx-cache）に3時間だけ保存し、記録には混ぜません</p>
     </div>
   </section>
 </main>
@@ -767,8 +769,8 @@ table.hrtab td,table.hrtab th{padding:6px 4px}
 
 <script>
 /* データ更新の記録：更新のたびに DATA_VERSION と DATA_NOTE を書き換える。表示は「前提 › 7 更新の仕組み」だけ（カレンダー・起動時には出さない） */
-const DATA_VERSION='2026-12-09 v8.2';
-const DATA_NOTE='v8.2（12月9日）：カレンダーの月の移動を広げ、先は今月から6か月先まで（従来は3か月の範囲）、過去は2025年1月まで遡れるようにしました。内閣府の祝日CSV（syukujitsu.csv）から2025年の祝日を取り込み、2025年の日に「祝日データ範囲外」と信頼度「低」が出なくなりました（2026・2027年分もCSVと照合し、一致を確認）。観測メモに出来事のプリセット（台風・悪天候で欠航多発／システム障害で欠航多発／大幅な遅延が多い日／平常どおり／予想より混んだ／予想より空いていた）を付けました。押すとメモ本文に文言が入り、保存形式は従来どおりです。過去の日の日別詳細では「振り返り（この日の観測メモ）」の節を時間帯別の見込みより上に出します。前提の情報源に祝日2025年分を、更新の仕組みに「予測と実績の振り返り」（月次は東京航空局の月別公表との照合を係数に反映、日単位は公表がないため観測メモで振り返る）を追記しました。予測の計算式は変わりません。観測メモと重みはそのまま残っています。v8.1（12月9日）：カレンダーに月の移動（左右の矢印と「今月に戻る」）を付け、過去12か月まで遡って見返せるようにしました。未来側の表示範囲（今月から3か月）は従来どおりです。過去の日も日別詳細（指数・路線・理由・時間帯別の見込み）を表示し、観測メモの閲覧・記録ができます。過去の日には天気レイヤーを適用しない（従来どおり）ことを、日別詳細の天気の欄と日付の下に明記しました。予測の計算は変わりません。観測メモと重みはそのまま残っています。v8（12月9日追記2）：日別詳細の「時間帯別の見込み」で、最も多い時間帯を示す表示（棒の強調と数値ラベル、内訳と数値の表の印）と、使い方・情報源・計算式の該当の説明を外しました（グラフの棒・数値・内訳と路線の画面の「時間帯の山」はそのままです）。v8（12月9日追記）：日別詳細の「時間帯別の見込み」から「ピークは○時台」の文を外しました（グラフ・内訳・数値の表と路線の画面の「時間帯の山」はそのままです）。v8：時間帯別（6〜22時台）の混雑予想を追加しました。日別の店舗スコア（天気の割引込み）を、時間帯の配分係数で1時間刻みに割り振り、出発と到着を出発の比重（初期値80％）で合成します。T2（ANA系）は2026年夏ダイヤの時刻表の便数による実数、T1（JAL系）は仮置きです。日別詳細に時間帯のグラフとピーク、路線の画面に路線ごとの山の時間帯（那覇線・福岡線は方面の偏りを反映）を出しています。カレンダーにはピークの時間帯を出さず、従来の表示のままです。日別の計算は変わりません。観測メモと重みはそのまま残っています。v7.1：iPhoneの画面幅（360〜430）で全画面の表示を点検し、タブ名の折り返し、カレンダーの日付の押しにくさ、店舗名の折り返し、情報源の表の窮屈さなどを直しました（予測の計算とデータは変わりません）。v7：天気レイヤーを追加しました。Open-Meteo（16日先までの風速・突風・降水量・降雪量）と気象庁の台風情報を開いたときに取得し、空港ごとに注意／警戒／影響大を判定します。就航地のリスクでその空港からの到着指数、羽田のリスクで出発指数を割り引き、関連路線指数と店舗スコアに伝わります（二重には割り引きません）。しきい値と割引率は仮置きで「6 調整」から変えられます。取得できないときは天気なしの通常の予測です。観測メモと重みはそのまま残っています';
+const DATA_VERSION='2026-12-14 v8.3';
+const DATA_NOTE='v8.3（12月14日）：観測メモから店舗ごとに予測を調整する「あなたの調整」を追加しました。この端末の観測メモだけから計算し、共有サーバーは使わず、他の端末には影響しません。対象は今日から90日以内の記録で、5件以上ある店舗だけを、新しい記録ほど重く（45日で半分）見て、上限±15％で調整します。未来の日付の記録とリセット前の記録は計算に入れません。カレンダー・日別詳細・時間帯別の見込みの数字が調整後の値になり、日別詳細の路線の反映・天気の表・情報源の計算式は調整前の値のまま、調整がかかった店舗にだけ「あなたの調整」の行を足しています。観測メモの比較（一致率・ずれの傾向）と記録時の予測は調整前の値です。有効・無効の切り替えとリセットは「設定」にあります。記録が5件未満のときと無効のときは、従来と同じ計算結果です。v8.2（12月9日）：カレンダーの月の移動を広げ、先は今月から6か月先まで（従来は3か月の範囲）、過去は2025年1月まで遡れるようにしました。内閣府の祝日CSV（syukujitsu.csv）から2025年の祝日を取り込み、2025年の日に「祝日データ範囲外」と信頼度「低」が出なくなりました（2026・2027年分もCSVと照合し、一致を確認）。観測メモに出来事のプリセット（台風・悪天候で欠航多発／システム障害で欠航多発／大幅な遅延が多い日／平常どおり／予想より混んだ／予想より空いていた）を付けました。押すとメモ本文に文言が入り、保存形式は従来どおりです。過去の日の日別詳細では「振り返り（この日の観測メモ）」の節を時間帯別の見込みより上に出します。前提の情報源に祝日2025年分を、更新の仕組みに「予測と実績の振り返り」（月次は東京航空局の月別公表との照合を係数に反映、日単位は公表がないため観測メモで振り返る）を追記しました。予測の計算式は変わりません。観測メモと重みはそのまま残っています。v8.1（12月9日）：カレンダーに月の移動（左右の矢印と「今月に戻る」）を付け、過去12か月まで遡って見返せるようにしました。未来側の表示範囲（今月から3か月）は従来どおりです。過去の日も日別詳細（指数・路線・理由・時間帯別の見込み）を表示し、観測メモの閲覧・記録ができます。過去の日には天気レイヤーを適用しない（従来どおり）ことを、日別詳細の天気の欄と日付の下に明記しました。予測の計算は変わりません。観測メモと重みはそのまま残っています。v8（12月9日追記2）：日別詳細の「時間帯別の見込み」で、最も多い時間帯を示す表示（棒の強調と数値ラベル、内訳と数値の表の印）と、使い方・情報源・計算式の該当の説明を外しました（グラフの棒・数値・内訳と路線の画面の「時間帯の山」はそのままです）。v8（12月9日追記）：日別詳細の「時間帯別の見込み」から「ピークは○時台」の文を外しました（グラフ・内訳・数値の表と路線の画面の「時間帯の山」はそのままです）。v8：時間帯別（6〜22時台）の混雑予想を追加しました。日別の店舗スコア（天気の割引込み）を、時間帯の配分係数で1時間刻みに割り振り、出発と到着を出発の比重（初期値80％）で合成します。T2（ANA系）は2026年夏ダイヤの時刻表の便数による実数、T1（JAL系）は仮置きです。日別詳細に時間帯のグラフとピーク、路線の画面に路線ごとの山の時間帯（那覇線・福岡線は方面の偏りを反映）を出しています。カレンダーにはピークの時間帯を出さず、従来の表示のままです。日別の計算は変わりません。観測メモと重みはそのまま残っています。v7.1：iPhoneの画面幅（360〜430）で全画面の表示を点検し、タブ名の折り返し、カレンダーの日付の押しにくさ、店舗名の折り返し、情報源の表の窮屈さなどを直しました（予測の計算とデータは変わりません）。v7：天気レイヤーを追加しました。Open-Meteo（16日先までの風速・突風・降水量・降雪量）と気象庁の台風情報を開いたときに取得し、空港ごとに注意／警戒／影響大を判定します。就航地のリスクでその空港からの到着指数、羽田のリスクで出発指数を割り引き、関連路線指数と店舗スコアに伝わります（二重には割り引きません）。しきい値と割引率は仮置きで「6 調整」から変えられます。取得できないときは天気なしの通常の予測です。観測メモと重みはそのまま残っています';
 /* ===== モデル（MODEL-START） ===== */
 // 内閣府「国民の祝日について」の公式CSV（syukujitsu.csv）から2025〜2027年分（振替休日・国民の休日を含む）。v8.2：2025年分を追加し、2026・2027年分もCSVと照合済み（2026-12-09）
 const HOLIDAYS = {
@@ -1467,7 +1469,7 @@ function wxStatusText(){
 const KEY='haneda-forecast-v1';
 function defaults(){ return {v:1, store:'t1', weights:JSON.parse(JSON.stringify(DEFAULT_WEIGHTS)),
   factors:{season:100,dow:100,holiday:100,school:100,peak:100}, season:DEFAULT_SEASON.slice(), seasonV:4, routeV:5, memos:{},
-  route:JSON.parse(JSON.stringify(DEFAULT_ROUTE)), wx:JSON.parse(JSON.stringify(DEFAULT_WX))}; }
+  route:JSON.parse(JSON.stringify(DEFAULT_ROUTE)), wx:JSON.parse(JSON.stringify(DEFAULT_WX)), calib:{off:false, resetAt:null}}; }
 // v1の記録には route がないため、既定値に重ねて補う（既存キー・既存項目はそのまま）。
 // v5：routeV<5 の記録は、方面の重みが v4 の初期値のまま（未編集）の店舗だけを v5 の初期値に移す。手で変えた店舗はそのまま残す（1回だけ）
 function mergeRoute(d, r, routeV){
@@ -1486,9 +1488,14 @@ function migrateSeason(s){
   if(s.seasonV>=4) return s.season;
   return s.season.map((v,m)=>Math.abs(v-SEASON_V3[m])<1e-9 ? DEFAULT_SEASON[m] : v);
 }
+// v8.3：旧記録には calib がないため既定値で補う
+function mergeCalib(d, c){
+  if(!c || typeof c!=='object') return {...d};
+  return {off:c.off===true, resetAt: typeof c.resetAt==='string' && c.resetAt ? c.resetAt : null};
+}
 function load(){
   try{ const s=JSON.parse(localStorage.getItem(KEY)); if(!s) return defaults();
-    const d=defaults(); return {...d, ...s, weights:{...d.weights,...s.weights}, factors:{...d.factors,...s.factors}, memos:s.memos||{}, season:migrateSeason(s), seasonV:4, route:mergeRoute(d.route, s.route, s.routeV), routeV:5, wx:mergeWx(d.wx, s.wx)};
+    const d=defaults(); return {...d, ...s, weights:{...d.weights,...s.weights}, factors:{...d.factors,...s.factors}, memos:s.memos||{}, season:migrateSeason(s), seasonV:4, route:mergeRoute(d.route, s.route, s.routeV), routeV:5, wx:mergeWx(d.wx, s.wx), calib:mergeCalib(d.calib, s.calib)};
   }catch(e){ return defaults(); }
 }
 let st=load();
@@ -1505,9 +1512,44 @@ const storeName=id=>STORES.find(s=>s.id===id).name;
 const cache=new Map();
 const rcache=new Map();
 // v5：予測→路線計算→店舗スコアへの路線の混合、の順で1日分をまとめて計算してキャッシュする
-function pred(s){ if(!cache.has(s)){ const p=predict(s,st), r=routeCalc(s,st,p); applyRouteMix(p,r,st); cache.set(s,p); rcache.set(s,r); } return cache.get(s); }
-function rcalc(s){ pred(s); return rcache.get(s); }
-function invalidate(){ cache.clear(); rcache.clear(); wxMemo.clear(); }
+const rawCache=new Map();
+// v8.3：調整前（未調整）の予測だけを計算する入口。あなたの調整の計算はこちらを使う（pred() を呼ぶと相互再帰になるため）
+function predRaw(s){ if(!rawCache.has(s)){ const p=predict(s,st), r=routeCalc(s,st,p); applyRouteMix(p,r,st); rawCache.set(s,p); rcache.set(s,r); } return rawCache.get(s); }
+// pred()：未調整の最終値を p.storesRaw に残し、調整率が0でない店舗だけ p.stores を調整する。p.storesNoWx・p.storesBase には適用しない
+function pred(s){
+  if(!cache.has(s)){
+    const raw=predRaw(s), p={...raw, stores:{...raw.stores}};
+    p.storesRaw={...raw.stores}; p.calib={};
+    const C=calibAll();
+    for(const x of STORES){ const c=C[x.id].pct; p.calib[x.id]=c; if(c) p.stores[x.id]=Math.round(p.storesRaw[x.id]*(1+c/100)); }
+    cache.set(s,p);
+  }
+  return cache.get(s);
+}
+function rcalc(s){ predRaw(s); return rcache.get(s); }
+function invalidate(){ cache.clear(); rawCache.clear(); rcache.clear(); wxMemo.clear(); calibMemo=null; }
+/* v8.3：あなたの調整（この端末の観測メモだけから、店舗ごとの調整率を計算） */
+const CALIB_DAYS=90, CALIB_HALF=45, CALIB_MIN=5, CALIB_CAP=15;
+let calibMemo=null;
+function calibAll(){
+  if(calibMemo) return calibMemo;
+  const t0=parse(today), rs=st.calib && st.calib.resetAt, off=!!(st.calib && st.calib.off), out={};
+  for(const x of STORES){
+    let n=0, sw=0, sdv=0;
+    for(const m of Object.values(st.memos||{})){
+      if(!m || m.store!==x.id || !m.date || !FEEL[m.feel]) continue;
+      if(m.date>today) continue;                                  // 未来の日付の記録は入れない
+      const age=Math.round((t0-parse(m.date))/864e5); if(age>CALIB_DAYS) continue;
+      if(rs && !(m.savedAt && m.savedAt>rs)) continue;             // リセット日時より後に保存した記録だけ
+      const dv=FEEL[m.feel].v-predClass(predRaw(m.date).stores[x.id]);
+      const w=Math.pow(0.5, age/CALIB_HALF); n++; sw+=w; sdv+=w*dv;
+    }
+    const calc= n>=CALIB_MIN && sw>0 ? Math.max(-CALIB_CAP, Math.min(CALIB_CAP, Math.round(sdv/sw*10)))+0 : 0;
+    out[x.id]={n, calc, pct: off?0:calc};
+  }
+  return calibMemo=out;
+}
+const calibPct=c=>(c>0?'+':c<0?'−':'±')+Math.abs(c)+'％';
 
 /* ===== 画面切替 ===== */
 const TITLES={cal:['カレンダー','今月から3か月・店舗別の混雑予測'],day:['日別詳細',''],route:['路線・方向','空港別の到着・出発（2025年実績シェア＋推定）'],memo:['観測メモ','体感を記録して予測と比べる'],model:['前提','このアプリの説明書'],src:['情報源','この日の予測に使った情報'],set:['設定','記録の書き出しと消去']};
@@ -1624,8 +1666,8 @@ function biasHTML(b){ return `<span class="bias ${b.cls}">${b.ico?`<svg class="i
 function renderDayRoute(){
   const p=pred(selDate), r=rcalc(selDate);
   $('dayRoute').innerHTML=`<p class="small" style="margin:6px 0 4px">全路線の平均：<span class="dv-dep">↗出発 ${r.tDep}</span>・<span class="dv-arr">↙到着 ${r.tArr}</span>　${biasHTML(r.bias)}</p>`+
-    STORES.map(s=>{ const rel=r.rel[s.id], b=p.storesBase[s.id], v=p.stores[s.id], dv=v-b;
-      return `<div class="storeline"><div class="main"><b>${smark(s.id)}${esc(s.name)}</b><p>関連路線指数 ${rel.v??'—'}${rel.v0!=null&&rel.v0!==rel.v?'（天気の割引前 '+rel.v0+'）':''}（${rel.top.map(esc).join('・')||'—'}）<br>反映${Math.round(p.mix*100)}%：${b} → ${v}（${dv>0?'+':dv<0?'−':'±'}${Math.abs(dv)}）・${esc(STORE_LOC[s.id].gate)}</p></div><div class="num">${v}<small>スコア</small></div></div>`; }).join('')+
+    STORES.map(s=>{ const rel=r.rel[s.id], b=p.storesBase[s.id], v=p.storesRaw[s.id], dv=v-b, c=p.calib[s.id];
+      return `<div class="storeline"><div class="main"><b>${smark(s.id)}${esc(s.name)}</b><p>関連路線指数 ${rel.v??'—'}${rel.v0!=null&&rel.v0!==rel.v?'（天気の割引前 '+rel.v0+'）':''}（${rel.top.map(esc).join('・')||'—'}）<br>反映${Math.round(p.mix*100)}%：${b} → ${v}（${dv>0?'+':dv<0?'−':'±'}${Math.abs(dv)}）・${esc(STORE_LOC[s.id].gate)}${c?'<br>あなたの調整 '+calibPct(c)+' → '+p.stores[s.id]:''}</p></div><div class="num">${p.stores[s.id]}<small>スコア</small></div></div>`; }).join('')+
     `<div style="height:12px"></div>`;
 }
 $('toRoute').onclick=()=>show('route');
@@ -1681,7 +1723,7 @@ function renderDayWx(){
     const eff=cuts.length? `<ul class="wxcuts">${cuts.join('')}</ul>
       <div class="fx">全路線の平均：<span class="dv-dep">↗出発 ${r.tDep0} → ${r.tDep}</span>・<span class="dv-arr">↙到着 ${r.tArr0} → ${r.tArr}</span></div>
       <table class="wxeff"><thead><tr><th>店舗</th><th>関連路線指数</th><th>スコア</th></tr></thead><tbody>
-      ${STORES.map(s=>{ const a=p.storesNoWx[s.id], b=p.stores[s.id], d=b-a; return `<tr><td>${smark(s.id)}${esc(s.name)}</td><td>${r.rel[s.id].v0} → ${r.rel[s.id].v}</td><td>${a} → <b>${b}</b><small>${d>0?'+':d<0?'−':'±'}${Math.abs(d)}</small></td></tr>`; }).join('')}</tbody></table>
+      ${STORES.map(s=>{ const a=p.storesNoWx[s.id], b=p.storesRaw[s.id], d=b-a, c=p.calib[s.id]; return `<tr><td>${smark(s.id)}${esc(s.name)}</td><td>${r.rel[s.id].v0} → ${r.rel[s.id].v}</td><td>${a} → <b>${b}</b><small>${d>0?'+':d<0?'−':'±'}${Math.abs(d)}</small>${c?`<small>あなたの調整 ${calibPct(c)} → ${p.stores[s.id]}</small>`:''}</td></tr>`; }).join('')}</tbody></table>
       <p class="xs" style="margin:8px 0 0">割引は空港ごとの路線指数で1回だけ掛け、関連路線指数と店舗スコア（路線の反映${Math.round(p.mix*100)}%分）にはその結果が伝わります。4指数そのものは割り引きません。</p>`
       : '<p class="small muted" style="margin:4px 0 0">割引なし（どの空港も「注意」未満）</p>';
     el.innerHTML=`<div class="card"><h2 class="wxh"><svg class="icon-sm" aria-hidden="true"><use href="#i-wx"/></svg>天気</h2>
@@ -1917,7 +1959,7 @@ function daySources(s){
     if(wx.tc) add('jmatc', [wxTcText(wx.hnd) ? '羽田：'+wxTcText(wx.hnd) : '羽田は影響圏外', ...AIRPORTS.filter(a=>wxTcText(wx.ap[a.id])).slice(0,5).map(a=>a.name+'：'+wxTcText(wx.ap[a.id]))]);
     const cutN=[]; if(wx.depCut) cutN.push('羽田 '+WX_LV[wx.hnd.lv]+'：全路線の出発'+x2(1-wx.depCut));
     REGIONS.forEach(g=>{ const aps=AIRPORTS.filter(a=>a.r===g.id && wx.arrCut(a.id)>0); if(aps.length) cutN.push(g.name+'：'+aps.map(a=>a.name+' 到着'+x2(1-wx.arrCut(a.id))).join('・')); });
-    add('wxrule', [...(cutN.length?cutN:['割引なし（どの空港も「注意」未満）']), cutN.length?'全路線の平均：出発 '+r.tDep0+'→'+r.tDep+'・到着 '+r.tArr0+'→'+r.tArr+'、店舗スコア '+STORES.map(x=>x.name+' '+p.storesNoWx[x.id]+'→'+p.stores[x.id]).join('・'):null]);
+    add('wxrule', [...(cutN.length?cutN:['割引なし（どの空港も「注意」未満）']), cutN.length?'全路線の平均：出発 '+r.tDep0+'→'+r.tDep+'・到着 '+r.tArr0+'→'+r.tArr+'、店舗スコア '+STORES.map(x=>x.name+' '+p.storesNoWx[x.id]+'→'+p.storesRaw[x.id]+(p.calib[x.id]?'（あなたの調整 '+calibPct(p.calib[x.id])+' → '+p.stores[x.id]+'）':'')).join('・'):null]);
   }
   if(f.sch || rt('tokyo').length) add('tokyo', [f.sch?'東京都の'+f.sch.name+'の期間中と判定'+(f.sch.edge?'（'+(f.sch.edge==='start'?'始まり':'終わり')+'の3日以内）':''):null, ...tr('tokyo'), ...rt('tokyo')]);
   const P=p.parts;
@@ -1930,7 +1972,7 @@ function daySources(s){
   add('dow', [DOW_JA[w]+'曜日：全体'+x2(P.A.d)+'・女性'+x2(P.W.d)+(P.B.kind==='dow'?'・ビジネス'+x2(P.B.base):'（ビジネスは'+BKIND[P.B.kind]+'を使用）')+(st.factors.dow!==100?'。曜日の効き方 '+st.factors.dow+'％を反映':''), '参考（計算には未使用）：休日は1日あたり平日の約'+WKND_REF.ratio.toFixed(2)+'倍（航空旅客動態調査 平成27年度、全国・国内線）']);
   const calN=[...p.trace.map(t=>fxText(t)), P.B.kind==='company'?'会社休業（想定）の平日：ビジネスの基準を'+P.B.base.toFixed(2)+'にする':null];
   if(calN.filter(Boolean).length) add('cal', [...calN, '合計：全体'+x2(P.A.c)+'・女性'+x2(P.W.c)+'・ビジネス'+x2(P.B.c)]);
-  add('store', [...STORES.map(x=>{ const wt=st.weights[x.id], sum=IDX.reduce((a,i)=>a+(+wt[i.id]||0),0)||1; return x.name+'：'+IDX.map(i=>i.name.replace('需要','').replace('旅行客','')+Math.round((+wt[i.id]||0)/sum*100)+'%').join('・')+' → '+p.storesBase[x.id]+'、関連路線指数 '+r.rel[x.id].v+' を'+Math.round(p.mix*100)+'%反映 → '+p.stores[x.id]; }), '上級クラス需要＝0.65×ビジネス'+p.idx.biz+'＋0.35×全体'+p.idx.all+'＝'+p.idx.prem]);
+  add('store', [...STORES.map(x=>{ const wt=st.weights[x.id], sum=IDX.reduce((a,i)=>a+(+wt[i.id]||0),0)||1; return x.name+'：'+IDX.map(i=>i.name.replace('需要','').replace('旅行客','')+Math.round((+wt[i.id]||0)/sum*100)+'%').join('・')+' → '+p.storesBase[x.id]+'、関連路線指数 '+r.rel[x.id].v+' を'+Math.round(p.mix*100)+'%反映 → '+p.storesRaw[x.id]+(p.calib[x.id]?'、あなたの調整 '+calibPct(p.calib[x.id])+' → '+p.stores[x.id]:''); }), '上級クラス需要＝0.65×ビジネス'+p.idx.biz+'＋0.35×全体'+p.idx.all+'＝'+p.idx.prem]);
   add('seat', ['上級クラス需要指数 '+p.idx.prem+' は推定。T1（JAL系）は上級席の供給が厚く、T2（ANA系）は薄いという前提で店舗の重みを読む（計算式には未使用）']);
   const topA=r.list.filter(a=>a.size).sort((a,b)=>b.size*b.dep-a.size*a.dep)[0];
   add('mlit', ['出発ランキング1位の'+topA.name+'：シェア '+topA.share.toFixed(2)+'%・座席利用率 '+topA.lf.toFixed(1)+'%（2025年）', '関連路線指数と全路線平均は、シェアが取れた20路線で加重']);
@@ -1978,7 +2020,7 @@ function renderSrc(){
     <div class="fx">女性旅行客指数 ＝ 100 × 季節 ${f2(P.W.s)} × 女性の曜日 ${f2(P.W.d)} × 暦 ${f2(P.W.c)} ＝ <b>${p.idx.wom}</b></div>
     <div class="fx">ビジネス指数 ＝ 100 × 基準 ${f2(P.B.base)} × 季節（30％）${f2(P.B.s)} × 暦 ${f2(P.B.c)} ＝ <b>${p.idx.biz}</b><small>基準＝${BKIND[P.B.kind]}</small></div>
     <div class="fx">上級クラス需要指数 ＝ 0.65 × ビジネス ＋ 0.35 × 全体 ＝ <b>${p.idx.prem}</b><small>推定（販売実績は非公開）。上級席の供給はT1（JAL系）12〜29％、T2（ANA系）4〜7％</small></div>
-    ${STORES.map(x=>{ const wt=st.weights[x.id], sum=IDX.reduce((a,i)=>a+(+wt[i.id]||0),0)||1; return `<div class="fx">${smark(x.id)}${x.name} ＝ ${IDX.map(i=>`${i.name.replace('需要','').replace('旅行客','')} ${p.idx[i.id]}×${Math.round((+wt[i.id]||0)/sum*100)}%`).join(' ＋ ')} ＝ ${p.storesBase[x.id]}、${(1-p.mix).toFixed(2)} × ${p.storesBase[x.id]} ＋ ${p.mix.toFixed(2)} × 関連路線指数 ${r.rel[x.id].v} ＝ <b>${p.stores[x.id]}</b><small>4指数の加重平均に関連路線指数を${Math.round(p.mix*100)}%混ぜた値（重みと割合は「前提」で調整、仮置き）</small></div>`; }).join('')}
+    ${STORES.map(x=>{ const wt=st.weights[x.id], sum=IDX.reduce((a,i)=>a+(+wt[i.id]||0),0)||1; return `<div class="fx">${smark(x.id)}${x.name} ＝ ${IDX.map(i=>`${i.name.replace('需要','').replace('旅行客','')} ${p.idx[i.id]}×${Math.round((+wt[i.id]||0)/sum*100)}%`).join(' ＋ ')} ＝ ${p.storesBase[x.id]}、${(1-p.mix).toFixed(2)} × ${p.storesBase[x.id]} ＋ ${p.mix.toFixed(2)} × 関連路線指数 ${r.rel[x.id].v} ＝ <b>${p.storesRaw[x.id]}</b>${p.calib[x.id]?`、あなたの調整 ${calibPct(p.calib[x.id])} → <b>${p.stores[x.id]}</b>`:''}<small>4指数の加重平均に関連路線指数を${Math.round(p.mix*100)}%混ぜた値（重みと割合は「前提」で調整、仮置き）${p.calib[x.id]?'。あなたの調整はこの端末の観測メモからの自動計算':''}</small></div>`; }).join('')}
     <div class="fx">${esc(ex.name)} 出発指数 ＝ 季節差 ${f2(ex.rs)} ×（${f2(ex.biz)} × ビジネス ${r.B} × ${f2(adj(D.depB,k))} ＋ ${f2(1-ex.biz)} × 観光 ${r.L} × ${f2(adj(D.depL,k))}）＝ ${ex.dc?`${ex.dep0}、天気（羽田）×${f2(1-ex.dc)} ＝ `:''}<b>${ex.dep}</b><small>観光＝（全体＋女性旅行客）÷2。ビジネス比率 ${f2(ex.biz)} は仮置きを全体36％・上限50％で補正した値。並び順はこれに路線シェア ${ex.share.toFixed(2)}%（2025年実績）を掛けた値</small></div>
     ${p.wx && (p.wx.depCut || p.wx.arrW>0) ? `<div class="fx">天気の割引 ＝ 出発指数 ×（1 − 羽田の割引率 ${Math.round(p.wx.depCut*100)}%）、到着指数 ×（1 − 就航地の割引率）＝ 全路線の平均 出発 ${r.tDep0} → <b>${r.tDep}</b>・到着 ${r.tArr0} → <b>${r.tArr}</b><small>空港ごとの路線指数で1回だけ掛け、関連路線指数と店舗スコアにはその結果が伝わる（しきい値と割引率は仮置き）</small></div>`:''}`;
 }
@@ -2041,8 +2083,8 @@ function loadMemoForm(){
   $('wx').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===wxSel));
   $('memoStore').innerHTML=segHTML(memoStore);
   $('memoStore').querySelectorAll('button').forEach(b=>b.onclick=()=>{ memoStore=b.dataset.s; loadMemoForm(); });
-  const v=$('mDate').value? pred($('mDate').value).stores[memoStore] : null;
-  $('mPred').textContent= v==null?'—': v+'（'+levelOf(v).name+'）';
+  const pp=$('mDate').value? pred($('mDate').value) : null, v=pp? pp.stores[memoStore] : null, v0=pp? pp.storesRaw[memoStore] : null;
+  $('mPred').textContent= v==null?'—': v+'（'+levelOf(v).name+'）'+(v0!==v?'・調整前 '+v0:'');
   $('mSave').textContent= m?'上書き保存':'保存';
 }
 function renderMemo(){
@@ -2055,23 +2097,24 @@ $('wx').querySelectorAll('button').forEach(b=>b.onclick=()=>{ wxSel= wxSel===b.d
 $('mSave').onclick=()=>{
   const date=$('mDate').value; if(!date){ toast('日付を選んでください'); return; }
   if(!feelSel){ toast('体感を選んでください'); return; }
-  const p=pred(date);
+  const p=predRaw(date);   // v8.3：記録時の予測は調整前の値（記録一覧の比較基準とそろえる）
   st.memos[date+'|'+memoStore]={date, store:memoStore, feel:feelSel, weather:wxSel, note:$('mNote').value.trim(), predAtSave:p.stores[memoStore], savedAt:new Date().toISOString()};
-  save(); toast('保存しました'); loadMemoForm(); renderMemoList();
+  invalidate(); save(); toast('保存しました'); loadMemoForm(); renderMemoList();
 };
 // v6：区分が2段ずれた（空き側の予測で混んだ、混雑側の予測で空いた）ものだけを警告（赤）にする
-function diffOf(m){ const v=pred(m.date).stores[m.store]; const dv=FEEL[m.feel].v - predClass(v); return {v, dv, big:Math.abs(dv)>=2, label: dv===0?'一致': (Math.abs(dv)>=2?'大きく':'')+(dv>0?'予測より混んだ':'予測より空いた')}; }
+// v8.3：比較は調整前の予測（storesRaw と同じ値）で行う。調整込みの値と比べると循環になるため
+function diffOf(m){ const v=predRaw(m.date).stores[m.store]; const dv=FEEL[m.feel].v - predClass(v); return {v, dv, big:Math.abs(dv)>=2, label: dv===0?'一致': (Math.abs(dv)>=2?'大きく':'')+(dv>0?'予測より混んだ':'予測より空いた')}; }
 function renderMemoList(){
   const arr=Object.values(st.memos).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:a.store<b.store?-1:1);
-  if(!arr.length){ $('mList').innerHTML='<li class="empty" style="display:block">まだ記録がありません</li>'; $('mStats').innerHTML='<div><b>0</b><span>記録数</span></div><div><b>—</b><span>一致率</span></div><div><b>—</b><span>ずれの傾向</span></div>'; $('mHint').textContent='「混んだ／普通／空いた」を予測の区分（110以上＝混雑側、95未満＝空き側、その間＝通常）と比べます。'; return; }
+  if(!arr.length){ $('mList').innerHTML='<li class="empty" style="display:block">まだ記録がありません</li>'; $('mStats').innerHTML='<div><b>0</b><span>記録数</span></div><div><b>—</b><span>一致率</span></div><div><b>—</b><span>ずれの傾向</span></div>'; $('mHint').textContent='「混んだ／普通／空いた」を調整前の予測の区分（110以上＝混雑側、95未満＝空き側、その間＝通常）と比べます。'; return; }
   let ok=0, up=0, dn=0; const byType={平日:[0,0],休日:[0,0]};
   arr.forEach(m=>{ const x=diffOf(m); if(x.dv===0) ok++; else if(x.dv>0) up++; else dn++; const t=isOff(parse(m.date))?'休日':'平日'; byType[t][0]++; byType[t][1]+=x.dv; });
   const bias=up===dn?'偏りなし':up>dn?'混む側に外れ':'空く側に外れ';
   $('mStats').innerHTML=`<div><b>${arr.length}</b><span>記録数</span></div><div><b>${Math.round(ok/arr.length*100)}%</b><span>一致率</span></div><div><b style="font-size:17px;line-height:1.7">${bias}</b><span>ずれの傾向</span></div>`;
   const hints=[]; for(const t in byType){ const [n,s]=byType[t]; if(n>=3 && Math.abs(s/n)>=0.5) hints.push(`${t}は実際の方が${s>0?'混む':'空く'}傾向（${n}件）。「前提」画面で${t==='平日'?'ビジネス':'女性旅行客・全体'}の重みを${s>0?'上げる':'下げる'}ことを検討してください。`); }
-  $('mHint').textContent= hints.join(' ') || '比較は現在の重みでの予測と行います。記録が増えると平日／休日ごとの傾向を表示します（各3件以上）。';
+  $('mHint').textContent= hints.length ? hints.join(' ')+' 比較は調整前の予測と行います。' : '比較は現在の重みでの調整前の予測と行います。記録が増えると平日／休日ごとの傾向を表示します（各3件以上）。';
   $('mList').innerHTML=arr.map(m=>{ const x=diffOf(m); return `<li><div class="main"><b>${jpDate(m.date)}・${smark(m.store)}${storeName(m.store)}</b><p>体感：${FEEL[m.feel].n}／予測 ${x.v}（${levelOf(x.v).name}）${m.predAtSave!=null&&m.predAtSave!==x.v?'・記録時 '+m.predAtSave:''}${m.weather?'・'+esc(m.weather):''}${m.note?'<br>'+esc(m.note):''}</p><span class="diff${x.big?' warn':''}">${x.label}</span></div><button class="iconbtn" data-k="${esc(m.date+'|'+m.store)}" aria-label="${jpDate(m.date)} ${storeName(m.store)}の記録を削除" style="background:transparent;color:var(--text3)"><svg class="icon-sm"><use href="#i-x"/></svg></button></li>`; }).join('');
-  $('mList').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{ if(confirm('この記録を削除しますか？')){ delete st.memos[b.dataset.k]; save(); renderMemoList(); loadMemoForm(); } });
+  $('mList').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{ if(confirm('この記録を削除しますか？')){ delete st.memos[b.dataset.k]; invalidate(); save(); renderMemoList(); loadMemoForm(); } });
 }
 
 /* ===== 4. モデルの前提 ===== */
@@ -2150,6 +2193,7 @@ function renderModel(){
 
   renderRouteW();
   renderWxSet();
+  renderCalibInfo();
 
   const pct=x=>{ const v=Math.round((x-1)*100); return (v>0?'+':v<0?'−':'±')+Math.abs(v)+'%'; };
   $('coef').innerHTML=`
@@ -2287,8 +2331,39 @@ function renderUpdate(){
     </ul>`;
 }
 
+/* v8.3：あなたの調整（前提の説明と設定の操作で共通の店舗ごとの表示） */
+function calibRowsHTML(){
+  const C=calibAll(), off=!!st.calib.off;
+  return STORES.map(x=>{ const c=C[x.id], ok=c.n>=CALIB_MIN;
+    return `<div class="storeline"><div class="main"><b>${smark(x.id)}${esc(x.name)}</b><p>${ok? (off?'無効中。計算上は '+calibPct(c.calc)+'／':'')+'記録'+c.n+'件から' : '記録'+c.n+'件。記録が'+CALIB_MIN+'件以上で調整が始まります'}</p></div><div class="num">${off?'無効':ok?calibPct(c.pct):'—'}<small>調整率</small></div></div>`; }).join('');
+}
+function renderCalibInfo(){
+  const rs=st.calib.resetAt;
+  $('calibInfo').innerHTML=`<h2>あなたの調整（この端末だけ）</h2>
+    <p class="xs" style="margin:0 0 6px"><span class="k asm">端末内の自動計算</span>この端末の観測メモだけから計算します。他の人の画面には影響しません。有効・無効の切り替えとリセットは「設定」にあります。</p>
+    ${calibRowsHTML()}
+    <ul class="small" style="margin:10px 0 0">
+      <li>対象：今日から${CALIB_DAYS}日以内の観測メモ。未来の日付の記録${rs?'と、リセット（'+esc(hm(rs))+'）より前に保存した記録':''}は入れません</li>
+      <li>ずれ＝体感（混んだ＋1・普通0・空いた−1）−調整前の予測の区分（110以上＋1・95未満−1・その間0）</li>
+      <li>調整率＝ずれの加重平均×10％。重みは${CALIB_HALF}日で半分。上限±${CALIB_CAP}％。記録${CALIB_MIN}件未満の店舗は0％</li>
+      <li>カレンダー・日別詳細・時間帯別の見込みの数字に掛かります。観測メモの比較は調整前の予測で行います</li>
+    </ul>`;
+}
+function renderCalibSet(){
+  const off=!!st.calib.off, rs=st.calib.resetAt;
+  $('calibSet').innerHTML=`<h2>あなたの調整（この端末だけ）</h2>
+    <p class="muted small" style="margin:0 0 8px">観測メモから店舗ごとに予測を±${CALIB_MAX_TXT}の範囲で調整します。他の端末には影響しません。</p>
+    <div class="seg two" role="group" aria-label="あなたの調整" id="calibOnSeg"><button data-x="on" aria-pressed="${!off}">調整を使う</button><button data-x="off" aria-pressed="${off}">使わない</button></div>
+    ${calibRowsHTML()}
+    <p class="xs" style="margin:6px 0 12px">${rs?'リセット：'+esc(hm(rs))+'。これより後に保存した記録だけで計算しています。':'リセットすると、それより後に保存した記録だけで計算し直します。観測メモは消えません。'}</p>
+    <button class="btn sub" id="calibReset">調整をリセット</button>`;
+  $('calibOnSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{ st.calib.off=b.dataset.x==='off'; invalidate(); save(); renderCalibSet(); toast(st.calib.off?'調整を使わない設定にしました':'調整を使う設定にしました'); });
+  $('calibReset').onclick=()=>{ if(confirm('あなたの調整をリセットしますか？観測メモは消えません。これより後に保存した記録だけで計算し直します。')){ st.calib.resetAt=new Date().toISOString(); invalidate(); save(); renderCalibSet(); toast('調整をリセットしました'); } };
+}
+const CALIB_MAX_TXT=CALIB_CAP+'％';
+
 /* ===== 5. 設定 ===== */
-function renderSet(){ const n=Object.keys(st.memos).length; $('setInfo').textContent=`観測メモ ${n}件を保存中。`; }
+function renderSet(){ const n=Object.keys(st.memos).length; $('setInfo').textContent=`観測メモ ${n}件を保存中。`; renderCalibSet(); }
 function download(name,text,type){
   const blob=new Blob([text],{type}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000);
@@ -2302,7 +2377,7 @@ $('exCsv').onclick=()=>{
 };
 $('exJson').onclick=()=>download(`haneda-forecast-${stamp()}.json`, JSON.stringify(st,null,2), 'application/json');
 $('exCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(JSON.stringify(st,null,2)); toast('コピーしました'); }catch(e){ toast('コピーできませんでした'); } };
-$('clrMemo').onclick=()=>{ if(confirm('観測メモをすべて消去します。元に戻せません。よろしいですか？')){ st.memos={}; save(); renderSet(); toast('消去しました'); } };
+$('clrMemo').onclick=()=>{ if(confirm('観測メモをすべて消去します。元に戻せません。よろしいですか？')){ st.memos={}; invalidate(); save(); renderSet(); toast('消去しました'); } };
 $('clrW').onclick=()=>{ if(confirm('重み・要因・季節係数・路線の重み・天気のしきい値と割引率を初期値に戻しますか？')){ const d=defaults(); st.weights=d.weights; st.factors=d.factors; st.season=d.season; st.route=d.route; st.wx=d.wx; invalidate(); save(); toast('初期値に戻しました'); } };
 $('clrAll').onclick=()=>{ if(confirm('観測メモと重みを含むすべてのデータを消去します。元に戻せません。よろしいですか？')){ localStorage.removeItem(KEY); try{ localStorage.removeItem(WX_CACHE_KEY); }catch(e){} st=defaults(); invalidate(); renderSet(); toast('すべて消去しました'); } };
 
